@@ -201,6 +201,8 @@ Almost all the human work is at the beginning.
 ```sh
 # from your project, with this repository cloned next to it
 mkdir -p .claude/skills && cp -r ../spirale/.claude/skills/spirale .claude/skills/
+# optional: the handoff kit (merge settings.json if you already have one)
+cp -rn ../spirale/.claude/commands ../spirale/.claude/hooks ../spirale/.claude/settings.json .claude/
 $EDITOR .claude/skills/spirale/project.md
 
 git switch -c spirale
@@ -212,6 +214,15 @@ tail -30 docs/spirale/journal.md    # latest iterations
 ```
 
 The Italian version of the skill, with Italian file names and templates, is in `it/.claude/skills/spirale/`.
+
+## The handoff note
+
+The loop can stop and restart across sessions, so the repository also carries a small handoff kit, independent of the skill:
+
+- **`/handoff`** (`.claude/commands/handoff.md`) updates `HANDOFF.md`, a short note in the repository root that says where the work stopped: state, git, what is running, next steps, decisions, commands to resume. It checks the real state instead of copying the previous note, keeps the note short and free of secrets, and commits it alone.
+- **A SessionStart hook** (`.claude/hooks/handoff-start.sh`, wired in `.claude/settings.json`) loads the note into the context at every session start, with the git state and a warning when the note is older than the last commit or has grown too long. It needs `jq`.
+
+Copy the three files along with the skill. If your project already has a `.claude/settings.json`, merge the `SessionStart` entry into it instead of overwriting the file. The skill updates the note when the loop stops; `/handoff` is for when you close a session yourself.
 
 ## Experience on the first project
 

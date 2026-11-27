@@ -201,6 +201,8 @@ Il lavoro umano sta quasi tutto all'inizio.
 ```sh
 # dal proprio progetto, con questo repository clonato accanto
 mkdir -p .claude/skills && cp -r ../spirale/it/.claude/skills/spirale .claude/skills/
+# facoltativo: il corredo per la nota di passaggio (unire settings.json se esiste già)
+cp -rn ../spirale/it/.claude/commands ../spirale/it/.claude/hooks ../spirale/it/.claude/settings.json .claude/
 $EDITOR .claude/skills/spirale/progetto.md
 
 git switch -c affinamento
@@ -210,6 +212,15 @@ cat docs/affinamento/stato.md         # traguardi, backlog, domande in attesa
 ls docs/affinamento/revisioni/        # revisioni d'impegno da confermare
 tail -30 docs/affinamento/diario.md   # ultime iterazioni
 ```
+
+## La nota di passaggio
+
+Il ciclo si ferma e riparte tra una sessione e l'altra, quindi il repository contiene anche un piccolo corredo per il passaggio di consegne, indipendente dalla skill:
+
+- **`/handoff`** (`.claude/commands/handoff.md`) aggiorna `HANDOFF.md`, una nota breve nella radice del repository che dice dove si è interrotto il lavoro: stato, git, cosa è in esecuzione, prossimi passi, decisioni, comandi per riprendere. Verifica lo stato reale invece di copiare la nota precedente, la tiene breve e senza segreti, e la committa da sola.
+- **Un hook SessionStart** (`.claude/hooks/handoff-start.sh`, collegato in `.claude/settings.json`) carica la nota nel contesto a ogni avvio di sessione, con lo stato di git e un avviso quando la nota è più vecchia dell'ultimo commit o è diventata troppo lunga. Richiede `jq`.
+
+Si copiano i tre file insieme alla skill (in questo repository la versione italiana è sotto `it/.claude/`). Se il progetto ha già un `.claude/settings.json`, la voce `SessionStart` va unita a quella esistente invece di sovrascrivere il file. La skill aggiorna la nota quando il ciclo si ferma; `/handoff` serve quando chiudi tu una sessione.
 
 ## Esperienza sul primo progetto
 

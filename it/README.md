@@ -2,11 +2,34 @@
 
 Un metodo per costruire la specifica di un progetto con un agente, verificando ogni scelta prima di scrivere il codice.
 
-*[English version](../README.md)*
+[![Spirale: il metodo in una pagina](docs/spirale.svg)](docs/spirale.pdf)
+
+*Il metodo in una pagina: [PDF A4](docs/spirale.pdf) · [SVG](docs/spirale.svg) · [English](../README.md)*
 
 La procedura operativa è una skill per Claude Code, in `it/.claude/skills/spirale/` (versione italiana; quella inglese è in `.claude/skills/spirale/`): si copia nel proprio progetto, si compila `progetto.md` e si lancia con `/loop /spirale`. Vedi [Avvio su un nuovo progetto](#avvio-su-un-nuovo-progetto).
 
 ## In sintesi
+
+```mermaid
+flowchart LR
+  subgraph P["Persona"]
+    direction TB
+    P1["Scopo, principi,<br/>condizioni di successo"]
+    P2["Risponde alle domande U,<br/>conferma le revisioni d'impegno,<br/>autorizza le spese"]
+  end
+  subgraph S["Spirale · un giro = un'iterazione = un commit"]
+    direction LR
+    A["1 · Scelta<br/>la questione aperta più rischiosa<br/>RE = P × I"] --> B["2 · Criterio<br/>ipotesi e soglia,<br/>fissate prima di eseguire"]
+    B --> C["3 · Evidenza<br/>inventario · ricerca ·<br/>prototipo · differenziale"]
+    C --> D["4 · Verdetto<br/>verifica indipendente<br/>quando pesa"]
+    D --> E["5 · Specifica<br/>da verificare → verificato,<br/>decisioni D, nuove questioni"]
+    E -- "giro successivo" --> A
+  end
+  P1 -- "LCO" --> A
+  E -- "ogni 5 giri:<br/>revisione d'impegno" --> P2
+  P2 -- "rotta confermata<br/>o corretta" --> A
+  E -- "LCA: nessuna questione A aperta,<br/>ogni decisione coperta,<br/>prova completa" --> Z(["Specifica pronta<br/>per l'implementazione"])
+```
 
 Un agente lavora in ciclo, una questione alla volta. A ogni giro sceglie la questione più rischiosa ancora aperta, la risolve con un'evidenza (un piccolo prototipo, una fonte primaria, lo studio di un sistema di riferimento) e aggiorna la specifica. La persona decide scopo, principi, requisiti e spese; l'agente decide le scelte tecniche. Il ciclo finisce a un traguardo dichiarato, quando la specifica è pronta per l'implementazione.
 

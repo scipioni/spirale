@@ -2,11 +2,34 @@
 
 A method for building a project's specification with an agent, verifying every choice before writing the code.
 
-*[Versione italiana](it/README.md)*
+[![Spirale: the method on one page](docs/spirale.svg)](docs/spirale.pdf)
+
+*The method on one page: [A4 PDF](docs/spirale.pdf) · [SVG](docs/spirale.svg) · [Italiano](it/README.md)*
 
 The operating procedure is a skill for Claude Code, in `.claude/skills/spirale/`: copy it into your project, fill in `project.md` and launch it with `/loop /spirale`. See [Starting on a new project](#starting-on-a-new-project).
 
 ## In short
+
+```mermaid
+flowchart LR
+  subgraph P["Person"]
+    direction TB
+    P1["Scope, principles,<br/>success conditions"]
+    P2["Answers the U questions,<br/>confirms commitment reviews,<br/>authorizes spending"]
+  end
+  subgraph S["Spirale · one turn = one iteration = one commit"]
+    direction LR
+    A["1 · Choose<br/>the riskiest open question<br/>RE = P × I"] --> B["2 · Criterion<br/>hypothesis and threshold,<br/>fixed before running"]
+    B --> C["3 · Evidence<br/>inventory · research ·<br/>prototype · differential"]
+    C --> D["4 · Verdict<br/>independent check<br/>when it matters"]
+    D --> E["5 · Specification<br/>to verify → verified,<br/>decisions D, new questions"]
+    E -- "next turn" --> A
+  end
+  P1 -- "LCO" --> A
+  E -- "every 5 turns:<br/>commitment review" --> P2
+  P2 -- "course confirmed<br/>or corrected" --> A
+  E -- "LCA: no open A question,<br/>every decision backed,<br/>end-to-end run" --> Z(["Specification ready<br/>for implementation"])
+```
 
 An agent works in a loop, one question at a time. On each turn it picks the riskiest question still open, settles it with evidence (a small prototype, a primary source, the study of a reference system) and updates the specification. The person decides scope, principles, requirements and spending; the agent decides the technical choices. The loop ends at a declared milestone, when the specification is ready for implementation.
 

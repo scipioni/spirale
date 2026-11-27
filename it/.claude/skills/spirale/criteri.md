@@ -1,11 +1,12 @@
 # Criteri per le scelte tecnologiche
 
 Obiettivo: la soluzione **più semplice che regge**, con tecnologie **attuali e
-mantenute**. In caso di dubbio vince la semplicità.
+mantenute**. In caso di dubbio vince la semplicità. Adatta questo file al
+progetto.
 
 ## Filtri (scartano un'opzione)
 
-- Licenza non open source o incompatibile con la distribuzione presso i clienti
+- Licenza non open source o incompatibile con il modo in cui si distribuisce il progetto
   (preferite MIT, Apache-2.0, BSD, MPL; attenzione a SSPL, BSL, AGPL per
   componenti incorporati).
 - Progetto non mantenuto: nessun rilascio negli ultimi 12 mesi o issue critiche
@@ -17,11 +18,11 @@ mantenute**. In caso di dubbio vince la semplicità.
 
 1. **Nessun componente nuovo**: risolvere con ciò che la specifica già usa.
 2. **Dichiarativo prima del codice**: SQL o configurazione validata da schema
-   prima di Python.
+   prima di un linguaggio di programmazione.
 3. **Libreria prima di servizio**: un processo in meno da installare e sorvegliare.
 4. **Standard aperti**: Parquet, Arrow, SQL, OpenTelemetry, MCP, OCI.
-5. **Ecosistema Python moderno**: `uv`, Python stabile corrente, tipizzazione,
-   Pydantic v2, `ruff`.
+5. **Ecosistema moderno** del linguaggio del progetto: versione stabile
+   corrente, tipizzazione, gli strumenti standard del momento.
 6. **Maturità adeguata**: preferisci la versione stabile più recente; una
    tecnologia giovane è ammessa se il prototipo la prova sul caso reale e
    l'alternativa matura costa molta più complessità. Annota il rischio.

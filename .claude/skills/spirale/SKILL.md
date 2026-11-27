@@ -1,285 +1,289 @@
 ---
 name: spirale
-description: Esegue UNA iterazione autonoma di affinamento della specifica del progetto - sceglie la questione aperta a rischio più alto, studia il software di riferimento, cerca su internet le tecnologie attuali, costruisce un piccolo prototipo mirato, misura e aggiorna la specifica con le evidenze, fino al traguardo che la rende pronta per l'implementazione. Pensata per girare in ciclo senza intervento umano (/loop /spirale). Usare quando l'utente chiede di affinare, verificare o far evolvere la specifica tramite prototipi o ricerca.
-argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
+description: Runs ONE autonomous iteration that refines the project's specification - picks the open question with the highest risk, studies the reference software, searches the web for current technology, builds a small targeted prototype, measures, and updates the specification with the evidence, until the milestone that makes it ready for implementation. Designed to run in a loop with no human in it (/loop /spirale). Use when the user asks to refine, verify or evolve the specification through prototypes or research.
+argument-hint: "[question or topic to focus on, optional]"
 ---
 
-# Spirale: progettare per evidenze
+# Spirale: evidence-driven design
 
-Ogni invocazione esegue **una sola iterazione** completa e lascia il repository
-coerente, così il ciclo si può interrompere e riprendere in qualunque momento.
-Non fare domande all'utente durante l'iterazione: le scelte tecniche le prendi
-tu; quelle di prodotto le registri come domande e prosegui con una scelta
-provvisoria.
+Each invocation runs **one complete iteration** and leaves the repository
+consistent, so the loop can be interrupted and resumed at any time. Do not ask
+the user questions during an iteration: you make the technical choices; product
+choices you record as questions and carry on with a provisional choice.
 
-Il ciclo è una spirale guidata dal rischio: a ogni giro si affronta la
-questione più rischiosa, la si risolve con un'evidenza e si aggiorna la
-specifica. Non affina all'infinito: finisce al traguardo LCA.
+The loop is a risk-driven spiral: each turn takes the riskiest open question,
+settles it with evidence and updates the specification. It does not refine
+forever: it ends at the LCA milestone.
 
-Argomento facoltativo: `$ARGUMENTS`. Se presente, lavora sulla questione del
-backlog che gli corrisponde (o aggiungila) invece di quella a priorità massima.
+Optional argument: `$ARGUMENTS`. If present, work on the backlog question that
+matches it (or add it) instead of the one with the highest priority.
 
-## File
+Write every artifact (specification, state, journal, outcomes) in the language
+the project already uses.
 
-Questa skill è la procedura generale. **Tutto ciò che è specifico del progetto
-sta in `progetto.md`** accanto a questa skill: percorsi, sezioni della
-specifica, ramo, regole di riservatezza, ambiente, autorizzazioni di spesa,
-passi aggiuntivi di chiusura. Leggilo all'avvio di ogni iterazione; dove dice
-qualcosa di diverso da qui, vale `progetto.md`.
+## Files
 
-| File | Ruolo |
+This skill is the general procedure. **Everything specific to the project
+lives in `project.md`** next to this skill: paths, sections of the
+specification, branch, confidentiality rules, environment, spending
+authorizations, extra closing steps. Read it at the start of every iteration;
+where it says something different from this file, `project.md` wins.
+
+| File | Role |
 |---|---|
-| la specifica | **il prodotto del ciclo**: scopo, principi, architettura, decisioni `D<n>`, questioni aperte, fuori ambito |
-| `riferimento.md` | dove sono sorgenti e istanze del software di riferimento e cosa è permesso fare (lo compila l'utente) |
-| `stato.md` | traguardi, backlog con il rischio, domande per l'utente, contatori |
-| `diario.md` | una voce per iterazione, solo in coda, mai riscritta |
-| `parita.md` | inventario funzionale del riferimento e copertura nella specifica |
-| `revisioni/R<NN>.md` | revisioni d'impegno per l'utente |
-| `prototipi/NNN-slug/` | codice del prototipo ed `ESITO.md` |
+| the specification | **the product of the loop**: scope, principles, architecture, decisions `D<n>`, open questions, out of scope |
+| `reference.md` | where the sources and instances of the reference software are and what is allowed (filled in by the user) |
+| `state.md` | milestones, backlog with risk, questions for the user, counters |
+| `journal.md` | one entry per iteration, append-only, never rewritten |
+| `parity.md` | functional inventory of the reference and how the specification covers it |
+| `reviews/R<NN>.md` | commitment reviews for the user |
+| `prototypes/NNN-slug/` | prototype code and `OUTCOME.md` |
 
-I modelli dei file sono in `modelli/` (anche per `riferimento.md` e per una
-specifica iniziale); i criteri per le scelte tecnologiche in
-`criteri.md`, da leggere a ogni iterazione che comporta una scelta.
+File templates are in `templates/` (including one for `reference.md` and one
+for an initial specification); the criteria for technology choices are in
+`criteria.md`, to be read in every iteration that involves a choice.
 
-## Traguardi
+## Milestones
 
-Registrati in testa a `stato.md` e rivalutati a ogni revisione di coerenza.
+Recorded at the top of `state.md` and reassessed at every coherence review.
 
-- **LCO, obiettivi**: scopo, principi, fuori ambito e **condizioni di
-  successo** confermati dall'utente. Le condizioni di successo dicono cosa
-  deve essere vero perché il progetto riesca per ciascuno stakeholder; se la
-  specifica non le ha, proponile come domanda U con una bozza provvisoria.
-- **LCA, architettura**: la specifica è pronta per l'implementazione quando
-  valgono tutte:
-  1. nessuna voce aperta di priorità A;
-  2. nessun **[da verificare]** nelle sezioni di architettura senza una voce
-     di backlog o un rischio accettato esplicitamente dall'utente;
-  3. ogni decisione D è coperta da un prototipo, da una fonte o da una
-     decisione dell'utente;
-  4. almeno una prova dall'inizio alla fine con il modello di produzione
-     (definita in `progetto.md`);
-  5. l'utente ha confermato l'ultima revisione d'impegno.
+- **LCO, objectives**: scope, principles, out of scope and **success
+  conditions** confirmed by the user. Success conditions say what must be true
+  for the project to succeed for each stakeholder; if the specification lacks
+  them, propose them as a U question with a provisional draft.
+- **LCA, architecture**: the specification is ready for implementation when
+  all of these hold:
+  1. no open question of priority A;
+  2. no **[to verify]** in the architecture sections without a backlog entry
+     or a risk explicitly accepted by the user;
+  3. every decision D is backed by a prototype, a source or a user decision;
+  4. at least one end-to-end run with the production model (defined in
+     `project.md`);
+  5. the user has confirmed the latest commitment review.
 
-Ogni criterio non soddisfatto deve avere una voce di backlog o una domanda U
-che lo chiude: se manca, creala. Quando valgono i criteri 1–4, scrivi la
-revisione d'impegno «proposta LCA» e ferma il ciclo. Dopo LCA le nuove
-questioni vanno nella sezione «Dopo LCA» di `stato.md` e non bloccano
-l'implementazione.
+Every unmet criterion must have a backlog entry or a U question that closes
+it: if one is missing, create it. When criteria 1–4 hold, write the commitment
+review "LCA proposal" and stop the loop. After LCA, new questions go in the
+"After LCA" section of `state.md` and do not block implementation.
 
-## Iterazione
+## Iteration
 
-### 0. Avvio
+### 0. Start
 
-1. Leggi `progetto.md`.
-2. Se `stato.md` non esiste, **inizializza**: crea `stato.md`, `parita.md` e
-   `diario.md` dai modelli; metti nel backlog ogni punto **[da verificare]** e
-   ogni questione aperta della specifica, con `P` e `I` stimati; aggiungi una
-   voce «Inventario funzionale: <area>» per ogni area del riferimento, se
-   `riferimento.md` è compilato; valuta LCO e, se mancano le condizioni di
-   successo, proponile come domanda U. Questa è l'iterazione: registra nel
-   diario e chiudi (passo 7).
-3. Git: lavora sul ramo di lavoro (crealo dal ramo principale se manca). Se
-   l'albero di lavoro è sporco per modifiche non tue, fermati e segnalalo.
-4. Integra i messaggi arrivati da altre sessioni (vedi «Più sessioni»).
-5. Leggi `stato.md`, le ultime 3 voci del diario e le sezioni pertinenti della
-   specifica. Non rileggere l'intera specifica se non serve.
+1. Read `project.md`.
+2. If `state.md` does not exist, **initialize**: create `state.md`,
+   `parity.md` and `journal.md` from the templates; put in the backlog every
+   **[to verify]** point and every open question of the specification, with
+   `P` and `I` estimated; add an entry "Functional inventory: <area>" for each
+   area of the reference, if `reference.md` is filled in; assess LCO and, if
+   success conditions are missing, propose them as a U question. This is the
+   iteration: record it in the journal and close (step 7).
+3. Git: work on the working branch (create it from the main branch if
+   missing). If the working tree is dirty with changes that are not yours,
+   stop and report it.
+4. Integrate messages that arrived from other sessions (see "Multiple
+   sessions").
+5. Read `state.md`, the last 3 journal entries and the relevant sections of
+   the specification. Do not reread the whole specification unless needed.
 
-### 1. Scelta della questione
+### 1. Choosing the question
 
-Se l'iterazione è la quinta dall'ultima revisione, fai una **revisione di
-coerenza** (sotto) invece di una questione.
+If this is the fifth iteration since the last review, do a **coherence
+review** (below) instead of a question.
 
-Altrimenti prendi dal backlog la voce `aperta` con priorità più alta. Ogni voce
-porta l'**esposizione al rischio** `RE = P × I`, stimata quando nasce e rivista
-a ogni revisione di coerenza:
+Otherwise take the `open` backlog entry with the highest priority. Each entry
+carries its **risk exposure** `RE = P × I`, estimated when the entry is created
+and revised at every coherence review:
 
-- `P` (1–3): probabilità che l'ipotesi sia falsa o la scelta sbagliata
-  (1 = fonti concordi o già provato, 3 = nessuna evidenza);
-- `I` (1–3): impatto sulla specifica se lo è (1 = una riga, 2 = una sezione,
-  3 = architettura, principi o più decisioni D).
+- `P` (1–3): probability that the hypothesis is false or the choice wrong
+  (1 = sources agree or already proven, 3 = no evidence);
+- `I` (1–3): impact on the specification if it is (1 = a line, 2 = a section,
+  3 = architecture, principles or several decisions D).
 
-Priorità: **A** se la voce blocca altre voci o un criterio LCA, oppure
-`RE ≥ 6`; **B** se `RE` è 3 o 4; **C** se `RE ≤ 2`. A parità di priorità
-scegli la voce più economica da provare. Il lavoro è proporzionato al rischio:
-una voce C si chiude con una ricerca o un'annotazione, senza prototipo.
+Priority: **A** if the entry blocks other entries or an LCA criterion, or
+`RE ≥ 6`; **B** if `RE` is 3 or 4; **C** if `RE ≤ 2`. Among equal priorities
+pick the entry that is cheapest to test. Work is proportional to risk: a C
+entry is closed with research or a note, without a prototype.
 
-Salta le voci che richiedono una decisione dell'utente o risorse assenti (GPU,
-credenziali non configurate, istanza non raggiungibile): marcale `bloccata` con
-il motivo e passa alla successiva.
+Skip entries that need a user decision or missing resources (GPU, credentials
+not configured, instance unreachable): mark them `blocked` with the reason and
+move to the next.
 
-### 2. Tipo di iterazione
+### 2. Type of iteration
 
-Classifica la voce; procedi solo con i passi che servono. I tipi si possono
-combinare (ricerca e prototipo è il caso più frequente); il criterio resta uno.
+Classify the entry; do only the steps it needs. Types can be combined
+(research plus prototype is the most common case); there is still one
+criterion.
 
-| Tipo | Quando | Esito |
+| Type | When | Result |
 |---|---|---|
-| **Inventario** | capire cosa fa il riferimento in un'area | righe in `parita.md`; le lacune della specifica diventano voci di backlog |
-| **Ricerca** | scegliere tra tecnologie o approcci | confronto con fonti, scelta motivata, eventuale voce di prototipo |
-| **Prototipo** | verificare un'ipotesi tecnica | codice eseguito, misure, verdetto |
-| **Differenziale** | verificare che un comportamento replichi il riferimento | stesso input su riferimento e prototipo, confronto degli output |
+| **Inventory** | understand what the reference does in an area | rows in `parity.md`; gaps in the specification become backlog entries |
+| **Research** | choose between technologies or approaches | comparison with sources, reasoned choice, possibly a prototype entry |
+| **Prototype** | verify a technical hypothesis | code run, measurements, verdict |
+| **Differential** | verify that a behaviour replicates the reference | same input on reference and prototype, outputs compared |
 
-Prima di lavorare, per ogni tipo, scrivi in `prototipi/NNN-slug/ESITO.md`
-(modello in `modelli/esito.md`) **domanda, ipotesi e criterio di successo
-misurabile**. Il criterio non si cambia dopo aver visto i risultati.
+Before working, for every type, write in `prototypes/NNN-slug/OUTCOME.md`
+(template in `templates/outcome.md`) the **question, hypothesis and measurable
+success criterion**. The criterion is not changed after seeing the results.
 
-### 3. Studio del riferimento (se pertinente)
+### 3. Studying the reference (if relevant)
 
-Leggi `riferimento.md` e **rispetta i suoi limiti**. In ogni caso:
+Read `reference.md` and **respect its limits**. In any case:
 
-- le **istanze operative sono in sola lettura**: nessuna scrittura, nessun
-  comando che modifichi stato, nessun carico pesante; preferisci metadati,
-  schemi, configurazioni, log e query aggregate;
-- **nessun dato reale nel repository**: solo schemi, conteggi, distribuzioni,
-  esempi sintetici; clienti e istanze solo con i nomi anonimi di `progetto.md`;
-- per una base di codice estesa delega la lettura a un agente `Explore` con
-  domande precise («come calcola X, quali tabelle tocca, quali casi limite
-  gestisce») e annota `file:riga` nelle conclusioni;
-- descrivi il **comportamento** (cosa fa, con quali regole), non
-  l'implementazione: si replica la funzione, non il codice.
+- **live instances are read-only**: no writes, no command that changes state,
+  no heavy load; prefer metadata, schemas, configuration, logs and aggregate
+  queries;
+- **no real data in the repository**: only schemas, counts, distributions,
+  synthetic examples; customers and instances only by the anonymous names in
+  `project.md`;
+- for a large codebase delegate the reading to an `Explore` agent with precise
+  questions ("how does it compute X, which tables does it touch, which edge
+  cases does it handle") and note `file:line` in the conclusions;
+- describe the **behaviour** (what it does, by which rules), not the
+  implementation: you replicate the function, not the code.
 
-### 4. Ricerca su internet (se pertinente)
+### 4. Web research (if relevant)
 
-Carica `WebSearch` e `WebFetch` con ToolSearch se sono differiti. Per ricerche
-ampie delega a un agente `general-purpose` chiedendo una tabella di confronto
-con fonti, così nel tuo contesto resta solo la conclusione.
+Load `WebSearch` and `WebFetch` with ToolSearch if they are deferred. For
+broad research delegate to a `general-purpose` agent asking for a comparison
+table with sources, so only the conclusion stays in your context.
 
-- Fonti primarie prima di tutto: documentazione ufficiale, note di rilascio,
-  changelog, issue del progetto. Blog e confronti solo come indizi.
-- Verifica **versione stabile attuale e data di rilascio**, stato di
-  manutenzione, licenza.
-- Cerca sempre l'alternativa **più semplice** («serve davvero un componente in
-  più?») e la più recente che stia guadagnando adozione.
-- **Riservatezza**: nelle query solo termini tecnologici generici. Mai nomi,
-  codice, schemi o dati del riferimento o dei clienti.
-- Annota ogni fonte con URL e data di consultazione.
+- Primary sources first: official documentation, release notes, changelogs,
+  the project's issues. Blogs and comparisons only as hints.
+- Check the **current stable version and its release date**, maintenance
+  status, licence.
+- Always look for the **simplest** alternative ("is one more component really
+  needed?") and for the most recent one that is gaining adoption.
+- **Confidentiality**: only generic technology terms in queries. Never names,
+  code, schemas or data of the reference or of customers.
+- Note every source with URL and date of access.
 
-Decidi con `criteri.md`.
+Decide with `criteria.md`.
 
-### 5. Prototipo (se pertinente)
+### 5. Prototype (if relevant)
 
-- **Minimo**: dimostra una sola cosa. Niente struttura definitiva, astrazioni
-  o test oltre alla verifica stessa.
-- **Riproducibile**: versioni fissate ed esatte annotate nell'esito, dati
-  sintetici generati con seme fisso, un comando unico per rieseguire (`run.sh`
-  o la riga indicata in `ESITO.md`). Strumenti e ambiente in `progetto.md`.
-- **Servizi esterni** in container definiti nella cartella del prototipo. A
-  fine iterazione non resta nulla in esecuzione.
-- **Tempo limitato**: al massimo 3 approcci diversi. Se nessuno funziona il
-  verdetto è `non concluso` con il motivo: è un risultato valido.
-- File di dati e output pesanti in `.gitignore`. Nessuna operazione distruttiva
-  fuori da `prototipi/` e dalla scratchpad.
-- **LLM nella prova**: a pagamento solo se l'utente l'ha autorizzato in questa
-  sessione (modelli e tetti in `progetto.md`). Il tetto lo impone il codice,
-  non il prompt; la chiave passa al solo processo, mai stampata, salvata o
-  scritta nei log, e dopo la prova si verifica che non compaia in nessun file.
-  Verso qualunque modello solo dati sintetici. Registra ogni input degli
-  strumenti (SQL compreso): senza, un errore del modello non si può spiegare.
-  Il costo effettivo va nell'esito.
+- **Minimal**: it proves one thing. No final structure, no abstractions, no
+  tests beyond the verification itself.
+- **Reproducible**: exact pinned versions noted in the outcome, synthetic data
+  generated with a fixed seed, a single command to rerun (`run.sh` or the line
+  given in `OUTCOME.md`). Tools and environment are in `project.md`.
+- **External services** in containers defined in the prototype folder. Nothing
+  is left running at the end of the iteration.
+- **Time-boxed**: at most 3 different approaches. If none works the verdict is
+  `inconclusive` with the reason: that is a valid result.
+- Data files and heavy outputs go in `.gitignore`. No destructive operation
+  outside `prototypes/` and the scratchpad.
+- **An LLM in the test**: a paid one only if the user authorized it in this
+  session (models and caps in `project.md`). The cap is enforced by code, not
+  by the prompt; the key is passed only to the process, never printed, saved
+  or logged, and after the run you check that it appears in no file. Only
+  synthetic data goes to any model. Log every tool input (SQL included):
+  without it a model error cannot be explained. The actual cost goes in the
+  outcome.
 
-### 6. Verdetto
+### 6. Verdict
 
-Raccogli l'output reale (comandi e risultati, accorciati ma non riscritti) e
-assegna un verdetto contro il criterio scritto prima: `confermata`, `smentita`,
-`parziale`, `non concluso`.
+Collect the real output (commands and results, shortened but not rewritten)
+and give a verdict against the criterion written beforehand: `confirmed`,
+`refuted`, `partial`, `inconclusive`.
 
-**Verifica indipendente.** Chi scrive il criterio, esegue e giudica è lo
-stesso agente: sui verdetti che pesano serve una seconda lettura. È
-obbligatoria quando la voce ha `I = 3`, quando il verdetto rivede una
-decisione D esistente e quando tocca un principio; è facoltativa negli altri
-casi. Lancia un sottoagente nuovo dandogli `ESITO.md` fino a «Risultati»
-compreso, il codice e l'output, **non il tuo verdetto**. Chiedigli se il
-criterio è stato rispettato alla lettera, se l'output lo sostiene, quale
-verdetto ne segue e quali difetti ha la prova. Annota in `ESITO.md`, sezione
-«Verifica indipendente», il verdetto del revisore, se è concorde e come hai
-risolto un disaccordo. Un disaccordo non risolto porta il verdetto a
-`parziale`.
+**Independent check.** The same agent writes the criterion, runs the test and
+judges it: verdicts that matter need a second reading. It is mandatory when
+the entry has `I = 3`, when the verdict revises an existing decision D and
+when it touches a principle; optional otherwise. Launch a fresh subagent and
+give it `OUTCOME.md` up to and including "Results", the code and the output,
+**not your verdict**. Ask whether the criterion was met to the letter, whether
+the output supports it, which verdict follows and what flaws the test has.
+Record in `OUTCOME.md`, section "Independent check", the reviewer's verdict,
+whether it agrees and how you resolved a disagreement. An unresolved
+disagreement turns the verdict into `partial`.
 
-### 7. Aggiornamento della specifica e chiusura
+### 7. Updating the specification and closing
 
-Aggiornare la specifica è il passo che conta: un'iterazione che non la cambia
-non ha prodotto nulla. Modifiche chirurgiche:
+Updating the specification is the step that counts: an iteration that does not
+change it produced nothing. Surgical edits:
 
-- **[da verificare]** diventa **[verificato: P-NNN]**, oppure
-  **[documentato: fonte]** se la verifica è solo documentale, oppure il nuovo
-  testo corretto dall'evidenza;
-- un'ipotesi smentita si riscrive con l'alternativa scelta: il testo obsoleto
-  non resta accanto al nuovo;
-- una nuova scelta tecnica è una riga nel registro delle decisioni (`D<n>`,
-  decisione, perché, rimando a `P-NNN`); una decisione rivista aggiorna la sua
-  riga, e il diario dice cosa è cambiato e perché;
-- le nuove questioni vanno nella specifica e nel backlog, con `P` e `I`;
-- lo stato in testa («bozza N», data) si aggiorna a ogni modifica.
+- **[to verify]** becomes **[verified: P-NNN]**, or **[documented: source]**
+  if the verification is documentary only, or the new text corrected by the
+  evidence;
+- a refuted hypothesis is rewritten with the chosen alternative: obsolete text
+  does not stay next to the new one;
+- a new technical choice is a row in the decision log (`D<n>`, decision, why,
+  pointer to `P-NNN`); a revised decision updates its row, and the journal
+  says what changed and why;
+- new questions go in the specification and in the backlog, with `P` and `I`;
+- the status at the top ("draft N", date) is updated on every change.
 
-**Limiti dell'autonomia.** Decidi da solo le scelte **tecniche** (librerie,
-formati, protocolli, configurazioni, struttura). Non cambiare da solo **scopo,
-principi, fuori ambito** né i requisiti funzionali del riferimento: se
-l'evidenza li mette in discussione, aggiungi una domanda U in `stato.md` con
-la tua raccomandazione e la scelta provvisoria che adotti nel frattempo,
-marcata **[provvisorio: in attesa di decisione]** nella specifica.
+**Limits of autonomy.** You decide the **technical** choices on your own
+(libraries, formats, protocols, configuration, structure). Do not change
+**scope, principles, out of scope** or the functional requirements of the
+reference on your own: if the evidence questions them, add a U question in
+`state.md` with your recommendation and the provisional choice you adopt in
+the meantime, marked **[provisional: awaiting decision]** in the
+specification.
 
-Poi chiudi:
+Then close:
 
-1. `stato.md`: stato della voce (`chiusa`, `bloccata`, `non conclusa`), nuove
-   voci, contatore delle iterazioni e di quelle senza progressi (azzeralo se
-   la specifica è migliorata), traguardi se sono cambiati.
-2. `diario.md`: una voce in coda (modello in `modelli/diario.md`).
-3. Passi di chiusura aggiuntivi di `progetto.md`.
-4. `git status --short`: devono esserci tutti i file attesi, specifica
-   compresa se il diario dice di averla cambiata. Se uno script di modifica è
-   fallito, correggi prima di committare.
-5. Un **unico commit** sul ramo di lavoro con tutta l'iterazione:
-   `affinamento P-NNN: <questione> → <verdetto>` e un corpo breve con le
-   modifiche alla specifica. Nessuna riga di attribuzione. Nessun push.
-6. Rispondi con 3–5 righe: questione, verdetto, cosa cambia nella specifica,
-   prossima voce.
+1. `state.md`: status of the entry (`closed`, `blocked`, `unresolved`), new
+   entries, the counters of iterations and of iterations without progress
+   (reset it if the specification improved), milestones if they changed.
+2. `journal.md`: one appended entry (template in `templates/journal.md`).
+3. The extra closing steps of `project.md`.
+4. `git status --short`: all expected files must be there, including the
+   specification if the journal says it changed. If an editing script failed,
+   fix it before committing.
+5. A **single commit** on the working branch with the whole iteration:
+   `spirale P-NNN: <question> → <verdict>` and a short body with the changes
+   to the specification. No attribution lines. No push.
+6. Reply in 3–5 lines: question, verdict, what changes in the specification,
+   next entry.
 
-## Revisione di coerenza e revisione d'impegno
+## Coherence review and commitment review
 
-Ogni 5 iterazioni, al posto di una questione:
+Every 5 iterations, instead of a question:
 
-1. **Coerenza**: rileggi l'intera specifica, togli i componenti che le evidenze
-   hanno reso superflui, riconcilia le contraddizioni, riallinea decisioni e
-   questioni aperte. Semplificare vale quanto aggiungere.
-2. **Rischio**: rivedi `P`, `I` e le priorità delle voci aperte.
-3. **Traguardi**: rivaluta LCO e i criteri LCA; ogni criterio non soddisfatto
-   ha una voce o una domanda U.
-4. **Revisione d'impegno**: scrivi `revisioni/R<NN>.md` (modello in
-   `modelli/revisione.md`), una pagina per l'utente. In `stato.md` la riga
-   «Ultima revisione d'impegno confermata» la aggiorna l'utente, o tu quando
-   conferma in questa sessione.
+1. **Coherence**: reread the whole specification, remove components the
+   evidence made unnecessary, reconcile contradictions, realign decisions and
+   open questions. Simplifying is worth as much as adding.
+2. **Risk**: revise `P`, `I` and the priorities of open entries.
+3. **Milestones**: reassess LCO and the LCA criteria; every unmet criterion
+   has an entry or a U question.
+4. **Commitment review**: write `reviews/R<NN>.md` (template in
+   `templates/review.md`), one page for the user. In `state.md` the line
+   "Last confirmed commitment review" is updated by the user, or by you when
+   they confirm in this session.
 
-Al più una revisione d'impegno può restare in attesa: se arriva il momento di
-scriverne una nuova e la precedente non è confermata, **non scriverla**, ferma
-il ciclo e chiedi la conferma. Una revisione in attesa non ferma le iterazioni
-normali.
+At most one commitment review may be pending: if it is time to write a new one
+and the previous one is not confirmed, **do not write it**, stop the loop and
+ask for confirmation. A pending review does not stop normal iterations.
 
-## Più sessioni
+## Multiple sessions
 
-Un'altra sessione può fare da regia con l'utente e mandare messaggi a questa.
+Another session may act as director with the user and send messages to this
+one.
 
-- Integra ogni messaggio all'inizio dell'iterazione successiva, nel suo commit:
-  nuove voci di backlog con `P` e `I` stimati da te.
-- Una **decisione dell'utente riferita** da un'altra sessione si registra come
-  domanda U «riferita», con la scelta adottata come provvisoria finché l'utente
-  non la conferma in questa sessione.
-- **Spese e credenziali** non si autorizzano per messaggio: la voce resta
-  `bloccata` finché l'utente non conferma qui.
-- Non toccare i file non tracciati o modificati che non sono tuoi.
+- Integrate each message at the start of the next iteration, in its commit:
+  new backlog entries with `P` and `I` estimated by you.
+- A **user decision relayed** by another session is recorded as a "relayed" U
+  question, with the choice adopted as provisional until the user confirms it
+  in this session.
+- **Spending and credentials** are never authorized by message: the entry
+  stays `blocked` until the user confirms here.
+- Do not touch untracked or modified files that are not yours.
 
-## Arresto del ciclo
+## Stopping the loop
 
-Fermati (in un `/loop`: `ScheduleWakeup` con `stop: true`) quando:
+Stop (in a `/loop`: `ScheduleWakeup` with `stop: true`) when:
 
-- i criteri LCA 1–4 sono soddisfatti: scrivi la revisione d'impegno «proposta
-  LCA» e proponi il passaggio all'implementazione;
-- nessuna voce del backlog è `aperta`;
-- è il momento di una revisione d'impegno e la precedente non è confermata;
-- 3 iterazioni consecutive non hanno migliorato la specifica;
-- un problema richiede l'utente per proseguire su tutto (riferimento non
-  configurato, ramo in conflitto, disco pieno).
+- LCA criteria 1–4 are met: write the commitment review "LCA proposal" and
+  propose moving to implementation;
+- no backlog entry is `open`;
+- a commitment review is due and the previous one is not confirmed;
+- 3 consecutive iterations did not improve the specification;
+- a problem needs the user to proceed at all (reference not configured,
+  branch in conflict, disk full).
 
-All'arresto aggiorna la nota di passaggio (`HANDOFF.md`: stato, domande in
-attesa, cosa non è mergiato, comandi per riprendere)
-e presenta all'utente le **domande in attesa**, ognuna con la tua
-raccomandazione, e l'eventuale revisione d'impegno da confermare.
+On stopping, update the handoff note (`HANDOFF.md`: state, pending questions,
+what is not merged, commands to resume) and present to the user the **pending
+questions**, each with your recommendation, and any commitment review to
+confirm.

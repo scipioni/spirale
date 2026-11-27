@@ -1,268 +1,272 @@
-# Spirale: progettare per evidenze
+# Spirale: evidence-driven design
 
-Un metodo per costruire la specifica di un progetto con un agente, verificando ogni scelta prima di scrivere il codice.
+A method for building a project's specification with an agent, verifying every choice before writing the code.
 
-La procedura operativa è una skill per Claude Code, in `.claude/skills/spirale/`: si copia nel proprio progetto, si compila `progetto.md` e si lancia con `/loop /spirale`. Vedi [Avvio su un nuovo progetto](#avvio-su-un-nuovo-progetto).
+*[Versione italiana](it/README.md)*
 
-## In sintesi
+The operating procedure is a skill for Claude Code, in `.claude/skills/spirale/`: copy it into your project, fill in `project.md` and launch it with `/loop /spirale`. See [Starting on a new project](#starting-on-a-new-project).
 
-Un agente lavora in ciclo, una questione alla volta. A ogni giro sceglie la questione più rischiosa ancora aperta, la risolve con un'evidenza (un piccolo prototipo, una fonte primaria, lo studio di un sistema di riferimento) e aggiorna la specifica. La persona decide scopo, principi, requisiti e spese; l'agente decide le scelte tecniche. Il ciclo finisce a un traguardo dichiarato, quando la specifica è pronta per l'implementazione.
+## In short
 
-Il prodotto è **la specifica**, non il codice: i prototipi sono usa e getta e servono solo a decidere.
+An agent works in a loop, one question at a time. On each turn it picks the riskiest question still open, settles it with evidence (a small prototype, a primary source, the study of a reference system) and updates the specification. The person decides scope, principles, requirements and spending; the agent decides the technical choices. The loop ends at a declared milestone, when the specification is ready for implementation.
 
-**Quando usarlo**
+The product is **the specification**, not the code: prototypes are throwaway and exist only to decide.
 
-- progetto nuovo con molte incertezze tecniche (architettura, librerie, prestazioni, sicurezza);
-- rifacimento di un sistema esistente da replicare nelle funzioni (il «riferimento»);
-- scelta tra tecnologie da motivare con misure e fonti, non con preferenze.
+**When to use it**
 
-**Quando non usarlo**
+- a new project with many technical uncertainties (architecture, libraries, performance, security);
+- the rebuild of an existing system whose functions must be replicated (the "reference");
+- a choice between technologies that must be justified with measurements and sources, not preferences.
 
-- piccole modifiche a codice già in produzione e coperto da test;
-- domande di prodotto o di mercato, che nessun prototipo tecnico risolve;
-- progetti in cui la specifica è già decisa e serve solo implementarla.
+**When not to use it**
 
-## Principi
+- small changes to code already in production and covered by tests;
+- product or market questions, which no technical prototype can answer;
+- projects whose specification is already decided and only needs implementing.
 
-1. **Evidenze prima delle opinioni.** Ogni affermazione tecnica della specifica dice da dove viene: un prototipo, una fonte, oppure che è ancora da verificare.
-2. **Il rischio decide l'ordine e la quantità di lavoro.** Prima ciò che, se fosse falso, cambierebbe di più la specifica; un rischio piccolo non merita un prototipo.
-3. **Criterio fissato prima di misurare.** Domanda, ipotesi e soglia di successo si scrivono prima di eseguire e non si cambiano dopo aver visto i risultati.
-4. **Una questione per iterazione, un commit per iterazione.** Il ciclo si può interrompere e riprendere in qualunque momento.
-5. **Prototipi minimi e usa e getta.** Ognuno dimostra una sola cosa, con dati sintetici e versioni fissate.
-6. **Semplificare vale quanto aggiungere.** Revisioni periodiche tolgono ciò che le evidenze hanno reso superfluo.
-7. **Autonomia tecnica, decisioni umane.** Scopo, principi, requisiti, spese e credenziali restano alla persona.
-8. **Un esito negativo è un risultato.** «Smentita» e «non concluso» cambiano la specifica quanto «confermata».
-9. **C'è un traguardo.** Il ciclo non affina all'infinito: dichiara quando la specifica è pronta e si ferma.
-10. **Riservatezza.** Nessun dato reale nel repository; sui sistemi reali solo letture, metadati e conteggi; ricerche web con soli termini tecnologici generici.
+## Principles
 
-## Gli artefatti
+1. **Evidence before opinions.** Every technical statement in the specification says where it comes from: a prototype, a source, or that it is still to be verified.
+2. **Risk decides the order and the amount of work.** First what, if false, would change the specification the most; a small risk does not deserve a prototype.
+3. **Criterion fixed before measuring.** Question, hypothesis and success threshold are written before running and are not changed after seeing the results.
+4. **One question per iteration, one commit per iteration.** The loop can be interrupted and resumed at any time.
+5. **Minimal, throwaway prototypes.** Each proves one thing, with synthetic data and pinned versions.
+6. **Simplifying is worth as much as adding.** Periodic reviews remove what the evidence made unnecessary.
+7. **Technical autonomy, human decisions.** Scope, principles, requirements, spending and credentials stay with the person.
+8. **A negative result is a result.** "Refuted" and "inconclusive" change the specification as much as "confirmed".
+9. **There is a finish line.** The loop does not refine forever: it declares when the specification is ready and stops.
+10. **Confidentiality.** No real data in the repository; on real systems only reads, metadata and counts; web searches with generic technology terms only.
 
-Tutto lo stato del metodo vive in file versionati nel repository: nessuna memoria resta nella testa dell'agente o in una chat. I percorsi sono quelli predefiniti; ogni progetto li dichiara nel proprio `progetto.md`.
+## The artifacts
 
-| File | Contenuto | Chi lo scrive |
+All the state of the method lives in versioned files in the repository: no memory stays in the agent's head or in a chat. The paths below are the defaults; each project declares its own in `project.md`.
+
+| File | Content | Written by |
 | --- | --- | --- |
-| `docs/architettura.md` | la specifica: scopo, principi, architettura, decisioni D numerate, questioni aperte, fuori ambito | l'agente; scopo e principi solo su decisione della persona |
-| `docs/affinamento/stato.md` | traguardi, backlog con il rischio di ogni questione (Q), domande per la persona (U), contatori | l'agente |
-| `docs/affinamento/diario.md` | una voce per iterazione, solo in coda, mai riscritta | l'agente |
-| `docs/affinamento/revisioni/R<NN>.md` | revisioni d'impegno: una pagina per la persona ogni cinque iterazioni | l'agente; la persona conferma |
-| `docs/affinamento/riferimento.md` | dove sta il sistema di riferimento, come si accede, cosa è permesso fare | la persona |
-| `docs/affinamento/parita.md` | inventario funzionale del riferimento e copertura nella specifica | l'agente |
-| `prototipi/NNN-slug/` | codice del prototipo, `ESITO.md`, un comando unico per rieseguire | l'agente |
-| `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` | la persona; evolve con le lezioni |
-| `HANDOFF.md` | nota di passaggio tra sessioni | l'agente, quando il ciclo si ferma |
+| `docs/architecture.md` | the specification: scope, principles, architecture, numbered decisions D, open questions, out of scope | the agent; scope and principles only on the person's decision |
+| `docs/spirale/state.md` | milestones, backlog with the risk of each question (Q), questions for the person (U), counters | the agent |
+| `docs/spirale/journal.md` | one entry per iteration, append-only, never rewritten | the agent |
+| `docs/spirale/reviews/R<NN>.md` | commitment reviews: one page for the person every five iterations | the agent; the person confirms |
+| `docs/spirale/reference.md` | where the reference system is, how to access it, what is allowed | the person |
+| `docs/spirale/parity.md` | functional inventory of the reference and how the specification covers it | the agent |
+| `prototypes/NNN-slug/` | prototype code, `OUTCOME.md`, a single command to rerun | the agent |
+| `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` | the person; it evolves with the lessons |
+| `HANDOFF.md` | handoff note between sessions | the agent, when the loop stops |
 
-## Il ciclo di un'iterazione
+## The loop of one iteration
 
 ```mermaid
 flowchart TD
-  A["1 · Avvio<br/>legge progetto, stato, diario; integra i messaggi"] --> B["2 · Scelta<br/>la voce aperta a rischio più alto"]
-  B -- "ogni 5 iterazioni" --> R["Revisione di coerenza<br/>semplifica, rivede rischi e traguardi,<br/>scrive la revisione d'impegno"]
-  B --> C["3 · Criterio<br/>domanda, ipotesi, soglia di successo"]
-  C --> D["4 · Lavoro<br/>inventario, ricerca, prototipo o differenziale"]
-  D --> E["5 · Verdetto<br/>contro il criterio; verifica indipendente se pesa"]
-  E --> F["6 · Specifica<br/>marcatori, decisioni D, nuove questioni"]
-  F --> G["7 · Chiusura<br/>stato, diario, un solo commit"]
+  A["1 · Start<br/>reads project, state, journal; integrates messages"] --> B["2 · Choice<br/>the open entry with the highest risk"]
+  B -- "every 5 iterations" --> R["Coherence review<br/>simplifies, revises risks and milestones,<br/>writes the commitment review"]
+  B --> C["3 · Criterion<br/>question, hypothesis, success threshold"]
+  C --> D["4 · Work<br/>inventory, research, prototype or differential"]
+  D --> E["5 · Verdict<br/>against the criterion; independent check if it matters"]
+  E --> F["6 · Specification<br/>markers, decisions D, new questions"]
+  F --> G["7 · Close<br/>state, journal, a single commit"]
   R --> G
-  G --> H{"Arresto?"}
+  G --> H{"Stop?"}
   H -- "no" --> A
-  H -- "traguardo LCA" --> S["Proposta di passare all'implementazione"]
-  H -- "serve la persona" --> T["Domande e revisione da confermare"]
+  H -- "LCA milestone" --> S["Proposal to move to implementation"]
+  H -- "the person is needed" --> T["Questions and review to confirm"]
 ```
 
-Ogni invocazione esegue una sola iterazione e lascia il repository coerente. Il passo 6 è quello che conta: un'iterazione che non cambia la specifica non ha prodotto nulla.
+Each invocation runs one iteration and leaves the repository consistent. Step 6 is the one that counts: an iteration that does not change the specification produced nothing.
 
-## Rischio e priorità
+## Risk and priority
 
-Ogni voce del backlog porta l'esposizione al rischio `RE = P × I`, stimata quando nasce e rivista a ogni revisione di coerenza.
+Every backlog entry carries its risk exposure `RE = P × I`, estimated when it is created and revised at every coherence review.
 
 | | 1 | 2 | 3 |
 | --- | --- | --- | --- |
-| `P`: probabilità che l'ipotesi sia falsa | fonti concordi o già provato | indizi, ma nessuna prova sul caso | nessuna evidenza |
-| `I`: impatto sulla specifica se lo è | una riga | una sezione | architettura, principi o più decisioni |
+| `P`: probability that the hypothesis is false | sources agree or already proven | hints, but no proof on the case | no evidence |
+| `I`: impact on the specification if it is | a line | a section | architecture, principles or several decisions |
 
-| Priorità | Quando | Lavoro |
+| Priority | When | Work |
 | --- | --- | --- |
-| A | blocca altre voci o un criterio del traguardo, oppure `RE ≥ 6` | prototipo o differenziale |
-| B | `RE` 3 o 4 | ricerca, prototipo se le fonti non bastano |
-| C | `RE ≤ 2` | ricerca o annotazione, nessun prototipo |
+| A | blocks other entries or a milestone criterion, or `RE ≥ 6` | prototype or differential |
+| B | `RE` 3 or 4 | research, a prototype if sources are not enough |
+| C | `RE ≤ 2` | research or a note, no prototype |
 
-A parità di priorità si sceglie la voce più economica da provare.
+Among equal priorities the cheapest entry to test goes first.
 
-## Tipi di iterazione
+## Types of iteration
 
-| Tipo | Quando | Come | Esito |
+| Type | When | How | Result |
 | --- | --- | --- | --- |
-| Inventario | capire cosa fa il riferimento in un'area | lettura del codice (delegata a un sottoagente con domande precise), query aggregate in sola lettura | righe in `parita.md`; le lacune diventano voci di backlog |
-| Ricerca | scegliere tra tecnologie o approcci | fonti primarie, versione stabile e data, manutenzione, licenza; sempre anche l'alternativa più semplice | confronto con fonti datate, scelta motivata |
-| Prototipo | verificare un'ipotesi tecnica | codice minimo su dati sintetici | misure reali e verdetto |
-| Differenziale | verificare che un comportamento replichi il riferimento | stesso input sul riferimento (o su una sua ricostruzione sintetica) e sul prototipo | confronto degli output, cella per cella |
-| Revisione di coerenza | ogni 5 iterazioni | rilettura dell'intera specifica, dei rischi e dei traguardi | specifica riallineata e revisione d'impegno |
+| Inventory | understand what the reference does in an area | reading the code (delegated to a subagent with precise questions), read-only aggregate queries | rows in `parity.md`; gaps become backlog entries |
+| Research | choose between technologies or approaches | primary sources, stable version and date, maintenance, licence; always the simplest alternative too | comparison with dated sources, reasoned choice |
+| Prototype | verify a technical hypothesis | minimal code on synthetic data | real measurements and a verdict |
+| Differential | verify that a behaviour replicates the reference | same input on the reference (or a synthetic reconstruction of it) and on the prototype | outputs compared, cell by cell |
+| Coherence review | every 5 iterations | rereading the whole specification, the risks and the milestones | realigned specification and a commitment review |
 
-I tipi si possono combinare (ricerca e prototipo è il caso più frequente); il criterio resta uno solo.
+Types can be combined (research plus prototype is the most common case); there is still one criterion.
 
-## Criterio, prototipo, verdetto
+## Criterion, prototype, verdict
 
-Un'evidenza vale solo se il criterio di successo è stato scritto prima di raccoglierla.
+Evidence counts only if the success criterion was written before collecting it.
 
-- **Prima di lavorare**, in `prototipi/NNN-slug/ESITO.md`: domanda, ipotesi, criteri misurabili, cosa rende l'esito «confermata», «smentita» o «parziale».
-- **Minimo**: una sola cosa dimostrata. Niente struttura definitiva, astrazioni o test oltre alla verifica stessa.
-- **Riproducibile**: versioni esatte, dati sintetici con seme fisso, un comando unico per rieseguire.
-- **Servizi esterni** in container nella cartella del prototipo; a fine iterazione nulla resta in esecuzione.
-- **Tempo limitato**: al massimo tre approcci. Se nessuno funziona il verdetto è «non concluso», con il motivo.
-- **Output reale** nell'esito: comandi e risultati accorciati, mai riscritti.
-- **Un LLM nella prova**: tetto di spesa imposto dal codice, chiavi mai stampate né salvate, solo dati sintetici verso il modello, ogni input degli strumenti registrato.
+- **Before working**, in `prototypes/NNN-slug/OUTCOME.md`: question, hypothesis, measurable criteria, what makes the result "confirmed", "refuted" or "partial".
+- **Minimal**: one thing proven. No final structure, abstractions or tests beyond the verification itself.
+- **Reproducible**: exact versions, synthetic data with a fixed seed, a single command to rerun.
+- **External services** in containers in the prototype folder; nothing is left running at the end of the iteration.
+- **Time-boxed**: at most three approaches. If none works the verdict is "inconclusive", with the reason.
+- **Real output** in the outcome: commands and results shortened, never rewritten.
+- **An LLM in the test**: spending cap enforced by code, keys never printed or saved, only synthetic data sent to the model, every tool input logged.
 
-**Verifica indipendente.** Chi scrive il criterio, esegue e giudica è lo stesso agente. Quando il verdetto pesa (impatto 3, una decisione esistente rivista, un principio toccato) un sottoagente nuovo rilegge criterio, codice e output **senza conoscere il verdetto** e ne dà uno suo, meglio se con un modello di un'altra famiglia. Un disaccordo non risolto porta il verdetto a «parziale».
+**Independent check.** The same agent writes the criterion, runs the test and judges it. When the verdict matters (impact 3, an existing decision revised, a principle touched) a fresh subagent rereads criterion, code and output **without knowing the verdict** and gives its own, ideally with a model from a different family. An unresolved disagreement turns the verdict into "partial".
 
-Sezioni di `ESITO.md`: domanda; ipotesi e criterio di successo; ricerca (fonti con URL e data); prototipo (comando, ambiente); risultati; verdetto; verifica indipendente; impatto sulla specifica; nuove questioni.
+Sections of `OUTCOME.md`: question; hypothesis and success criterion; research (sources with URL and date); prototype (command, environment); results; verdict; independent check; impact on the specification; new questions.
 
-## Aggiornare la specifica
+## Updating the specification
 
-Le modifiche sono chirurgiche e lasciano traccia.
+Edits are surgical and leave a trace.
 
-| Marcatore | Significa |
+| Marker | Meaning |
 | --- | --- |
-| `[da verificare]` | ipotesi non ancora provata: ha una voce di backlog |
-| `[verificato: P-NNN]` | provata da un prototipo, con misure in `prototipi/NNN-*/ESITO.md` |
-| `[documentato: fonte]` | verificata solo su fonti |
-| `[provvisorio: in attesa di decisione]` | scelta temporanea su una questione che spetta alla persona |
+| `[to verify]` | hypothesis not yet proven: it has a backlog entry |
+| `[verified: P-NNN]` | proven by a prototype, with measurements in `prototypes/NNN-*/OUTCOME.md` |
+| `[documented: source]` | verified on sources only |
+| `[provisional: awaiting decision]` | temporary choice on a question that belongs to the person |
 
-- **Ipotesi smentita**: la sezione si riscrive con l'alternativa scelta; il testo vecchio non resta accanto al nuovo.
-- **Nuova scelta tecnica**: una riga nel registro delle decisioni (`D<n>`, decisione, perché, rimando al prototipo). Una decisione rivista aggiorna la sua riga, e il diario dice cosa è cambiato e perché.
-- **Nuove questioni**: nella specifica e nel backlog, con il loro rischio.
-- **Stato in testa**: «bozza N» e data.
+- **Refuted hypothesis**: the section is rewritten with the chosen alternative; the old text does not stay next to the new one.
+- **New technical choice**: a row in the decision log (`D<n>`, decision, why, pointer to the prototype). A revised decision updates its row, and the journal says what changed and why.
+- **New questions**: in the specification and in the backlog, with their risk.
+- **Status at the top**: "draft N" and date.
 
-Chi apre la specifica vede subito che cosa è provato, che cosa è deciso e che cosa è ancora un'ipotesi.
+Whoever opens the specification sees at once what is proven, what is decided and what is still a hypothesis.
 
-## Traguardi e revisioni d'impegno
+## Milestones and commitment reviews
 
-Il ciclo genera questioni più in fretta di quanto le chiuda: senza un traguardo non finisce mai. I traguardi sono due, registrati in testa a `stato.md`.
+The loop generates questions faster than it closes them: without a finish line it never ends. There are two milestones, recorded at the top of `state.md`.
 
-- **LCO, obiettivi.** Scopo, principi, fuori ambito e **condizioni di successo** confermati dalla persona. Le condizioni di successo dicono cosa deve essere vero perché il progetto riesca per ciascuno stakeholder: rendono espliciti i principi che altrimenti il ciclo non vede.
-- **LCA, architettura.** La specifica è pronta per l'implementazione quando valgono tutte:
-  1. nessuna voce aperta di priorità A;
-  2. nessun `[da verificare]` architetturale senza una voce o un rischio accettato dalla persona;
-  3. ogni decisione D coperta da un prototipo, da una fonte o da una decisione della persona;
-  4. una prova dall'inizio alla fine con il modello di produzione;
-  5. l'ultima revisione d'impegno confermata.
+- **LCO, objectives.** Scope, principles, out of scope and **success conditions** confirmed by the person. Success conditions say what must be true for the project to succeed for each stakeholder: they make explicit the principles the loop would otherwise not see.
+- **LCA, architecture.** The specification is ready for implementation when all of these hold:
+    1. no open question of priority A;
+    2. no architectural `[to verify]` without an entry or a risk accepted by the person;
+    3. every decision D backed by a prototype, a source or a decision of the person;
+    4. an end-to-end run with the production model;
+    5. the latest commitment review confirmed.
 
-Ogni criterio non soddisfatto ha una voce di backlog che lo chiude. Raggiunti i criteri 1–4 il ciclo si ferma e propone l'implementazione; le questioni che emergono dopo vanno in «Dopo LCA» e non bloccano.
+Every unmet criterion has a backlog entry that closes it. Once criteria 1–4 are met the loop stops and proposes implementation; questions that come up later go in "After LCA" and do not block.
 
-**Revisione d'impegno.** Ogni cinque iterazioni la revisione di coerenza produce una pagina per la persona: cosa è cambiato, i cinque rischi principali rimasti, le domande in attesa, lo stato dei traguardi, la proposta per il giro successivo. La persona conferma o corregge la rotta. Al più una revisione può restare in attesa: quando arriva il momento della successiva il ciclo si ferma, così non può allontanarsi per più di cinque iterazioni da ciò che la persona ha visto.
+**Commitment review.** Every five iterations the coherence review produces one page for the person: what changed, the five main risks left, the pending questions, the state of the milestones, the proposal for the next turn. The person confirms or corrects the course. At most one review may be pending: when the next one is due the loop stops, so it can never drift more than five iterations away from what the person has seen.
 
-## Confini dell'autonomia
+## Limits of autonomy
 
-L'agente non fa domande durante un'iterazione: le scelte tecniche le prende da solo, quelle di prodotto le registra come domande e prosegue con una scelta provvisoria.
+The agent asks no questions during an iteration: it makes the technical choices on its own, records product choices as questions and carries on with a provisional choice.
 
-| Decide l'agente | Decide la persona |
+| The agent decides | The person decides |
 | --- | --- |
-| librerie, versioni, formati, protocolli, configurazioni | scopo, principi, ciò che è fuori ambito, condizioni di successo |
-| struttura dei componenti e dei file | requisiti funzionali del riferimento da mantenere o abbandonare |
-| rischio e ordine delle voci, nuove voci | qualsiasi spesa e l'uso di credenziali |
-| verdetti | conferma delle revisioni d'impegno, rischi accettati, merge e push |
+| libraries, versions, formats, protocols, configuration | scope, principles, what is out of scope, success conditions |
+| structure of components and files | functional requirements of the reference to keep or drop |
+| risk and order of entries, new entries | any spending and the use of credentials |
+| verdicts | confirmation of commitment reviews, accepted risks, merge and push |
 
-- **Domanda per la persona** (`U<n>` in `stato.md`): la domanda, la raccomandazione con il perché, la scelta provvisoria adottata nel frattempo, la data.
-- **Arresto del ciclo**: traguardo LCA raggiunto; nessuna voce aperta; una revisione d'impegno da scrivere con la precedente non confermata; tre iterazioni di fila senza progressi; un problema che richiede la persona. All'arresto l'agente aggiorna la nota di passaggio e presenta domande e revisione in attesa.
+- **Question for the person** (`U<n>` in `state.md`): the question, the recommendation with its reason, the provisional choice adopted in the meantime, the date.
+- **Stopping the loop**: LCA milestone reached; no open entry; a commitment review due with the previous one not confirmed; three iterations in a row without progress; a problem that needs the person. On stopping the agent updates the handoff note and presents the pending questions and review.
 
-## Più sessioni in parallelo
+## Multiple sessions in parallel
 
-Il metodo rende meglio con due sessioni dai ruoli separati: una esegue il ciclo e possiede il repository, l'altra fa da regia con la persona. La regia trova ciò che il ciclo non vede, perché guarda la specifica da fuori.
+The method works best with two sessions in separate roles: one runs the loop and owns the repository, the other acts as director with the person. The director finds what the loop does not see, because it looks at the specification from outside.
 
-| | Sessione esecutrice | Sessione di regia |
+| | Executing session | Directing session |
 | --- | --- | --- |
-| Lancio | `/loop /spirale` | conversazione normale con la persona |
-| Scrive nel repository | sì, un commit per iterazione | solo file propri, con commit limitati a quei file |
-| Compiti | iterazioni, prototipi, specifica | spiegare lo stato, cercare lacune, fare ricerche, raccogliere le decisioni della persona |
+| Launch | `/loop /spirale` | a normal conversation with the person |
+| Writes to the repository | yes, one commit per iteration | only its own files, with commits limited to those files |
+| Tasks | iterations, prototypes, specification | explaining the state, looking for gaps, doing research, collecting the person's decisions |
 
-Regole pratiche:
+Practical rules:
 
-1. La regia non lascia file modificati nell'albero di lavoro: o non tocca nulla, o committa subito i soli file suoi. Un albero sporco ferma l'iterazione successiva.
-2. Ogni messaggio all'esecutrice è autosufficiente: contesto, decisione della persona con la data, voce di backlog con tipo e criteri di misura, fonti già consultate.
-3. L'esecutrice integra i messaggi all'inizio dell'iterazione successiva, nel proprio commit.
-4. Una decisione riferita dalla regia resta provvisoria finché la persona non la conferma nella sessione esecutrice. Spese e credenziali non passano mai dai messaggi.
-5. La regia verifica l'esito su diario, backlog e git, non sulla parola.
-6. Le operazioni che riscrivono la storia o rinominano la skill si fanno a ciclo fermo.
+1. The director leaves no modified files in the working tree: either it touches nothing, or it commits its own files right away. A dirty tree stops the next iteration.
+2. Every message to the executor is self-contained: context, the person's decision with its date, the backlog entry with type and measurement criteria, sources already consulted.
+3. The executor integrates messages at the start of the next iteration, in its own commit.
+4. A decision relayed by the director stays provisional until the person confirms it in the executing session. Spending and credentials never travel by message.
+5. The director verifies the result on journal, backlog and git, not on someone's word.
+6. Operations that rewrite history or rename the skill are done with the loop stopped.
 
-## Avvio su un nuovo progetto
+## Starting on a new project
 
-Il lavoro umano sta quasi tutto all'inizio.
+Almost all the human work is at the beginning.
 
-- [ ] Scrivere la specifica iniziale: scopo, principi, glossario, architettura di massima, fuori ambito; ogni ipotesi tecnica marcata `[da verificare]`.
-- [ ] Scrivere **tutti** i principi che contano, anche quelli che sembrano ovvi, e le condizioni di successo: il ciclo ottimizza solo ciò che trova scritto.
-- [ ] Copiare la cartella `.claude/skills/spirale/` di questo repository nel proprio progetto e compilare `progetto.md`: percorsi, sezioni della specifica, ramo, riservatezza, ambiente dei prototipi, modelli autorizzati, definizione della prova dall'inizio alla fine.
-- [ ] Se c'è un sistema da replicare, compilare `riferimento.md`: dove sono sorgenti e istanze, come si accede in sola lettura, che cosa è vietato, con quali nomi anonimi citarle.
-- [ ] Creare il ramo di lavoro.
-- [ ] Lanciare una sola iterazione: inizializza traguardi, backlog e diario.
-- [ ] Osservare una o due iterazioni complete, poi avviare il ciclo.
-- [ ] Confermare le revisioni d'impegno e rispondere alle domande U; al traguardo LCA, rivedere la specifica e fare il merge.
+- [ ] Write the initial specification: scope, principles, glossary, rough architecture, out of scope; every technical hypothesis marked `[to verify]`.
+- [ ] Write down **all** the principles that matter, even the ones that seem obvious, and the success conditions: the loop optimizes only what it finds written.
+- [ ] Copy the `.claude/skills/spirale/` folder of this repository into your project and fill in `project.md`: paths, sections of the specification, branch, confidentiality, prototype environment, authorized models, definition of the end-to-end run.
+- [ ] If there is a system to replicate, fill in `reference.md`: where sources and instances are, how to access them read-only, what is forbidden, which anonymous names to use for them.
+- [ ] Create the working branch.
+- [ ] Launch a single iteration: it initializes milestones, backlog and journal.
+- [ ] Watch one or two complete iterations, then start the loop.
+- [ ] Confirm the commitment reviews and answer the U questions; at the LCA milestone, review the specification and merge.
 
 ```sh
-# dal proprio progetto, con questo repository clonato accanto
+# from your project, with this repository cloned next to it
 mkdir -p .claude/skills && cp -r ../spirale/.claude/skills/spirale .claude/skills/
-$EDITOR .claude/skills/spirale/progetto.md
+$EDITOR .claude/skills/spirale/project.md
 
-git switch -c affinamento
-claude            # poi: /spirale           (una iterazione)
-                  #  oppure: /loop /spirale   (ciclo autonomo)
-cat docs/affinamento/stato.md         # traguardi, backlog, domande in attesa
-ls docs/affinamento/revisioni/        # revisioni d'impegno da confermare
-tail -30 docs/affinamento/diario.md   # ultime iterazioni
+git switch -c spirale
+claude            # then: /spirale           (one iteration)
+                  #   or: /loop /spirale     (autonomous loop)
+cat docs/spirale/state.md           # milestones, backlog, pending questions
+ls docs/spirale/reviews/            # commitment reviews to confirm
+tail -30 docs/spirale/journal.md    # latest iterations
 ```
 
-## Esperienza sul primo progetto
+The Italian version of the skill, with Italian file names and templates, is in `it/.claude/skills/spirale/`.
 
-Il metodo è nato progettando uno stack di business intelligence che doveva replicare le funzioni di un sistema esistente. In una giornata il ciclo ha portato la specifica dalla bozza 1 alla bozza 57.
+## Experience on the first project
 
-| Misura | Valore |
+In one day the loop took the specification from draft 1 to draft 57.
+
+| Measure | Value |
 | --- | --- |
-| Iterazioni | 55 |
-| Prototipi | 44 |
-| Verdetti | 28 confermate, 8 parziali, 7 smentite, 1 decisione di sola ricerca |
-| Revisioni di coerenza | 10 |
-| Decisioni tecniche registrate | 33 |
-| Questioni chiuse / aperte | 45 / 13 |
-| Domande per la persona | 16 |
-| Spesa LLM nella prima prova con un modello reale | 0,065 $ per 3 esecuzioni |
+| Iterations | 55 |
+| Prototypes | 44 |
+| Verdicts | 28 confirmed, 8 partial, 7 refuted, 1 research-only decision |
+| Coherence reviews | 10 |
+| Technical decisions recorded | 33 |
+| Questions closed / open | 45 / 13 |
+| Questions for the person | 16 |
+| LLM spending in the first test with a real model | $0.065 for 3 runs |
 
-**Cosa ha funzionato**
+**What worked**
 
-- Le smentite hanno evitato errori costosi: il blocco di sicurezza del database non bastava da solo (sandbox ridisegnata su tre livelli), la modalità di sola lettura di un'estensione lasciava passare scritture (utente di sola lettura reso obbligatorio).
-- Il criterio fissato prima ha reso accettabili esiti scomodi, come «pari» invece di «superiore» nel confronto tra due modi di rappresentare la conoscenza.
-- La regia separata ha trovato lacune che il ciclo non vedeva: un'estrazione che replicava i database dei clienti, nessuna prova con un LLM vero, sorgenti Excel mai studiate sul piano semantico.
+- Refutations avoided costly mistakes: the database's security lockdown was not enough on its own (sandbox redesigned on three levels), an extension's read-only mode let writes through (a read-only user made mandatory).
+- The criterion fixed beforehand made uncomfortable results acceptable, such as "equal" instead of "better" when comparing two ways of representing knowledge.
+- The separate director found gaps the loop did not see: an extraction that replicated customers' databases, no test with a real LLM, Excel sources never studied at the semantic level.
 
-**Limiti e lezioni**
+**Limits and lessons**
 
-- **Un principio non scritto viene violato.** Il ciclo aveva scelto di copiare tabelle intere perché era veloce; serviva il principio «estrazione minima», aggiunto dalla persona. Da qui le condizioni di successo.
-- **Senza traguardo il backlog cresce.** Da 19 a 58 questioni in una giornata: ogni risposta apre domande. Da qui LCA e le priorità per rischio.
-- **La persona resta indietro.** Cinquanta iterazioni in poche ore sono più di quanto si riesca a seguire. Da qui le revisioni d'impegno.
-- **L'agente giudica sé stesso.** Stesso modello per criterio, prova e verdetto, e sottoagenti della stessa famiglia. Da qui la verifica indipendente e la prova con il modello di produzione.
-- **Evidenze, non statistiche.** Banchi sintetici piccoli e una sola esecuzione per variante: indizi forti, non misure.
-- **Si verifica la specifica, non l'implementazione.** Il codice vero va comunque scritto e testato.
+- **An unwritten principle gets violated.** The loop had chosen to copy whole tables because it was fast; the principle "minimal extraction" was needed, and the person added it. Hence the success conditions.
+- **Without a finish line the backlog grows.** From 19 to 58 questions in one day: every answer opens questions. Hence LCA and risk-based priorities.
+- **The person falls behind.** Fifty iterations in a few hours are more than anyone can follow. Hence the commitment reviews.
+- **The agent judges itself.** The same model for criterion, test and verdict, and subagents of the same family. Hence the independent check and the run with the production model.
+- **Evidence, not statistics.** Small synthetic benches and a single run per variant: strong hints, not measurements.
+- **The specification is verified, not the implementation.** The real code still has to be written and tested.
 
-I correttivi (rischio calcolato, traguardi, revisioni d'impegno, verifica indipendente) sono stati introdotti all'iterazione 55: non sono ancora stati messi alla prova per un ciclo intero.
+The correctives (computed risk, milestones, commitment reviews, independent check) were introduced at iteration 55: they have not yet been tested over a whole loop.
 
-## Origini e parentele
+## Origins and relatives
 
-Il metodo non ha un nome proprio in letteratura: è la spirale di Boehm eseguita da un agente, con i registri delle decisioni e la preregistrazione dei criteri, applicata alla specifica invece che al codice.
+The method has no name of its own in the literature: it is Boehm's spiral run by an agent, with decision records and pre-registered criteria, applied to the specification instead of the code.
 
-| Elemento del metodo | Precedente | In comune |
+| Element of the method | Precedent | In common |
 | --- | --- | --- |
-| A ogni giro la questione più rischiosa, risolta con un prototipo | modello a spirale di Barry Boehm (1986–88) | il rischio guida il processo; ogni giro lo riduce prima di impegnarsi |
-| Traguardi LCO e LCA, revisione d'impegno, condizioni di successo | anchor point e invarianti della spirale (Boehm, 1996–2000); spirale WinWin | traguardi che dicono quando passare oltre; impegno degli stakeholder a ogni giro |
-| Esposizione al rischio `P × I` | gestione del rischio software (Boehm, 1991) | priorità calcolate da probabilità e danno |
-| Architettura solo dove il rischio lo giustifica | risk-driven architecture, George Fairbanks, *Just Enough Software Architecture* (2010) | lavoro architetturale proporzionato al rischio |
-| Prototipi minimi e usa e getta | spike di Extreme Programming (Kent Beck); tracer bullet di *The Pragmatic Programmer* | esperimenti brevi per una domanda tecnica, poi buttati |
-| Decisioni D numerate, con il perché | Architecture Decision Records, Michael Nygard (2011) | una decisione per voce, con contesto e motivazione |
-| Criterio fissato prima di misurare | preregistrazione nella ricerca scientifica; hypothesis-driven development | l'obiettivo non cambia dopo aver visto i dati |
-| Scelte tecniche su prove e fonti primarie | Evidence-Based Software Engineering (Kitchenham, Dybå, Jørgensen, 2004) | prove prima delle opinioni |
-| Costruire un artefatto per capire un problema | design science research (Hevner e altri, 2004) | l'artefatto come strumento di conoscenza |
+| On each turn the riskiest question, settled with a prototype | Barry Boehm's spiral model (1986–88) | risk drives the process; each turn reduces it before committing |
+| LCO and LCA milestones, commitment review, success conditions | anchor points and invariants of the spiral (Boehm, 1996–2000); WinWin spiral | milestones that say when to move on; stakeholder commitment on each turn |
+| Risk exposure `P × I` | software risk management (Boehm, 1991) | priorities computed from probability and loss |
+| Architecture only where risk justifies it | risk-driven architecture, George Fairbanks, *Just Enough Software Architecture* (2010) | architectural work proportional to risk |
+| Minimal, throwaway prototypes | Extreme Programming spikes (Kent Beck); tracer bullets in *The Pragmatic Programmer* | short experiments for one technical question, then discarded |
+| Numbered decisions D, with the reason | Architecture Decision Records, Michael Nygard (2011) | one decision per entry, with context and motivation |
+| Criterion fixed before measuring | pre-registration in scientific research; hypothesis-driven development | the goal does not change after seeing the data |
+| Technical choices on evidence and primary sources | Evidence-Based Software Engineering (Kitchenham, Dybå, Jørgensen, 2004) | evidence before opinions |
+| Building an artifact to understand a problem | design science research (Hevner et al., 2004) | the artifact as an instrument of knowledge |
 
-**Parenti recenti, con agenti LLM**
+**Recent relatives, with LLM agents**
 
-- **Spec-driven development** (GitHub Spec Kit, OpenSpec, Kiro, dal 2025): la specifica versionata guida l'agente prima del codice ([guida 2026](https://levelop.dev/blog/spec-driven-development-complete-guide-2026), [confronto degli strumenti](https://www.augmentcode.com/tools/best-spec-driven-development-tools)). È il parente più vicino per il prodotto, ma la specifica si scrive a tavolino, senza prototipi che ne verifichino le ipotesi.
-- **Autoresearch** di Andrej Karpathy (marzo 2026): un agente modifica, esegue un esperimento a tempo, misura, tiene o scarta, e ripete senza chiedere ([The New Stack](https://thenewstack.io/karpathy-autonomous-experiment-loop/)). È il parente più vicino per il ciclo autonomo, ma ottimizza una sola metrica e produce codice.
-- **Agenti scienziati**: i cicli guidati da un solo punteggio imparano a ingannarlo; una difesa proposta è una scheda fissa per ogni esperimento, simile a `ESITO.md` ([arXiv 2608.07542](https://arxiv.org/pdf/2608.07542)).
+- **Spec-driven development** (GitHub Spec Kit, OpenSpec, Kiro, since 2025): a versioned specification guides the agent before the code ([2026 guide](https://levelop.dev/blog/spec-driven-development-complete-guide-2026), [tool comparison](https://www.augmentcode.com/tools/best-spec-driven-development-tools)). The closest relative for the product, but the specification is written at the desk, with no prototypes verifying its hypotheses.
+- **Autoresearch** by Andrej Karpathy (March 2026): an agent edits, runs a time-boxed experiment, measures, keeps or discards, and repeats without asking ([The New Stack](https://thenewstack.io/karpathy-autonomous-experiment-loop/)). The closest relative for the autonomous loop, but it optimizes a single metric and produces code.
+- **Scientist agents**: loops driven by a single score learn to game it; one proposed defence is a fixed card for each experiment, similar to `OUTCOME.md` ([arXiv 2608.07542](https://arxiv.org/pdf/2608.07542)).
 
-**Cosa ha di proprio**: la specifica come prodotto verificato dai prototipi; marcatori di evidenza su ogni affermazione; un confine esplicito tra autonomia tecnica e decisioni umane; due sessioni separate, esecuzione e regia; lo studio di un sistema di riferimento con inventari e confronti differenziali.
+**What is its own**: the specification as a product verified by prototypes; evidence markers on every statement; an explicit boundary between technical autonomy and human decisions; two separate sessions, execution and direction; the study of a reference system through inventories and differential comparisons.
 
-Autori e date dei precedenti classici sono citati a memoria, senza verifica sulle fonti.
+Authors and dates of the classic precedents are cited from memory, without checking the sources.

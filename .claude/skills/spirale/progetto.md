@@ -1,0 +1,75 @@
+# Progetto: <nome>
+
+Ciò che la skill `spirale` deve sapere di questo progetto. È l'unico file da
+compilare quando si porta la skill in un progetto nuovo (insieme a
+`criteri.md`, se i criteri di scelta tecnologica sono diversi). Sostituisci
+ogni `<…>` e togli le sezioni che non servono.
+
+## Percorsi
+
+| Cosa | Dove |
+|---|---|
+| Specifica | `docs/architettura.md` |
+| Riferimento, stato, diario, parità | `docs/affinamento/` |
+| Revisioni d'impegno | `docs/affinamento/revisioni/` |
+| Prototipi | `prototipi/NNN-slug/` |
+| Nota di passaggio | `HANDOFF.md` |
+
+Ramo di lavoro: `affinamento`, da `main`. Nessun push se non lo chiede
+l'utente.
+
+## Sezioni della specifica
+
+Dove stanno, nella specifica, le parti che la skill nomina.
+
+| Ruolo | Sezione |
+|---|---|
+| Scopo | <§0> |
+| Principi | <§1> |
+| Architettura (criterio LCA 2) | <§3–§9> |
+| Registro delle decisioni | <§10> |
+| Questioni aperte | <§11> |
+| Fuori ambito | <§12> |
+
+## Riferimento e riservatezza
+
+<Se c'è un sistema da replicare: qual è e dove sta la sua descrizione
+(`docs/affinamento/riferimento.md`). Altrimenti togli la sezione.>
+
+- <Nomi anonimi da usare nei file versionati e nei messaggi di commit per
+  clienti, istanze e host; i nomi reali restano fuori dal repository.>
+- <Cosa si replica: le funzioni, non il codice.>
+
+## Prova dall'inizio alla fine (criterio LCA 4)
+
+<Che cosa deve riuscire, da capo a fondo e con il modello di produzione,
+perché l'architettura si possa dire dimostrata. Esempio: «dalla sorgente al
+risultato finale, corretto contro i valori attesi, passando per approvazione
+ed esecuzione in produzione».>
+
+## Stakeholder per le condizioni di successo
+
+<Chi deve poter dire che il progetto è riuscito: chi lo usa, il cliente
+finale, chi lo vende, chi lo gestisce…>
+
+## Ambiente dei prototipi
+
+- <Linguaggio e strumenti. Esempio: Python con `uv`, script singoli con
+  dipendenze inline (PEP 723) eseguiti con `uv run`.>
+- <Container: Podman o Docker, come avviarli e come spegnerli a fine
+  iterazione. Particolarità della macchina.>
+
+## Modelli LLM autorizzati
+
+Le autorizzazioni valgono come registrate in `stato.md`; qui c'è il modo d'uso.
+
+- **A pagamento**: <modello, tetto di spesa per iterazione, come il codice lo
+  impone, da dove si legge la chiave senza stamparla>. Togli la voce se non ce
+  ne sono.
+- **Locale**: <modello ed endpoint>. Utile anche come revisore di un'altra
+  famiglia nella verifica indipendente.
+
+## Passi di chiusura aggiuntivi
+
+<Ciò che va fatto a ogni iterazione prima del commit oltre a stato e diario:
+rigenerare uno schema, aggiornare un indice… Togli la sezione se non serve.>

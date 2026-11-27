@@ -1,0 +1,268 @@
+# Spirale: progettare per evidenze
+
+Un metodo per costruire la specifica di un progetto con un agente, verificando ogni scelta prima di scrivere il codice.
+
+La procedura operativa è una skill per Claude Code, in `.claude/skills/spirale/`: si copia nel proprio progetto, si compila `progetto.md` e si lancia con `/loop /spirale`. Vedi [Avvio su un nuovo progetto](#avvio-su-un-nuovo-progetto).
+
+## In sintesi
+
+Un agente lavora in ciclo, una questione alla volta. A ogni giro sceglie la questione più rischiosa ancora aperta, la risolve con un'evidenza (un piccolo prototipo, una fonte primaria, lo studio di un sistema di riferimento) e aggiorna la specifica. La persona decide scopo, principi, requisiti e spese; l'agente decide le scelte tecniche. Il ciclo finisce a un traguardo dichiarato, quando la specifica è pronta per l'implementazione.
+
+Il prodotto è **la specifica**, non il codice: i prototipi sono usa e getta e servono solo a decidere.
+
+**Quando usarlo**
+
+- progetto nuovo con molte incertezze tecniche (architettura, librerie, prestazioni, sicurezza);
+- rifacimento di un sistema esistente da replicare nelle funzioni (il «riferimento»);
+- scelta tra tecnologie da motivare con misure e fonti, non con preferenze.
+
+**Quando non usarlo**
+
+- piccole modifiche a codice già in produzione e coperto da test;
+- domande di prodotto o di mercato, che nessun prototipo tecnico risolve;
+- progetti in cui la specifica è già decisa e serve solo implementarla.
+
+## Principi
+
+1. **Evidenze prima delle opinioni.** Ogni affermazione tecnica della specifica dice da dove viene: un prototipo, una fonte, oppure che è ancora da verificare.
+2. **Il rischio decide l'ordine e la quantità di lavoro.** Prima ciò che, se fosse falso, cambierebbe di più la specifica; un rischio piccolo non merita un prototipo.
+3. **Criterio fissato prima di misurare.** Domanda, ipotesi e soglia di successo si scrivono prima di eseguire e non si cambiano dopo aver visto i risultati.
+4. **Una questione per iterazione, un commit per iterazione.** Il ciclo si può interrompere e riprendere in qualunque momento.
+5. **Prototipi minimi e usa e getta.** Ognuno dimostra una sola cosa, con dati sintetici e versioni fissate.
+6. **Semplificare vale quanto aggiungere.** Revisioni periodiche tolgono ciò che le evidenze hanno reso superfluo.
+7. **Autonomia tecnica, decisioni umane.** Scopo, principi, requisiti, spese e credenziali restano alla persona.
+8. **Un esito negativo è un risultato.** «Smentita» e «non concluso» cambiano la specifica quanto «confermata».
+9. **C'è un traguardo.** Il ciclo non affina all'infinito: dichiara quando la specifica è pronta e si ferma.
+10. **Riservatezza.** Nessun dato reale nel repository; sui sistemi reali solo letture, metadati e conteggi; ricerche web con soli termini tecnologici generici.
+
+## Gli artefatti
+
+Tutto lo stato del metodo vive in file versionati nel repository: nessuna memoria resta nella testa dell'agente o in una chat. I percorsi sono quelli predefiniti; ogni progetto li dichiara nel proprio `progetto.md`.
+
+| File | Contenuto | Chi lo scrive |
+| --- | --- | --- |
+| `docs/architettura.md` | la specifica: scopo, principi, architettura, decisioni D numerate, questioni aperte, fuori ambito | l'agente; scopo e principi solo su decisione della persona |
+| `docs/affinamento/stato.md` | traguardi, backlog con il rischio di ogni questione (Q), domande per la persona (U), contatori | l'agente |
+| `docs/affinamento/diario.md` | una voce per iterazione, solo in coda, mai riscritta | l'agente |
+| `docs/affinamento/revisioni/R<NN>.md` | revisioni d'impegno: una pagina per la persona ogni cinque iterazioni | l'agente; la persona conferma |
+| `docs/affinamento/riferimento.md` | dove sta il sistema di riferimento, come si accede, cosa è permesso fare | la persona |
+| `docs/affinamento/parita.md` | inventario funzionale del riferimento e copertura nella specifica | l'agente |
+| `prototipi/NNN-slug/` | codice del prototipo, `ESITO.md`, un comando unico per rieseguire | l'agente |
+| `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` | la persona; evolve con le lezioni |
+| `HANDOFF.md` | nota di passaggio tra sessioni | l'agente, quando il ciclo si ferma |
+
+## Il ciclo di un'iterazione
+
+```mermaid
+flowchart TD
+  A["1 · Avvio<br/>legge progetto, stato, diario; integra i messaggi"] --> B["2 · Scelta<br/>la voce aperta a rischio più alto"]
+  B -- "ogni 5 iterazioni" --> R["Revisione di coerenza<br/>semplifica, rivede rischi e traguardi,<br/>scrive la revisione d'impegno"]
+  B --> C["3 · Criterio<br/>domanda, ipotesi, soglia di successo"]
+  C --> D["4 · Lavoro<br/>inventario, ricerca, prototipo o differenziale"]
+  D --> E["5 · Verdetto<br/>contro il criterio; verifica indipendente se pesa"]
+  E --> F["6 · Specifica<br/>marcatori, decisioni D, nuove questioni"]
+  F --> G["7 · Chiusura<br/>stato, diario, un solo commit"]
+  R --> G
+  G --> H{"Arresto?"}
+  H -- "no" --> A
+  H -- "traguardo LCA" --> S["Proposta di passare all'implementazione"]
+  H -- "serve la persona" --> T["Domande e revisione da confermare"]
+```
+
+Ogni invocazione esegue una sola iterazione e lascia il repository coerente. Il passo 6 è quello che conta: un'iterazione che non cambia la specifica non ha prodotto nulla.
+
+## Rischio e priorità
+
+Ogni voce del backlog porta l'esposizione al rischio `RE = P × I`, stimata quando nasce e rivista a ogni revisione di coerenza.
+
+| | 1 | 2 | 3 |
+| --- | --- | --- | --- |
+| `P`: probabilità che l'ipotesi sia falsa | fonti concordi o già provato | indizi, ma nessuna prova sul caso | nessuna evidenza |
+| `I`: impatto sulla specifica se lo è | una riga | una sezione | architettura, principi o più decisioni |
+
+| Priorità | Quando | Lavoro |
+| --- | --- | --- |
+| A | blocca altre voci o un criterio del traguardo, oppure `RE ≥ 6` | prototipo o differenziale |
+| B | `RE` 3 o 4 | ricerca, prototipo se le fonti non bastano |
+| C | `RE ≤ 2` | ricerca o annotazione, nessun prototipo |
+
+A parità di priorità si sceglie la voce più economica da provare.
+
+## Tipi di iterazione
+
+| Tipo | Quando | Come | Esito |
+| --- | --- | --- | --- |
+| Inventario | capire cosa fa il riferimento in un'area | lettura del codice (delegata a un sottoagente con domande precise), query aggregate in sola lettura | righe in `parita.md`; le lacune diventano voci di backlog |
+| Ricerca | scegliere tra tecnologie o approcci | fonti primarie, versione stabile e data, manutenzione, licenza; sempre anche l'alternativa più semplice | confronto con fonti datate, scelta motivata |
+| Prototipo | verificare un'ipotesi tecnica | codice minimo su dati sintetici | misure reali e verdetto |
+| Differenziale | verificare che un comportamento replichi il riferimento | stesso input sul riferimento (o su una sua ricostruzione sintetica) e sul prototipo | confronto degli output, cella per cella |
+| Revisione di coerenza | ogni 5 iterazioni | rilettura dell'intera specifica, dei rischi e dei traguardi | specifica riallineata e revisione d'impegno |
+
+I tipi si possono combinare (ricerca e prototipo è il caso più frequente); il criterio resta uno solo.
+
+## Criterio, prototipo, verdetto
+
+Un'evidenza vale solo se il criterio di successo è stato scritto prima di raccoglierla.
+
+- **Prima di lavorare**, in `prototipi/NNN-slug/ESITO.md`: domanda, ipotesi, criteri misurabili, cosa rende l'esito «confermata», «smentita» o «parziale».
+- **Minimo**: una sola cosa dimostrata. Niente struttura definitiva, astrazioni o test oltre alla verifica stessa.
+- **Riproducibile**: versioni esatte, dati sintetici con seme fisso, un comando unico per rieseguire.
+- **Servizi esterni** in container nella cartella del prototipo; a fine iterazione nulla resta in esecuzione.
+- **Tempo limitato**: al massimo tre approcci. Se nessuno funziona il verdetto è «non concluso», con il motivo.
+- **Output reale** nell'esito: comandi e risultati accorciati, mai riscritti.
+- **Un LLM nella prova**: tetto di spesa imposto dal codice, chiavi mai stampate né salvate, solo dati sintetici verso il modello, ogni input degli strumenti registrato.
+
+**Verifica indipendente.** Chi scrive il criterio, esegue e giudica è lo stesso agente. Quando il verdetto pesa (impatto 3, una decisione esistente rivista, un principio toccato) un sottoagente nuovo rilegge criterio, codice e output **senza conoscere il verdetto** e ne dà uno suo, meglio se con un modello di un'altra famiglia. Un disaccordo non risolto porta il verdetto a «parziale».
+
+Sezioni di `ESITO.md`: domanda; ipotesi e criterio di successo; ricerca (fonti con URL e data); prototipo (comando, ambiente); risultati; verdetto; verifica indipendente; impatto sulla specifica; nuove questioni.
+
+## Aggiornare la specifica
+
+Le modifiche sono chirurgiche e lasciano traccia.
+
+| Marcatore | Significa |
+| --- | --- |
+| `[da verificare]` | ipotesi non ancora provata: ha una voce di backlog |
+| `[verificato: P-NNN]` | provata da un prototipo, con misure in `prototipi/NNN-*/ESITO.md` |
+| `[documentato: fonte]` | verificata solo su fonti |
+| `[provvisorio: in attesa di decisione]` | scelta temporanea su una questione che spetta alla persona |
+
+- **Ipotesi smentita**: la sezione si riscrive con l'alternativa scelta; il testo vecchio non resta accanto al nuovo.
+- **Nuova scelta tecnica**: una riga nel registro delle decisioni (`D<n>`, decisione, perché, rimando al prototipo). Una decisione rivista aggiorna la sua riga, e il diario dice cosa è cambiato e perché.
+- **Nuove questioni**: nella specifica e nel backlog, con il loro rischio.
+- **Stato in testa**: «bozza N» e data.
+
+Chi apre la specifica vede subito che cosa è provato, che cosa è deciso e che cosa è ancora un'ipotesi.
+
+## Traguardi e revisioni d'impegno
+
+Il ciclo genera questioni più in fretta di quanto le chiuda: senza un traguardo non finisce mai. I traguardi sono due, registrati in testa a `stato.md`.
+
+- **LCO, obiettivi.** Scopo, principi, fuori ambito e **condizioni di successo** confermati dalla persona. Le condizioni di successo dicono cosa deve essere vero perché il progetto riesca per ciascuno stakeholder: rendono espliciti i principi che altrimenti il ciclo non vede.
+- **LCA, architettura.** La specifica è pronta per l'implementazione quando valgono tutte:
+  1. nessuna voce aperta di priorità A;
+  2. nessun `[da verificare]` architetturale senza una voce o un rischio accettato dalla persona;
+  3. ogni decisione D coperta da un prototipo, da una fonte o da una decisione della persona;
+  4. una prova dall'inizio alla fine con il modello di produzione;
+  5. l'ultima revisione d'impegno confermata.
+
+Ogni criterio non soddisfatto ha una voce di backlog che lo chiude. Raggiunti i criteri 1–4 il ciclo si ferma e propone l'implementazione; le questioni che emergono dopo vanno in «Dopo LCA» e non bloccano.
+
+**Revisione d'impegno.** Ogni cinque iterazioni la revisione di coerenza produce una pagina per la persona: cosa è cambiato, i cinque rischi principali rimasti, le domande in attesa, lo stato dei traguardi, la proposta per il giro successivo. La persona conferma o corregge la rotta. Al più una revisione può restare in attesa: quando arriva il momento della successiva il ciclo si ferma, così non può allontanarsi per più di cinque iterazioni da ciò che la persona ha visto.
+
+## Confini dell'autonomia
+
+L'agente non fa domande durante un'iterazione: le scelte tecniche le prende da solo, quelle di prodotto le registra come domande e prosegue con una scelta provvisoria.
+
+| Decide l'agente | Decide la persona |
+| --- | --- |
+| librerie, versioni, formati, protocolli, configurazioni | scopo, principi, ciò che è fuori ambito, condizioni di successo |
+| struttura dei componenti e dei file | requisiti funzionali del riferimento da mantenere o abbandonare |
+| rischio e ordine delle voci, nuove voci | qualsiasi spesa e l'uso di credenziali |
+| verdetti | conferma delle revisioni d'impegno, rischi accettati, merge e push |
+
+- **Domanda per la persona** (`U<n>` in `stato.md`): la domanda, la raccomandazione con il perché, la scelta provvisoria adottata nel frattempo, la data.
+- **Arresto del ciclo**: traguardo LCA raggiunto; nessuna voce aperta; una revisione d'impegno da scrivere con la precedente non confermata; tre iterazioni di fila senza progressi; un problema che richiede la persona. All'arresto l'agente aggiorna la nota di passaggio e presenta domande e revisione in attesa.
+
+## Più sessioni in parallelo
+
+Il metodo rende meglio con due sessioni dai ruoli separati: una esegue il ciclo e possiede il repository, l'altra fa da regia con la persona. La regia trova ciò che il ciclo non vede, perché guarda la specifica da fuori.
+
+| | Sessione esecutrice | Sessione di regia |
+| --- | --- | --- |
+| Lancio | `/loop /spirale` | conversazione normale con la persona |
+| Scrive nel repository | sì, un commit per iterazione | solo file propri, con commit limitati a quei file |
+| Compiti | iterazioni, prototipi, specifica | spiegare lo stato, cercare lacune, fare ricerche, raccogliere le decisioni della persona |
+
+Regole pratiche:
+
+1. La regia non lascia file modificati nell'albero di lavoro: o non tocca nulla, o committa subito i soli file suoi. Un albero sporco ferma l'iterazione successiva.
+2. Ogni messaggio all'esecutrice è autosufficiente: contesto, decisione della persona con la data, voce di backlog con tipo e criteri di misura, fonti già consultate.
+3. L'esecutrice integra i messaggi all'inizio dell'iterazione successiva, nel proprio commit.
+4. Una decisione riferita dalla regia resta provvisoria finché la persona non la conferma nella sessione esecutrice. Spese e credenziali non passano mai dai messaggi.
+5. La regia verifica l'esito su diario, backlog e git, non sulla parola.
+6. Le operazioni che riscrivono la storia o rinominano la skill si fanno a ciclo fermo.
+
+## Avvio su un nuovo progetto
+
+Il lavoro umano sta quasi tutto all'inizio.
+
+- [ ] Scrivere la specifica iniziale: scopo, principi, glossario, architettura di massima, fuori ambito; ogni ipotesi tecnica marcata `[da verificare]`.
+- [ ] Scrivere **tutti** i principi che contano, anche quelli che sembrano ovvi, e le condizioni di successo: il ciclo ottimizza solo ciò che trova scritto.
+- [ ] Copiare la cartella `.claude/skills/spirale/` di questo repository nel proprio progetto e compilare `progetto.md`: percorsi, sezioni della specifica, ramo, riservatezza, ambiente dei prototipi, modelli autorizzati, definizione della prova dall'inizio alla fine.
+- [ ] Se c'è un sistema da replicare, compilare `riferimento.md`: dove sono sorgenti e istanze, come si accede in sola lettura, che cosa è vietato, con quali nomi anonimi citarle.
+- [ ] Creare il ramo di lavoro.
+- [ ] Lanciare una sola iterazione: inizializza traguardi, backlog e diario.
+- [ ] Osservare una o due iterazioni complete, poi avviare il ciclo.
+- [ ] Confermare le revisioni d'impegno e rispondere alle domande U; al traguardo LCA, rivedere la specifica e fare il merge.
+
+```sh
+# dal proprio progetto, con questo repository clonato accanto
+mkdir -p .claude/skills && cp -r ../spirale/.claude/skills/spirale .claude/skills/
+$EDITOR .claude/skills/spirale/progetto.md
+
+git switch -c affinamento
+claude            # poi: /spirale           (una iterazione)
+                  #  oppure: /loop /spirale   (ciclo autonomo)
+cat docs/affinamento/stato.md         # traguardi, backlog, domande in attesa
+ls docs/affinamento/revisioni/        # revisioni d'impegno da confermare
+tail -30 docs/affinamento/diario.md   # ultime iterazioni
+```
+
+## Esperienza sul primo progetto
+
+Il metodo è nato progettando uno stack di business intelligence che doveva replicare le funzioni di un sistema esistente. In una giornata il ciclo ha portato la specifica dalla bozza 1 alla bozza 57.
+
+| Misura | Valore |
+| --- | --- |
+| Iterazioni | 55 |
+| Prototipi | 44 |
+| Verdetti | 28 confermate, 8 parziali, 7 smentite, 1 decisione di sola ricerca |
+| Revisioni di coerenza | 10 |
+| Decisioni tecniche registrate | 33 |
+| Questioni chiuse / aperte | 45 / 13 |
+| Domande per la persona | 16 |
+| Spesa LLM nella prima prova con un modello reale | 0,065 $ per 3 esecuzioni |
+
+**Cosa ha funzionato**
+
+- Le smentite hanno evitato errori costosi: il blocco di sicurezza del database non bastava da solo (sandbox ridisegnata su tre livelli), la modalità di sola lettura di un'estensione lasciava passare scritture (utente di sola lettura reso obbligatorio).
+- Il criterio fissato prima ha reso accettabili esiti scomodi, come «pari» invece di «superiore» nel confronto tra due modi di rappresentare la conoscenza.
+- La regia separata ha trovato lacune che il ciclo non vedeva: un'estrazione che replicava i database dei clienti, nessuna prova con un LLM vero, sorgenti Excel mai studiate sul piano semantico.
+
+**Limiti e lezioni**
+
+- **Un principio non scritto viene violato.** Il ciclo aveva scelto di copiare tabelle intere perché era veloce; serviva il principio «estrazione minima», aggiunto dalla persona. Da qui le condizioni di successo.
+- **Senza traguardo il backlog cresce.** Da 19 a 58 questioni in una giornata: ogni risposta apre domande. Da qui LCA e le priorità per rischio.
+- **La persona resta indietro.** Cinquanta iterazioni in poche ore sono più di quanto si riesca a seguire. Da qui le revisioni d'impegno.
+- **L'agente giudica sé stesso.** Stesso modello per criterio, prova e verdetto, e sottoagenti della stessa famiglia. Da qui la verifica indipendente e la prova con il modello di produzione.
+- **Evidenze, non statistiche.** Banchi sintetici piccoli e una sola esecuzione per variante: indizi forti, non misure.
+- **Si verifica la specifica, non l'implementazione.** Il codice vero va comunque scritto e testato.
+
+I correttivi (rischio calcolato, traguardi, revisioni d'impegno, verifica indipendente) sono stati introdotti all'iterazione 55: non sono ancora stati messi alla prova per un ciclo intero.
+
+## Origini e parentele
+
+Il metodo non ha un nome proprio in letteratura: è la spirale di Boehm eseguita da un agente, con i registri delle decisioni e la preregistrazione dei criteri, applicata alla specifica invece che al codice.
+
+| Elemento del metodo | Precedente | In comune |
+| --- | --- | --- |
+| A ogni giro la questione più rischiosa, risolta con un prototipo | modello a spirale di Barry Boehm (1986–88) | il rischio guida il processo; ogni giro lo riduce prima di impegnarsi |
+| Traguardi LCO e LCA, revisione d'impegno, condizioni di successo | anchor point e invarianti della spirale (Boehm, 1996–2000); spirale WinWin | traguardi che dicono quando passare oltre; impegno degli stakeholder a ogni giro |
+| Esposizione al rischio `P × I` | gestione del rischio software (Boehm, 1991) | priorità calcolate da probabilità e danno |
+| Architettura solo dove il rischio lo giustifica | risk-driven architecture, George Fairbanks, *Just Enough Software Architecture* (2010) | lavoro architetturale proporzionato al rischio |
+| Prototipi minimi e usa e getta | spike di Extreme Programming (Kent Beck); tracer bullet di *The Pragmatic Programmer* | esperimenti brevi per una domanda tecnica, poi buttati |
+| Decisioni D numerate, con il perché | Architecture Decision Records, Michael Nygard (2011) | una decisione per voce, con contesto e motivazione |
+| Criterio fissato prima di misurare | preregistrazione nella ricerca scientifica; hypothesis-driven development | l'obiettivo non cambia dopo aver visto i dati |
+| Scelte tecniche su prove e fonti primarie | Evidence-Based Software Engineering (Kitchenham, Dybå, Jørgensen, 2004) | prove prima delle opinioni |
+| Costruire un artefatto per capire un problema | design science research (Hevner e altri, 2004) | l'artefatto come strumento di conoscenza |
+
+**Parenti recenti, con agenti LLM**
+
+- **Spec-driven development** (GitHub Spec Kit, OpenSpec, Kiro, dal 2025): la specifica versionata guida l'agente prima del codice ([guida 2026](https://levelop.dev/blog/spec-driven-development-complete-guide-2026), [confronto degli strumenti](https://www.augmentcode.com/tools/best-spec-driven-development-tools)). È il parente più vicino per il prodotto, ma la specifica si scrive a tavolino, senza prototipi che ne verifichino le ipotesi.
+- **Autoresearch** di Andrej Karpathy (marzo 2026): un agente modifica, esegue un esperimento a tempo, misura, tiene o scarta, e ripete senza chiedere ([The New Stack](https://thenewstack.io/karpathy-autonomous-experiment-loop/)). È il parente più vicino per il ciclo autonomo, ma ottimizza una sola metrica e produce codice.
+- **Agenti scienziati**: i cicli guidati da un solo punteggio imparano a ingannarlo; una difesa proposta è una scheda fissa per ogni esperimento, simile a `ESITO.md` ([arXiv 2608.07542](https://arxiv.org/pdf/2608.07542)).
+
+**Cosa ha di proprio**: la specifica come prodotto verificato dai prototipi; marcatori di evidenza su ogni affermazione; un confine esplicito tra autonomia tecnica e decisioni umane; due sessioni separate, esecuzione e regia; lo studio di un sistema di riferimento con inventari e confronti differenziali.
+
+Autori e date dei precedenti classici sono citati a memoria, senza verifica sulle fonti.

@@ -66,6 +66,14 @@ revisione d'impegno «proposta LCA» e ferma il ciclo. Dopo LCA le nuove
 questioni vanno nella sezione «Dopo LCA» di `stato.md` e non bloccano
 l'implementazione.
 
+**Ingresso dopo LCA.** Ogni voce nuova dichiara nel testo quali P, D o
+prove tocca («Tocca: …»). Se non ne contraddice nessuna va in «Dopo LCA».
+Se ne contraddice una, non va in «Dopo LCA»: o diventa di priorità A e
+riapre LCA, oppure entra in un **incremento** con i suoi traguardi (LCO e
+LCA con gli stessi criteri, limitati alle voci dell'incremento), registrati
+in testa a `stato.md`. Un incremento si affina dopo l'implementazione del
+traguardo precedente; il traguardo raggiunto resta valido per ciò che copre.
+
 ## Iterazione
 
 ### 0. Avvio

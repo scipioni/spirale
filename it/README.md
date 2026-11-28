@@ -173,6 +173,10 @@ Il ciclo genera questioni più in fretta di quanto le chiuda: senza un traguardo
 
 Ogni criterio non soddisfatto ha una voce di backlog che lo chiude. Raggiunti i criteri 1–4 il ciclo si ferma e propone l'implementazione; le questioni che emergono dopo vanno in «Dopo LCA» e non bloccano.
 
+**Ingresso dopo LCA.** Ogni voce nuova dichiara quali principi P, decisioni D o prove (P-NNN) tocca. Se non ne contraddice nessuna va in «Dopo LCA». Se ne contraddice una, non può stare lì: o diventa di priorità A e riapre LCA (il criterio 1 torna falso), oppure entra in un **incremento** successivo.
+
+**Incrementi.** Una funzione che cambia principi o decisioni provate si raccoglie in un incremento, con i suoi traguardi: un LCO (scopo dell'incremento confermato dalla persona) e un LCA con gli stessi cinque criteri, limitati alle voci dell'incremento. L'incremento si affina con lo stesso ciclo, dopo che l'implementazione del traguardo precedente gli ha dato una base; il traguardo raggiunto resta valido per ciò che copre.
+
 **Revisione d'impegno.** Ogni cinque iterazioni la revisione di coerenza produce una pagina per la persona: cosa è cambiato, i cinque rischi principali rimasti, le domande in attesa, lo stato dei traguardi, la proposta per il giro successivo. La persona conferma o corregge la rotta. Al più una revisione può restare in attesa: quando arriva il momento della successiva il ciclo si ferma, così non può allontanarsi per più di cinque iterazioni da ciò che la persona ha visto.
 
 ## Confini dell'autonomia

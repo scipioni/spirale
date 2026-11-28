@@ -30,6 +30,16 @@ entrambi da 1 a 3). Priorità: A se blocca altre voci o un criterio LCA, oppure 
 ## Dopo LCA
 
 Questioni emerse dopo il traguardo LCA: non bloccano l'implementazione.
+Ogni voce dichiara quali P, D o prove tocca («Tocca: …»); quelle che ne
+contraddicono una vanno in un incremento, con i suoi traguardi in testa.
+
+| # | Questione | Tipo | Pri. | Stato |
+|---|---|---|---|---|
+
+## Incremento <nome>
+
+Solo se serve: voci che toccano basi di LCA, con i traguardi «LCO <nome>» e
+«LCA <nome>» aggiunti nella tabella dei traguardi.
 
 | # | Questione | Tipo | Pri. | Stato |
 |---|---|---|---|---|

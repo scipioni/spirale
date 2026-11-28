@@ -173,6 +173,10 @@ The loop generates questions faster than it closes them: without a finish line i
 
 Every unmet criterion has a backlog entry that closes it. Once criteria 1–4 are met the loop stops and proposes implementation; questions that come up later go in "After LCA" and do not block.
 
+**Entry after LCA.** Every new entry states which principles P, decisions D or evidence (P-NNN) it touches. If it contradicts none of them it goes in "After LCA". If it contradicts one, it cannot stay there: either it becomes priority A and reopens LCA (criterion 1 turns false again), or it joins a later **increment**.
+
+**Increments.** A feature that changes principles or proven decisions is gathered into an increment with its own milestones: an LCO (the increment's scope confirmed by the person) and an LCA with the same five criteria, limited to the increment's entries. The increment is refined with the same loop, once the implementation of the previous milestone has given it a base; the milestone already reached stays valid for what it covers.
+
 **Commitment review.** Every five iterations the coherence review produces one page for the person: what changed, the five main risks left, the pending questions, the state of the milestones, the proposal for the next turn. The person confirms or corrects the course. At most one review may be pending: when the next one is due the loop stops, so it can never drift more than five iterations away from what the person has seen.
 
 ## Limits of autonomy

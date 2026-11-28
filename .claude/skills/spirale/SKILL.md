@@ -66,6 +66,15 @@ it: if one is missing, create it. When criteria 1–4 hold, write the commitment
 review "LCA proposal" and stop the loop. After LCA, new questions go in the
 "After LCA" section of `state.md` and do not block implementation.
 
+**Entry after LCA.** Every new entry states in its text which P, D or
+evidence it touches ("Touches: …"). If it contradicts none of them it goes in
+"After LCA". If it contradicts one, it does not go in "After LCA": either it
+becomes priority A and reopens LCA, or it joins an **increment** with its own
+milestones (LCO and LCA with the same criteria, limited to the increment's
+entries), recorded at the top of `state.md`. An increment is refined after
+the implementation of the previous milestone; the milestone already reached
+stays valid for what it covers.
+
 ## Iteration
 
 ### 0. Start

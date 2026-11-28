@@ -31,7 +31,17 @@ Types: I inventory, R research, P prototype, D differential.
 ## After LCA
 
 Questions that came up after the LCA milestone: they do not block
-implementation.
+implementation. Every entry states which P, D or evidence it touches
+("Touches: …"); those that contradict one go in an increment, with its own
+milestones at the top.
+
+| # | Question | Type | Pri. | Status |
+|---|---|---|---|---|
+
+## Increment <name>
+
+Only when needed: entries that touch the bases of LCA, with the milestones
+"LCO <name>" and "LCA <name>" added to the milestone table.
 
 | # | Question | Type | Pri. | Status |
 |---|---|---|---|---|

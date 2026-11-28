@@ -16,6 +16,7 @@
 | LCA 3 | every decision D backed by a prototype, a source or a user decision | — |
 | LCA 4 | end-to-end run with the production model | — |
 | LCA 5 | latest commitment review confirmed | — |
+| IOC | every change in the plan archived or deferred by the user; end-to-end run repeated on the product; the user's confirmation | — |
 
 ## Backlog
 
@@ -27,6 +28,15 @@ Types: I inventory, R research, P prototype, D differential.
 
 | # | Question | Type | P | I | RE | Pri. | Depends on | Status | Result |
 |---|---|---|---|---|---|---|---|---|---|
+
+## Implementation
+
+After LCA: the plan of OpenSpec changes (`openspec/changes/`), in dependency
+order. Every decision D is in at least one change or is deferred with the
+reason. Statuses: `to do`, `in progress`, `archived`, `deferred`.
+
+| # | Change | Covers (D, Q) | Depends on | Status |
+|---|---|---|---|---|
 
 ## After LCA
 

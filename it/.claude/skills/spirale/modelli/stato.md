@@ -16,6 +16,7 @@
 | LCA 3 | ogni decisione D coperta da prototipo, fonte o decisione dell'utente | — |
 | LCA 4 | prova dall'inizio alla fine con il modello di produzione | — |
 | LCA 5 | ultima revisione d'impegno confermata | — |
+| IOC | ogni change del piano archiviata o rinviata dall'utente; prova dall'inizio alla fine ripetuta sul prodotto; conferma dell'utente | — |
 
 ## Backlog
 
@@ -26,6 +27,15 @@ entrambi da 1 a 3). Priorità: A se blocca altre voci o un criterio LCA, oppure 
 
 | # | Questione | Tipo | P | I | RE | Pri. | Dipende da | Stato | Esito |
 |---|---|---|---|---|---|---|---|---|---|
+
+## Implementazione
+
+Dopo LCA: il piano delle change di OpenSpec (`openspec/changes/`), in ordine
+di dipendenza. Ogni decisione D sta in almeno una change o è rinviata con il
+motivo. Stati: `da fare`, `in corso`, `archiviata`, `rinviata`.
+
+| # | Change | Copre (D, Q) | Dipende da | Stato |
+|---|---|---|---|---|
 
 ## Dopo LCA
 

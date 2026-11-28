@@ -36,6 +36,7 @@ qualcosa di diverso da qui, vale `progetto.md`.
 | `parita.md` | inventario funzionale del riferimento e copertura nella specifica |
 | `revisioni/R<NN>.md` | revisioni d'impegno per l'utente |
 | `prototipi/NNN-slug/` | codice del prototipo ed `ESITO.md` |
+| `openspec/` | dopo LCA: change e specifiche di comportamento del prodotto; la skill le legge, non le scrive |
 
 I modelli dei file sono in `modelli/` (anche per `riferimento.md` e per una
 specifica iniziale); i criteri per le scelte tecnologiche in
@@ -74,6 +75,23 @@ LCA con gli stessi criteri, limitati alle voci dell'incremento), registrati
 in testa a `stato.md`. Un incremento si affina dopo l'implementazione del
 traguardo precedente; il traguardo raggiunto resta valido per ciò che copre.
 
+**Dopo LCA: implementazione.** L'implementazione procede per change con
+OpenSpec (`openspec/`), fuori da questa skill. I due lati si toccano in
+`stato.md`:
+
+- **Piano delle change** (sezione «Implementazione»): elenco ordinato delle
+  change che realizzano l'architettura, ognuna con le D e le Q che copre. Ogni
+  decisione D sta in almeno una change oppure è rinviata con il motivo.
+- **IOC**: ogni change del piano archiviata o rinviata dall'utente, la prova
+  dall'inizio alla fine ripetuta sul prodotto, conferma dell'utente.
+- Una change che incontra un'incertezza tecnica apre una voce in «Dopo LCA»
+  che nomina la change e chiede un'iterazione (`/spirale <voce>`): passi di
+  sempre, e il design della change cita l'`ESITO.md`.
+
+Questa skill **non scrive** in `openspec/` né nel codice del prodotto. Legge
+`openspec/specs/` come comportamento esistente quando affina un incremento,
+allo stesso titolo del riferimento.
+
 ## Iterazione
 
 ### 0. Avvio
@@ -96,6 +114,10 @@ traguardo precedente; il traguardo raggiunto resta valido per ciò che copre.
 
 Se l'iterazione è la quinta dall'ultima revisione, fai una **revisione di
 coerenza** (sotto) invece di una questione.
+
+Se LCA è confermato e in `stato.md` manca il piano delle change, l'iterazione
+è scriverlo (senza prototipo): ordina le change per dipendenza, verifica che
+ogni D sia coperta o rinviata, registra nel diario e chiudi (passo 7).
 
 Altrimenti prendi dal backlog la voce `aperta` con priorità più alta. Ogni voce
 porta l'**esposizione al rischio** `RE = P × I`, stimata quando nasce e rivista

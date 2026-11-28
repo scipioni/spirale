@@ -29,6 +29,7 @@ flowchart LR
   E -- "ogni 5 giri:<br/>revisione d'impegno" --> P2
   P2 -- "rotta confermata<br/>o corretta" --> A
   E -- "LCA: nessuna questione A aperta,<br/>ogni decisione coperta,<br/>prova completa" --> Z(["Specifica pronta<br/>per l'implementazione"])
+  Z -- "piano delle change" --> O(["OpenSpec:<br/>change → codice → IOC"])
 ```
 
 Un agente lavora in ciclo, una questione alla volta. A ogni giro sceglie la questione più rischiosa ancora aperta, la risolve con un'evidenza (un piccolo prototipo, una fonte primaria, lo studio di un sistema di riferimento) e aggiorna la specifica. La persona decide scopo, principi, requisiti e spese; l'agente decide le scelte tecniche. Il ciclo finisce a un traguardo dichiarato, quando la specifica è pronta per l'implementazione.
@@ -45,7 +46,7 @@ Il prodotto è **la specifica**, non il codice: i prototipi sono usa e getta e s
 
 - piccole modifiche a codice già in produzione e coperto da test;
 - domande di prodotto o di mercato, che nessun prototipo tecnico risolve;
-- progetti in cui la specifica è già decisa e serve solo implementarla.
+- progetti in cui la specifica è già decisa e serve solo implementarla: lì si parte direttamente da OpenSpec.
 
 ## Principi
 
@@ -73,6 +74,7 @@ Tutto lo stato del metodo vive in file versionati nel repository: nessuna memori
 | `docs/affinamento/riferimento.md` | dove sta il sistema di riferimento, come si accede, cosa è permesso fare | la persona |
 | `docs/affinamento/parita.md` | inventario funzionale del riferimento e copertura nella specifica | l'agente |
 | `prototipi/NNN-slug/` | codice del prototipo, `ESITO.md`, un comando unico per rieseguire | l'agente |
+| `openspec/` | dopo LCA: le change (proposta, specifiche, design, task) e le specifiche di comportamento archiviate | l'agente, fuori dal ciclo; la persona conferma |
 | `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` | la persona; evolve con le lezioni |
 | `HANDOFF.md` | nota di passaggio tra sessioni | l'agente, quando il ciclo si ferma |
 
@@ -161,7 +163,7 @@ Chi apre la specifica vede subito che cosa è provato, che cosa è deciso e che 
 
 ## Traguardi e revisioni d'impegno
 
-Il ciclo genera questioni più in fretta di quanto le chiuda: senza un traguardo non finisce mai. I traguardi sono due, registrati in testa a `stato.md`.
+Il ciclo genera questioni più in fretta di quanto le chiuda: senza un traguardo non finisce mai. I traguardi della specifica sono due, registrati in testa a `stato.md`; un terzo, IOC, chiude l'implementazione (sezione seguente).
 
 - **LCO, obiettivi.** Scopo, principi, fuori ambito e **condizioni di successo** confermati dalla persona. Le condizioni di successo dicono cosa deve essere vero perché il progetto riesca per ciascuno stakeholder: rendono espliciti i principi che altrimenti il ciclo non vede.
 - **LCA, architettura.** La specifica è pronta per l'implementazione quando valgono tutte:
@@ -178,6 +180,41 @@ Ogni criterio non soddisfatto ha una voce di backlog che lo chiude. Raggiunti i 
 **Incrementi.** Una funzione che cambia principi o decisioni provate si raccoglie in un incremento, con i suoi traguardi: un LCO (scopo dell'incremento confermato dalla persona) e un LCA con gli stessi cinque criteri, limitati alle voci dell'incremento. L'incremento si affina con lo stesso ciclo, dopo che l'implementazione del traguardo precedente gli ha dato una base; il traguardo raggiunto resta valido per ciò che copre.
 
 **Revisione d'impegno.** Ogni cinque iterazioni la revisione di coerenza produce una pagina per la persona: cosa è cambiato, i cinque rischi principali rimasti, le domande in attesa, lo stato dei traguardi, la proposta per il giro successivo. La persona conferma o corregge la rotta. Al più una revisione può restare in attesa: quando arriva il momento della successiva il ciclo si ferma, così non può allontanarsi per più di cinque iterazioni da ciò che la persona ha visto.
+
+## Dall'LCA al codice: OpenSpec
+
+Al traguardo LCA la spirale ha deciso l'architettura, non il comportamento di dettaglio. L'implementazione procede per **change** con [OpenSpec](https://github.com/Fission-AI/OpenSpec): ogni change ha proposta, specifiche di comportamento (requisiti e scenari), design e task; quando si archivia, le sue specifiche entrano in `openspec/specs/`. I due strumenti si passano il lavoro, non si sovrappongono.
+
+| | Spirale | OpenSpec |
+| --- | --- | --- |
+| Domanda | quale architettura regge? | cosa deve fare questa modifica? |
+| Unità | questione Q → evidenza → decisione D | change → specifiche → codice |
+| Prova | prototipo usa e getta, `ESITO.md` | scenari verificati dai test del prodotto |
+| Scrive | specifica, `stato.md`, diario, `prototipi/` | `openspec/`, codice del prodotto |
+| Non tocca | `openspec/` e il codice del prodotto | scopo, principi e decisioni D |
+
+**Il piano delle change.** Confermato LCA, l'agente scrive in `stato.md`, sezione «Implementazione», l'elenco ordinato delle change che realizzano l'architettura. Ogni riga dice quali decisioni D e voci Q copre: una D che nessuna change copre, e che nessuno ha rinviato, è un pezzo di architettura che non verrà costruito. La persona conferma il piano e dà il via. Le specifiche di comportamento nascono con le change: la specifica non si converte in blocco.
+
+**Il giro di una change.**
+
+1. **Proposta.** Cita le D, i P e le Q che implementa e la sua riga nel piano. Non riapre scelte già provate.
+2. **Specifiche.** Requisiti verificabili da un test; descrivono un comportamento, non scelgono l'architettura.
+3. **Design.** Riprende le scelte dalla specifica e dagli `ESITO.md` citandoli. Le scelte locali restano nel design; una scelta che vincola altre change diventa una riga D della specifica.
+4. **Realizzazione e archiviazione.** I prototipi sono evidenze, non fondamenta: il codice del prodotto si scrive dalle specifiche, non si copia da `prototipi/`. All'archiviazione si aggiornano il piano e le voci Q in `stato.md` e si corregge la specifica dove il codice se n'è discostato: la specifica resta vera.
+
+**Ritorno alla spirale.** Una change si ferma e passa la mano in tre casi.
+
+| Cosa emerge | Dove va |
+| --- | --- |
+| un'incertezza tecnica che cambia cosa si costruisce e che il design non sa chiudere con le evidenze esistenti | voce Q in «Dopo LCA» e una iterazione (`/spirale <voce>`); il design cita l'`ESITO.md` |
+| un principio P o una decisione D che non regge | regola d'ingresso: priorità A e LCA riaperto, oppure un incremento |
+| una scelta di prodotto | domanda U per la persona |
+
+Così «evidenze prima delle opinioni» vale anche durante l'implementazione: un rischio non si chiude a tavolino dentro un design.
+
+**IOC, capacità operativa.** Il terzo traguardo chiude l'implementazione come LCA chiude la specifica: ogni change del piano archiviata o rinviata dalla persona, la prova dall'inizio alla fine del criterio LCA 4 ripetuta sul prodotto invece che sui prototipi, conferma della persona. Un incremento non aspetta IOC: dichiara su quali change archiviate si appoggia e si affina quando ci sono. Per l'incremento `openspec/specs/` è ciò che il riferimento è stato per il primo giro: il comportamento esistente da cui partire.
+
+La configurazione di OpenSpec che porta queste regole dentro ogni artefatto è in `modelli/openspec-config.yaml`.
 
 ## Confini dell'autonomia
 
@@ -224,6 +261,7 @@ Il lavoro umano sta quasi tutto all'inizio.
 - [ ] Lanciare una sola iterazione: inizializza traguardi, backlog e diario.
 - [ ] Osservare una o due iterazioni complete, poi avviare il ciclo.
 - [ ] Confermare le revisioni d'impegno e rispondere alle domande U; al traguardo LCA, rivedere la specifica e fare il merge.
+- [ ] Dopo LCA: `openspec init`, compilare `openspec/config.yaml` dal modello `modelli/openspec-config.yaml`, far scrivere il piano delle change (`/spirale`) e confermarlo.
 
 ```sh
 # dal proprio progetto, con questo repository clonato accanto
@@ -299,7 +337,7 @@ Il metodo non ha un nome proprio in letteratura: è la spirale di Boehm eseguita
 
 **Parenti recenti, con agenti LLM**
 
-- **Spec-driven development** (GitHub Spec Kit, OpenSpec, Kiro, dal 2025): la specifica versionata guida l'agente prima del codice ([guida 2026](https://levelop.dev/blog/spec-driven-development-complete-guide-2026), [confronto degli strumenti](https://www.augmentcode.com/tools/best-spec-driven-development-tools)). È il parente più vicino per il prodotto, ma la specifica si scrive a tavolino, senza prototipi che ne verifichino le ipotesi.
+- **Spec-driven development** (GitHub Spec Kit, OpenSpec, Kiro, dal 2025): la specifica versionata guida l'agente prima del codice ([guida 2026](https://levelop.dev/blog/spec-driven-development-complete-guide-2026), [confronto degli strumenti](https://www.augmentcode.com/tools/best-spec-driven-development-tools)). È il parente più vicino per il prodotto, ma la specifica si scrive a tavolino, senza prototipi che ne verifichino le ipotesi. Qui i due si mettono in fila: la spirale decide l'architettura con le prove, OpenSpec ne guida l'implementazione.
 - **Autoresearch** di Andrej Karpathy (marzo 2026): un agente modifica, esegue un esperimento a tempo, misura, tiene o scarta, e ripete senza chiedere ([The New Stack](https://thenewstack.io/karpathy-autonomous-experiment-loop/)). È il parente più vicino per il ciclo autonomo, ma ottimizza una sola metrica e produce codice.
 - **Agenti scienziati**: i cicli guidati da un solo punteggio imparano a ingannarlo; una difesa proposta è una scheda fissa per ogni esperimento, simile a `ESITO.md` ([arXiv 2608.07542](https://arxiv.org/pdf/2608.07542)).
 

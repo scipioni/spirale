@@ -1,0 +1,36 @@
+schema: spec-driven
+
+# Configurazione di OpenSpec per un progetto affinato con la skill spirale.
+# Copia in openspec/config.yaml dopo `openspec init` e sostituisci ogni <…>.
+
+context: |
+  <Il progetto in due righe: cosa fa, componenti principali.>
+  L'architettura è decisa e provata in <docs/architettura.md> (principi P,
+  decisioni D, traguardo LCA raggiunto): le change la implementano, non la
+  ridiscutono. Piano delle change, backlog (Q) e domande (U) in
+  <docs/affinamento/stato.md>.
+  Il codice in <prototipi/> è un'evidenza: si consulta, non si copia né si
+  importa nel prodotto.
+  <Lingua degli artefatti. Regole di riservatezza.>
+
+rules:
+  proposal:
+    - Citare le decisioni D, i principi P e le voci Q che la change implementa, e la sua riga nel piano delle change
+    - "Se la change contraddice un P o una D, fermarsi: la questione rientra nella spirale con la regola d'ingresso dopo LCA, non si decide nella proposta"
+    - Le voci di un incremento non diventano change prima del suo traguardo LCA
+  specs:
+    - Un requisito descrive un comportamento verificabile da un test, non sceglie l'architettura
+  design:
+    - Riprendere le scelte dalla specifica e dagli ESITO.md citandoli (D<n>, P-NNN), senza ripeterle
+    - "Una Open Question che cambia cosa si costruisce non si chiude a tavolino: diventa una voce Q in «Dopo LCA» e si risolve con una iterazione /spirale; il design ne cita l'esito"
+    - Segnalare ogni scelta che vincola altre change come nuova decisione D da registrare nella specifica
+  tasks:
+    - "Nella sezione «Workflow follow-up»: aggiornare piano delle change e voci Q in stato.md, registrare le nuove D, correggere la specifica dove il codice se n'è discostato"
+
+operations:
+  apply:
+    guidance:
+      - Se un P o una D non regge, o emerge una scelta di prodotto, fermarsi e riportarlo (voce A, incremento o domanda U) invece di aggirarlo nel codice
+  archive:
+    guidance:
+      - "Prima di archiviare: piano delle change e voci Q aggiornati in stato.md, nuove D nel registro, specifica corretta dove il codice se n'è discostato"

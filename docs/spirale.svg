@@ -4,7 +4,8 @@
 <text x='36.0' y='62.0' font-size='40' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >Spirale</text>
 <text x='214.0' y='62.0' font-size='20' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >evidence-driven design</text>
 <text x='486.0' y='42.0' font-size='12' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >An agent builds the project&#x27;s specification in a loop: on every turn the riskiest open</text>
-<text x='486.0' y='58.0' font-size='12' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >question is settled with evidence, until the specification is ready for implementation.</text>
+<text x='486.0' y='58.0' font-size='12' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >question is settled with evidence. At LCA the specification is ready and implementation</text>
+<text x='486.0' y='74.0' font-size='12' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >proceeds by changes with OpenSpec.</text>
 <line x1='36' y1='84' x2='1087' y2='84' stroke='#e5e7eb'/>
 <rect x='36' y='100' width='570' height='548' rx='14' fill='#faf5ff' stroke='#ddd6fe'/>
 <line x1='60' y1='358' x2='582' y2='358' stroke='#ddd6fe' stroke-dasharray='3 5'/>
@@ -24,6 +25,8 @@
 <text x='542.0' y='363.0' font-size='14' fill='#ffffff' font-weight='700' text-anchor='middle' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >LCA</text>
 <text x='542.0' y='390.0' font-size='10' fill='#111827' font-weight='600' text-anchor='middle' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >ready for</text>
 <text x='542.0' y='403.0' font-size='10' fill='#111827' font-weight='600' text-anchor='middle' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >implementation</text>
+<text x='542.0' y='424.0' font-size='10' fill='#0f766e' font-weight='400' text-anchor='middle' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >then OpenSpec:</text>
+<text x='542.0' y='437.0' font-size='10' fill='#0f766e' font-weight='600' text-anchor='middle' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >change → code → IOC</text>
 <text x='58.0' y='130.0' font-size='15' fill='#6d28d9' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >1 · Choose</text>
 <text x='58.0' y='147.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >the riskiest open question</text>
 <text x='58.0' y='161.0' font-size='10.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >risk exposure RE = P × I</text>
@@ -55,57 +58,62 @@
 <text x='792.0' y='178.0' font-size='10.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >checked on primary sources</text>
 <text x='642.0' y='195.5' font-size='10' fill='#0f766e' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >[provisional]</text>
 <text x='792.0' y='195.5' font-size='10.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >awaiting a decision of the person</text>
-<rect x='624' y='226.0' width='463' height='130.5' rx='10' fill='#ffffff' stroke='#e5e7eb'/>
-<rect x='624' y='226.0' width='5' height='130.5' rx='2.5' fill='#6d28d9'/>
+<rect x='624' y='226.0' width='463' height='117.0' rx='10' fill='#ffffff' stroke='#e5e7eb'/>
+<rect x='624' y='226.0' width='5' height='117.0' rx='2.5' fill='#6d28d9'/>
 <text x='642.0' y='250.0' font-size='14' fill='#6d28d9' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >Risk decides the work</text>
 <text x='642.0' y='269.0' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >RE = P × I</text>
-<text x='720.0' y='269.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >probability the hypothesis is false × impact on the</text>
-<text x='720.0' y='282.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >specification, each 1–3</text>
-<text x='642.0' y='300.0' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >A</text>
-<text x='720.0' y='300.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >blocks others or RE ≥ 6: prototype or differential</text>
-<text x='642.0' y='317.5' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >B</text>
-<text x='720.0' y='317.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >RE 3–4: research, a prototype if sources are not enough</text>
-<text x='642.0' y='335.0' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >C</text>
-<text x='720.0' y='335.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >RE ≤ 2: a note, no prototype</text>
-<rect x='624' y='365.5' width='463' height='140.0' rx='10' fill='#ffffff' stroke='#e5e7eb'/>
-<rect x='624' y='365.5' width='5' height='140.0' rx='2.5' fill='#d97706'/>
-<text x='642.0' y='389.5' font-size='14' fill='#d97706' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >Who decides</text>
-<text x='642.0' y='408.5' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >Agent</text>
-<text x='720.0' y='408.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >libraries, formats, structure, order of work, verdicts; asks</text>
-<text x='720.0' y='422.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >nothing during a turn</text>
-<text x='642.0' y='439.5' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >Person</text>
-<text x='720.0' y='439.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >scope, principles, success conditions, spending and</text>
-<text x='720.0' y='453.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >credentials, reviews, merge</text>
-<text x='642.0' y='470.5' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >In between</text>
-<text x='720.0' y='470.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >product questions are recorded with a recommendation and a</text>
-<text x='720.0' y='484.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >provisional choice</text>
-<rect x='624' y='514.5' width='463' height='109.0' rx='10' fill='#ffffff' stroke='#e5e7eb'/>
-<rect x='624' y='514.5' width='5' height='109.0' rx='2.5' fill='#111827'/>
-<text x='642.0' y='538.5' font-size='14' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >The finish line</text>
-<text x='642.0' y='557.5' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >LCO</text>
-<text x='720.0' y='557.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >objectives agreed: scope, principles, success conditions</text>
-<text x='642.0' y='575.0' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >LCA</text>
-<text x='720.0' y='575.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >no open A question · no unbacked [to verify] · every</text>
-<text x='720.0' y='588.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >decision backed · end-to-end run with the production model ·</text>
-<text x='720.0' y='602.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >last review confirmed</text>
+<text x='720.0' y='269.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >chance the hypothesis is false × impact, each 1–3</text>
+<text x='642.0' y='286.5' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >A</text>
+<text x='720.0' y='286.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >blocks others or RE ≥ 6: prototype or differential</text>
+<text x='642.0' y='304.0' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >B</text>
+<text x='720.0' y='304.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >RE 3–4: research, a prototype if sources are not enough</text>
+<text x='642.0' y='321.5' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >C</text>
+<text x='720.0' y='321.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >RE ≤ 2: a note, no prototype</text>
+<rect x='624' y='352.0' width='463' height='140.0' rx='10' fill='#ffffff' stroke='#e5e7eb'/>
+<rect x='624' y='352.0' width='5' height='140.0' rx='2.5' fill='#d97706'/>
+<text x='642.0' y='376.0' font-size='14' fill='#d97706' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >Who decides</text>
+<text x='642.0' y='395.0' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >Agent</text>
+<text x='720.0' y='395.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >libraries, formats, structure, order of work, verdicts; asks</text>
+<text x='720.0' y='408.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >nothing during a turn</text>
+<text x='642.0' y='426.0' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >Person</text>
+<text x='720.0' y='426.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >scope, principles, success conditions, spending and</text>
+<text x='720.0' y='439.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >credentials, reviews, merge</text>
+<text x='642.0' y='457.0' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >In between</text>
+<text x='720.0' y='457.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >product questions are recorded with a recommendation and a</text>
+<text x='720.0' y='470.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >provisional choice</text>
+<rect x='624' y='501.0' width='463' height='140.0' rx='10' fill='#ffffff' stroke='#e5e7eb'/>
+<rect x='624' y='501.0' width='5' height='140.0' rx='2.5' fill='#111827'/>
+<text x='642.0' y='525.0' font-size='14' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >The milestones</text>
+<text x='642.0' y='544.0' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >LCO</text>
+<text x='720.0' y='544.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >objectives agreed: scope, principles, success conditions</text>
+<text x='642.0' y='561.5' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >LCA</text>
+<text x='720.0' y='561.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >no open A question · no unbacked [to verify] · every</text>
+<text x='720.0' y='575.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >decision backed · end-to-end run with the production model ·</text>
+<text x='720.0' y='588.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >last review confirmed</text>
+<text x='642.0' y='606.0' font-size='10.5' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >IOC</text>
+<text x='720.0' y='606.0' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >after LCA, with OpenSpec: every change in the plan archived</text>
+<text x='720.0' y='619.5' font-size='10.5' fill='#111827' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >· end-to-end run repeated on the product</text>
 <text x='36.0' y='672.0' font-size='12' fill='#111827' font-weight='700' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >Everything lives in versioned files</text>
-<rect x='36.0' y='682' width='168.5' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
+<rect x='36.0' y='682' width='143.3' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
 <text x='46.0' y='702.0' font-size='10.5' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >specification</text>
-<text x='46.0' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >scope, principles, decisions</text>
-<rect x='212.5' y='682' width='168.5' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
-<text x='222.5' y='702.0' font-size='10.5' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >state.md</text>
-<text x='222.5' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >milestones, backlog, questions</text>
-<rect x='389.0' y='682' width='168.5' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
-<text x='399.0' y='702.0' font-size='10.5' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >journal.md</text>
-<text x='399.0' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >one entry per turn</text>
-<rect x='565.5' y='682' width='168.5' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
-<text x='575.5' y='702.0' font-size='10.5' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >prototypes/NNN/</text>
-<text x='575.5' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >code and OUTCOME.md</text>
-<rect x='742.0' y='682' width='168.5' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
-<text x='752.0' y='702.0' font-size='10.5' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >reviews/R&lt;NN&gt;.md</text>
-<text x='752.0' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >one page for the person</text>
-<rect x='918.5' y='682' width='168.5' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
-<text x='928.5' y='702.0' font-size='10.5' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >HANDOFF.md</text>
-<text x='928.5' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >where the work stopped</text>
+<text x='46.0' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >principles, decisions</text>
+<rect x='187.3' y='682' width='143.3' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
+<text x='197.3' y='702.0' font-size='10.5' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >state.md</text>
+<text x='197.3' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >milestones, backlog, plan</text>
+<rect x='338.6' y='682' width='143.3' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
+<text x='348.6' y='702.0' font-size='10.5' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >journal.md</text>
+<text x='348.6' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >one entry per turn</text>
+<rect x='489.9' y='682' width='143.3' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
+<text x='499.9' y='702.0' font-size='10.5' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >prototypes/NNN/</text>
+<text x='499.9' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >code, OUTCOME.md</text>
+<rect x='641.1' y='682' width='143.3' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
+<text x='651.1' y='702.0' font-size='10.5' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >reviews/R&lt;NN&gt;.md</text>
+<text x='651.1' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >for the person</text>
+<rect x='792.4' y='682' width='143.3' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
+<text x='802.4' y='702.0' font-size='10.5' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >openspec/</text>
+<text x='802.4' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >changes, after LCA</text>
+<rect x='943.7' y='682' width='143.3' height='48' rx='8' fill='#f9fafb' stroke='#e5e7eb'/>
+<text x='953.7' y='702.0' font-size='10.5' fill='#6d28d9' font-weight='600' text-anchor='start' font-family="'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" >HANDOFF.md</text>
+<text x='953.7' y='718.0' font-size='9.5' fill='#6b7280' font-weight='400' text-anchor='start' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >where work stopped</text>
 <text x='561.5' y='770.0' font-size='10.5' fill='#6b7280' font-weight='400' text-anchor='middle' font-family="'Noto Sans', Inter, 'Segoe UI', Helvetica, Arial, sans-serif" >Boehm&#x27;s spiral, run by an agent  ·  /loop /spirale  ·  github.com/scipioni/spirale</text>
 </svg>

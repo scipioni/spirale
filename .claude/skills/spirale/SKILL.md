@@ -38,6 +38,7 @@ where it says something different from this file, `project.md` wins.
 | `parity.md` | functional inventory of the reference and how the specification covers it |
 | `reviews/R<NN>.md` | commitment reviews for the user |
 | `prototypes/NNN-slug/` | prototype code and `OUTCOME.md` |
+| `openspec/` | after LCA: changes and behavior specs of the product; the skill reads them, it does not write them |
 
 File templates are in `templates/` (including one for `reference.md` and one
 for an initial specification); the criteria for technology choices are in
@@ -75,6 +76,23 @@ entries), recorded at the top of `state.md`. An increment is refined after
 the implementation of the previous milestone; the milestone already reached
 stays valid for what it covers.
 
+**After LCA: implementation.** Implementation proceeds by changes with
+OpenSpec (`openspec/`), outside this skill. The two sides meet in
+`state.md`:
+
+- **Change plan** (section "Implementation"): the ordered list of changes that
+  build the architecture, each with the D and Q it covers. Every decision D is
+  in at least one change or is deferred with the reason.
+- **IOC**: every change in the plan archived or deferred by the user, the
+  end-to-end run repeated on the product, the user's confirmation.
+- A change that meets a technical uncertainty opens an entry in "After LCA"
+  that names the change and asks for one iteration (`/spirale <entry>`): the
+  usual steps, and the change's design cites the `OUTCOME.md`.
+
+This skill **does not write** in `openspec/` or in the product code. It reads
+`openspec/specs/` as existing behavior when refining an increment, on the
+same footing as the reference.
+
 ## Iteration
 
 ### 0. Start
@@ -99,6 +117,10 @@ stays valid for what it covers.
 
 If this is the fifth iteration since the last review, do a **coherence
 review** (below) instead of a question.
+
+If LCA is confirmed and `state.md` has no change plan, the iteration is
+writing it (no prototype): order the changes by dependency, check that every
+D is covered or deferred, record it in the journal and close (step 7).
 
 Otherwise take the `open` backlog entry with the highest priority. Each entry
 carries its **risk exposure** `RE = P × I`, estimated when the entry is created

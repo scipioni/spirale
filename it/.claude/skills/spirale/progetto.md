@@ -13,6 +13,7 @@ ogni `<…>` e togli le sezioni che non servono.
 | Riferimento, stato, diario, parità | `docs/affinamento/` |
 | Revisioni d'impegno | `docs/affinamento/revisioni/` |
 | Prototipi | `prototipi/NNN-slug/` |
+| Implementazione dopo LCA (OpenSpec) | `openspec/`, configurato da `modelli/openspec-config.yaml` |
 | Nota di passaggio | `HANDOFF.md` |
 
 Ramo di lavoro: `affinamento`, da `main`. Nessun push se non lo chiede

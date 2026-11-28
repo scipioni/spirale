@@ -13,6 +13,7 @@ to fill in when bringing the skill to a new project (together with
 | Reference, state, journal, parity | `docs/spirale/` |
 | Commitment reviews | `docs/spirale/reviews/` |
 | Prototypes | `prototypes/NNN-slug/` |
+| Implementation after LCA (OpenSpec) | `openspec/`, configured from `templates/openspec-config.yaml` |
 | Handoff note | `HANDOFF.md` |
 
 Working branch: `spirale`, from `main`. No push unless the user asks.

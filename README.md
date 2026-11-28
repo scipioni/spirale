@@ -29,6 +29,7 @@ flowchart LR
   E -- "every 5 turns:<br/>commitment review" --> P2
   P2 -- "course confirmed<br/>or corrected" --> A
   E -- "LCA: no open A question,<br/>every decision backed,<br/>end-to-end run" --> Z(["Specification ready<br/>for implementation"])
+  Z -- "change plan" --> O(["OpenSpec:<br/>change → code → IOC"])
 ```
 
 An agent works in a loop, one question at a time. On each turn it picks the riskiest question still open, settles it with evidence (a small prototype, a primary source, the study of a reference system) and updates the specification. The person decides scope, principles, requirements and spending; the agent decides the technical choices. The loop ends at a declared milestone, when the specification is ready for implementation.
@@ -45,7 +46,7 @@ The product is **the specification**, not the code: prototypes are throwaway and
 
 - small changes to code already in production and covered by tests;
 - product or market questions, which no technical prototype can answer;
-- projects whose specification is already decided and only needs implementing.
+- projects whose specification is already decided and only needs implementing: there you start straight from OpenSpec.
 
 ## Principles
 
@@ -73,6 +74,7 @@ All the state of the method lives in versioned files in the repository: no memor
 | `docs/spirale/reference.md` | where the reference system is, how to access it, what is allowed | the person |
 | `docs/spirale/parity.md` | functional inventory of the reference and how the specification covers it | the agent |
 | `prototypes/NNN-slug/` | prototype code, `OUTCOME.md`, a single command to rerun | the agent |
+| `openspec/` | after LCA: the changes (proposal, specs, design, tasks) and the archived behavior specs | the agent, outside the loop; the person confirms |
 | `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` | the person; it evolves with the lessons |
 | `HANDOFF.md` | handoff note between sessions | the agent, when the loop stops |
 
@@ -161,7 +163,7 @@ Whoever opens the specification sees at once what is proven, what is decided and
 
 ## Milestones and commitment reviews
 
-The loop generates questions faster than it closes them: without a finish line it never ends. There are two milestones, recorded at the top of `state.md`.
+The loop generates questions faster than it closes them: without a finish line it never ends. The specification has two milestones, recorded at the top of `state.md`; a third, IOC, closes implementation (next section).
 
 - **LCO, objectives.** Scope, principles, out of scope and **success conditions** confirmed by the person. Success conditions say what must be true for the project to succeed for each stakeholder: they make explicit the principles the loop would otherwise not see.
 - **LCA, architecture.** The specification is ready for implementation when all of these hold:
@@ -178,6 +180,41 @@ Every unmet criterion has a backlog entry that closes it. Once criteria 1–4 ar
 **Increments.** A feature that changes principles or proven decisions is gathered into an increment with its own milestones: an LCO (the increment's scope confirmed by the person) and an LCA with the same five criteria, limited to the increment's entries. The increment is refined with the same loop, once the implementation of the previous milestone has given it a base; the milestone already reached stays valid for what it covers.
 
 **Commitment review.** Every five iterations the coherence review produces one page for the person: what changed, the five main risks left, the pending questions, the state of the milestones, the proposal for the next turn. The person confirms or corrects the course. At most one review may be pending: when the next one is due the loop stops, so it can never drift more than five iterations away from what the person has seen.
+
+## From LCA to code: OpenSpec
+
+At the LCA milestone the spiral has decided the architecture, not the detailed behavior. Implementation proceeds by **changes** with [OpenSpec](https://github.com/Fission-AI/OpenSpec): each change has a proposal, behavior specs (requirements and scenarios), a design and tasks; when it is archived, its specs enter `openspec/specs/`. The two tools hand work to each other; they do not overlap.
+
+| | Spirale | OpenSpec |
+| --- | --- | --- |
+| Question | which architecture holds? | what must this change do? |
+| Unit | question Q → evidence → decision D | change → specs → code |
+| Proof | throwaway prototype, `OUTCOME.md` | scenarios checked by the product's tests |
+| Writes | specification, `state.md`, journal, `prototypes/` | `openspec/`, product code |
+| Does not touch | `openspec/` and the product code | scope, principles and decisions D |
+
+**The change plan.** Once LCA is confirmed, the agent writes in `state.md`, section "Implementation", the ordered list of changes that build the architecture. Each row says which decisions D and entries Q it covers: a D that no change covers, and that nobody has deferred, is a piece of architecture that will not be built. The person confirms the plan and gives the go-ahead. Behavior specs are born with the changes: the specification is not converted in bulk.
+
+**The loop of one change.**
+
+1. **Proposal.** It cites the D, P and Q it implements and its row in the plan. It does not reopen choices already proven.
+2. **Specs.** Requirements a test can check; they describe a behavior, they do not choose the architecture.
+3. **Design.** It takes the choices from the specification and the `OUTCOME.md` files by citing them. Local choices stay in the design; a choice that binds other changes becomes a D row in the specification.
+4. **Build and archive.** Prototypes are evidence, not foundations: the product code is written from the specs, not copied from `prototypes/`. On archive, the plan and the Q entries in `state.md` are updated and the specification is corrected wherever the code departed from it: the specification stays true.
+
+**Back to the spiral.** A change stops and hands over in three cases.
+
+| What comes up | Where it goes |
+| --- | --- |
+| a technical uncertainty that changes what gets built and that the design cannot settle with the existing evidence | a Q entry in "After LCA" and one iteration (`/spirale <entry>`); the design cites the `OUTCOME.md` |
+| a principle P or a decision D that does not hold | the entry rule: priority A and LCA reopened, or an increment |
+| a product choice | a U question for the person |
+
+This way "evidence before opinions" also holds during implementation: a risk is not settled at the desk inside a design.
+
+**IOC, operational capability.** The third milestone closes implementation the way LCA closes the specification: every change in the plan archived or deferred by the person, the end-to-end run of LCA criterion 4 repeated on the product instead of on prototypes, the person's confirmation. An increment does not wait for IOC: it states which archived changes it builds on and is refined once they exist. For the increment, `openspec/specs/` is what the reference was for the first turn: the existing behavior to start from.
+
+The OpenSpec configuration that carries these rules into every artifact is in `templates/openspec-config.yaml`.
 
 ## Limits of autonomy
 
@@ -224,6 +261,7 @@ Almost all the human work is at the beginning.
 - [ ] Launch a single iteration: it initializes milestones, backlog and journal.
 - [ ] Watch one or two complete iterations, then start the loop.
 - [ ] Confirm the commitment reviews and answer the U questions; at the LCA milestone, review the specification and merge.
+- [ ] After LCA: `openspec init`, fill in `openspec/config.yaml` from the template `templates/openspec-config.yaml`, have the change plan written (`/spirale`) and confirm it.
 
 ```sh
 # from your project, with this repository cloned next to it
@@ -301,7 +339,7 @@ The method has no name of its own in the literature: it is Boehm's spiral run by
 
 **Recent relatives, with LLM agents**
 
-- **Spec-driven development** (GitHub Spec Kit, OpenSpec, Kiro, since 2025): a versioned specification guides the agent before the code ([2026 guide](https://levelop.dev/blog/spec-driven-development-complete-guide-2026), [tool comparison](https://www.augmentcode.com/tools/best-spec-driven-development-tools)). The closest relative for the product, but the specification is written at the desk, with no prototypes verifying its hypotheses.
+- **Spec-driven development** (GitHub Spec Kit, OpenSpec, Kiro, since 2025): a versioned specification guides the agent before the code ([2026 guide](https://levelop.dev/blog/spec-driven-development-complete-guide-2026), [tool comparison](https://www.augmentcode.com/tools/best-spec-driven-development-tools)). The closest relative for the product, but the specification is written at the desk, with no prototypes verifying its hypotheses. Here the two are put in sequence: the spiral decides the architecture with evidence, OpenSpec drives its implementation.
 - **Autoresearch** by Andrej Karpathy (March 2026): an agent edits, runs a time-boxed experiment, measures, keeps or discards, and repeats without asking ([The New Stack](https://thenewstack.io/karpathy-autonomous-experiment-loop/)). The closest relative for the autonomous loop, but it optimizes a single metric and produces code.
 - **Scientist agents**: loops driven by a single score learn to game it; one proposed defence is a fixed card for each experiment, similar to `OUTCOME.md` ([arXiv 2608.07542](https://arxiv.org/pdf/2608.07542)).
 

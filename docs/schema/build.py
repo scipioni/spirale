@@ -14,12 +14,13 @@ MONO = "'Noto Sans Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace"
 T = {
  "en": dict(
   out="docs/spirale", title="Spirale", tag="evidence-driven design",
-  sub="An agent builds the project's specification in a loop: on every turn the riskiest open question is settled with evidence, until the specification is ready for implementation.",
+  sub="An agent builds the project's specification in a loop: on every turn the riskiest open question is settled with evidence. At LCA the specification is ready and implementation proceeds by changes with OpenSpec.",
   q=[("1 · Choose", ["the riskiest open question", "risk exposure RE = P × I"]),
      ("2 · Fix the criterion", ["question, hypothesis, success threshold", "written before running, never changed after"]),
      ("3 · Gather evidence", ["inventory · research · prototype · differential", "minimal, synthetic data, time-boxed"]),
      ("4 · Judge and update", ["verdict against the criterion", "specification updated, one commit"])],
   start="draft 1", lca="LCA", lca_sub=["ready for", "implementation"],
+  after=["then OpenSpec:", "change → code → IOC"],
   legend=[("start", "initial specification, every hypothesis marked [to verify]"),
           ("lco", "LCO: scope, principles and success conditions confirmed by the person"),
           ("rev", "commitment review: every 5 turns the person confirms or corrects the course")],
@@ -30,7 +31,7 @@ T = {
      ("m", "[documented: source]", "checked on primary sources"),
      ("m", "[provisional]", "awaiting a decision of the person")]),
    ("Risk decides the work", VIOLET, [
-     ("b", "RE = P × I", "probability the hypothesis is false × impact on the specification, each 1–3"),
+     ("b", "RE = P × I", "chance the hypothesis is false × impact, each 1–3"),
      ("b", "A", "blocks others or RE ≥ 6: prototype or differential"),
      ("b", "B", "RE 3–4: research, a prototype if sources are not enough"),
      ("b", "C", "RE ≤ 2: a note, no prototype")]),
@@ -38,23 +39,26 @@ T = {
      ("b", "Agent", "libraries, formats, structure, order of work, verdicts; asks nothing during a turn"),
      ("b", "Person", "scope, principles, success conditions, spending and credentials, reviews, merge"),
      ("b", "In between", "product questions are recorded with a recommendation and a provisional choice")]),
-   ("The finish line", INK, [
+   ("The milestones", INK, [
      ("b", "LCO", "objectives agreed: scope, principles, success conditions"),
-     ("b", "LCA", "no open A question · no unbacked [to verify] · every decision backed · end-to-end run with the production model · last review confirmed")]),
+     ("b", "LCA", "no open A question · no unbacked [to verify] · every decision backed · end-to-end run with the production model · last review confirmed"),
+     ("b", "IOC", "after LCA, with OpenSpec: every change in the plan archived · end-to-end run repeated on the product")]),
   ],
   art_title="Everything lives in versioned files",
-  arts=[("specification", "scope, principles, decisions"), ("state.md", "milestones, backlog, questions"),
-        ("journal.md", "one entry per turn"), ("prototypes/NNN/", "code and OUTCOME.md"),
-        ("reviews/R<NN>.md", "one page for the person"), ("HANDOFF.md", "where the work stopped")],
+  arts=[("specification", "principles, decisions"), ("state.md", "milestones, backlog, plan"),
+        ("journal.md", "one entry per turn"), ("prototypes/NNN/", "code, OUTCOME.md"),
+        ("reviews/R<NN>.md", "for the person"), ("openspec/", "changes, after LCA"),
+        ("HANDOFF.md", "where work stopped")],
   foot="Boehm's spiral, run by an agent  ·  /loop /spirale  ·  github.com/scipioni/spirale"),
  "it": dict(
   out="it/docs/spirale", title="Spirale", tag="progettare per evidenze",
-  sub="Un agente costruisce la specifica del progetto in ciclo: a ogni giro la questione aperta più rischiosa viene risolta con un'evidenza, finché la specifica è pronta per l'implementazione.",
+  sub="Un agente costruisce la specifica del progetto in ciclo: a ogni giro la questione aperta più rischiosa viene risolta con un'evidenza. A LCA la specifica è pronta e l'implementazione procede per change con OpenSpec.",
   q=[("1 · Scegli", ["la questione aperta più rischiosa", "esposizione al rischio RE = P × I"]),
      ("2 · Fissa il criterio", ["domanda, ipotesi, soglia di successo", "scritti prima di eseguire, mai cambiati dopo"]),
      ("3 · Raccogli l'evidenza", ["inventario · ricerca · prototipo · differenziale", "minimo, dati sintetici, tempo limitato"]),
      ("4 · Giudica e aggiorna", ["verdetto contro il criterio", "specifica aggiornata, un solo commit"])],
   start="bozza 1", lca="LCA", lca_sub=["pronta per", "l'implementazione"],
+  after=["poi OpenSpec:", "change → codice → IOC"],
   legend=[("start", "specifica iniziale, ogni ipotesi marcata [da verificare]"),
           ("lco", "LCO: scopo, principi e condizioni di successo confermati dalla persona"),
           ("rev", "revisione d'impegno: ogni 5 giri la persona conferma o corregge la rotta")],
@@ -65,7 +69,7 @@ T = {
      ("m", "[documentato: fonte]", "controllata su fonti primarie"),
      ("m", "[provvisorio]", "in attesa di una decisione della persona")]),
    ("Il rischio decide il lavoro", VIOLET, [
-     ("b", "RE = P × I", "probabilità che l'ipotesi sia falsa × impatto sulla specifica, da 1 a 3"),
+     ("b", "RE = P × I", "probabilità che l'ipotesi sia falsa × impatto, da 1 a 3"),
      ("b", "A", "blocca altre voci o RE ≥ 6: prototipo o differenziale"),
      ("b", "B", "RE 3–4: ricerca, prototipo se le fonti non bastano"),
      ("b", "C", "RE ≤ 2: un'annotazione, nessun prototipo")]),
@@ -73,14 +77,16 @@ T = {
      ("b", "Agente", "librerie, formati, struttura, ordine del lavoro, verdetti; non fa domande durante un giro"),
      ("b", "Persona", "scopo, principi, condizioni di successo, spese e credenziali, revisioni, merge"),
      ("b", "In mezzo", "le questioni di prodotto si registrano con una raccomandazione e una scelta provvisoria")]),
-   ("Il traguardo", INK, [
-     ("b", "LCO", "obiettivi concordati: scopo, principi, condizioni di successo"),
-     ("b", "LCA", "nessuna questione A aperta · nessun [da verificare] scoperto · ogni decisione coperta · prova completa con il modello di produzione · ultima revisione confermata")]),
+   ("I traguardi", INK, [
+     ("b", "LCO", "scopo, principi e condizioni di successo concordati"),
+     ("b", "LCA", "nessuna questione A aperta · nessun [da verificare] scoperto · ogni decisione coperta · prova completa con il modello di produzione · ultima revisione confermata"),
+     ("b", "IOC", "dopo LCA, con OpenSpec: ogni change del piano archiviata · prova completa ripetuta sul prodotto")]),
   ],
   art_title="Tutto vive in file versionati",
-  arts=[("specifica", "scopo, principi, decisioni"), ("stato.md", "traguardi, backlog, domande"),
+  arts=[("specifica", "principi, decisioni"), ("stato.md", "traguardi, backlog, piano"),
         ("diario.md", "una voce per giro"), ("prototipi/NNN/", "codice ed ESITO.md"),
-        ("revisioni/R<NN>.md", "una pagina per la persona"), ("HANDOFF.md", "dove ci si è fermati")],
+        ("revisioni/R<NN>.md", "per la persona"), ("openspec/", "change, dopo LCA"),
+        ("HANDOFF.md", "dove ci si è fermati")],
   foot="La spirale di Boehm, eseguita da un agente  ·  /loop /spirale  ·  github.com/scipioni/spirale"),
 }
 
@@ -152,6 +158,8 @@ def build(lang):
     o.append(text(fx + 29, ey + 5, t["lca"], 14, "#ffffff", 700, "middle"))
     for i, l in enumerate(t["lca_sub"]):
         o.append(text(fx + 29, ey + 32 + i * 13, l, 10, INK, 600, "middle"))
+    for i, l in enumerate(t["after"]):
+        o.append(text(fx + 29, ey + 66 + i * 13, l, 10, TEAL, 600 if i else 400, "middle"))
     # quadrant labels (clockwise from top-left)
     pos = [(px + 22, py + 30, "start"), (px + pw - 22, py + 30, "end"),
            (px + pw - 22, py + 432, "end"), (px + 22, py + 432, "start")]

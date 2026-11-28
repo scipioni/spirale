@@ -1,0 +1,36 @@
+schema: spec-driven
+
+# OpenSpec configuration for a project refined with the spirale skill.
+# Copy to openspec/config.yaml after `openspec init` and replace every <…>.
+
+context: |
+  <The project in two lines: what it does, main components.>
+  The architecture is decided and proven in <docs/architecture.md>
+  (principles P, decisions D, LCA milestone reached): changes implement it,
+  they do not reopen it. Change plan, backlog (Q) and questions (U) are in
+  <docs/spirale/state.md>.
+  The code in <prototypes/> is evidence: read it, do not copy or import it
+  into the product.
+  <Language of the artifacts. Confidentiality rules.>
+
+rules:
+  proposal:
+    - Cite the decisions D, principles P and entries Q the change implements, and its row in the change plan
+    - "If the change contradicts a P or a D, stop: the question goes back to the spiral through the entry rule after LCA, it is not decided in the proposal"
+    - The entries of an increment do not become changes before its LCA milestone
+  specs:
+    - A requirement describes a behavior a test can check, it does not choose the architecture
+  design:
+    - Take the choices from the specification and the OUTCOME.md files by citing them (D<n>, P-NNN), without repeating them
+    - "An Open Question that changes what gets built is not settled at the desk: it becomes a Q entry in \"After LCA\" and is settled with one /spirale iteration; the design cites its outcome"
+    - Flag every choice that binds other changes as a new decision D to record in the specification
+  tasks:
+    - "In the \"Workflow follow-up\" section: update the change plan and the Q entries in state.md, record the new D, correct the specification where the code departed from it"
+
+operations:
+  apply:
+    guidance:
+      - If a P or a D does not hold, or a product choice comes up, stop and report it (A entry, increment or U question) instead of working around it in the code
+  archive:
+    guidance:
+      - "Before archiving: change plan and Q entries updated in state.md, new D in the decision log, specification corrected where the code departed from it"

@@ -40,9 +40,9 @@ T = {
      ("b", "Person", "scope, principles, success conditions, spending and credentials, reviews, merge"),
      ("b", "In between", "product questions are recorded with a recommendation and a provisional choice")]),
    ("The milestones", INK, [
-     ("b", "LCO", "objectives agreed: scope, principles, success conditions"),
-     ("b", "LCA", "no open A question · no unbacked [to verify] · every decision backed · end-to-end run with the production model · last review confirmed"),
-     ("b", "IOC", "after LCA, with OpenSpec: every change in the plan archived · end-to-end run repeated on the product")]),
+     ("b", "LCO", "Life Cycle Objectives: scope, principles and success conditions agreed"),
+     ("b", "LCA", "Life Cycle Architecture: no open A question · no unbacked [to verify] · every decision backed · end-to-end run with the production model · last review confirmed"),
+     ("b", "IOC", "Initial Operational Capability: after LCA, with OpenSpec: every change in the plan archived · end-to-end run repeated on the product")]),
   ],
   art_title="Everything lives in versioned files",
   arts=[("specification", "principles, decisions"), ("state.md", "milestones, backlog, plan"),
@@ -78,9 +78,9 @@ T = {
      ("b", "Persona", "scopo, principi, condizioni di successo, spese e credenziali, revisioni, merge"),
      ("b", "In mezzo", "le questioni di prodotto si registrano con una raccomandazione e una scelta provvisoria")]),
    ("I traguardi", INK, [
-     ("b", "LCO", "scopo, principi e condizioni di successo concordati"),
-     ("b", "LCA", "nessuna questione A aperta · nessun [da verificare] scoperto · ogni decisione coperta · prova completa con il modello di produzione · ultima revisione confermata"),
-     ("b", "IOC", "dopo LCA, con OpenSpec: ogni change del piano archiviata · prova completa ripetuta sul prodotto")]),
+     ("b", "LCO", "Life Cycle Objectives, obiettivi: scopo, principi e condizioni di successo concordati"),
+     ("b", "LCA", "Life Cycle Architecture, architettura: nessuna questione A aperta · nessun [da verificare] scoperto · ogni decisione coperta · prova completa con il modello di produzione · ultima revisione confermata"),
+     ("b", "IOC", "Initial Operational Capability, prima operatività: dopo LCA, con OpenSpec: ogni change del piano archiviata · prova completa ripetuta sul prodotto")]),
   ],
   art_title="Tutto vive in file versionati",
   arts=[("specifica", "principi, decisioni"), ("stato.md", "traguardi, backlog, piano"),
@@ -199,10 +199,10 @@ def build(lang):
                 o.append(text(kx + 18, y + yy, key, 10.5, INK, 700))
             for i, l in enumerate(ls):
                 o.append(text(kx + 18 + keyw, y + yy + i * 13.5, l, 10.5, INK if kind == "b" else MUTE))
-        y += hgt + 9
-    cards_bottom = y - 9
+        y += hgt + 6
+    cards_bottom = y - 6
     # artifacts
-    ay = 668
+    ay = 690
     o.append(text(36, ay + 4, t["art_title"], 12, INK, 700))
     n = len(t["arts"]); gap = 8; aw = (W - 72 - gap * (n - 1)) / n
     for i, (name, desc) in enumerate(t["arts"]):
@@ -212,7 +212,7 @@ def build(lang):
         o.append(text(x + 10, ay + 50, desc, 9.5, MUTE))
     o.append(text(W / 2, 770, t["foot"], 10.5, MUTE, 400, "middle"))
     o.append("</svg>")
-    assert cards_bottom <= 652, (lang, cards_bottom)
+    assert cards_bottom <= ay - 16, (lang, cards_bottom)
     return "\n".join(o)
 
 for lang in T:

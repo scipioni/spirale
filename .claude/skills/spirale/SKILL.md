@@ -82,7 +82,15 @@ OpenSpec (`openspec/`), outside this skill. The two sides meet in
 
 - **Change plan** (section "Implementation"): the ordered list of changes that
   build the architecture, each with the D and Q it covers. Every decision D is
-  in at least one change or is deferred with the reason.
+  in at least one change or is deferred with the reason. The plan is
+  **coherent** when every change uses only what it and the changes it depends
+  on build, and every open entry Q sits in the change that writes the code it
+  touches. It is checked when the plan is written, at every coherence review
+  and before proposing each change (proposal rule in
+  `templates/openspec-config.yaml`). The mechanical part (D covered, cited Q
+  entries exist, dependencies point to earlier changes with no cycles, no
+  archived change depends on one still to do) is done by the script named in
+  `project.md`, if any.
 - **IOC**: every change in the plan archived or deferred by the user, the
   end-to-end run repeated on the product, the user's confirmation.
 - A change that meets a technical uncertainty opens an entry in "After LCA"
@@ -115,8 +123,9 @@ same footing as the reference.
 
 ### 1. Choosing the question
 
-If this is the fifth iteration since the last review, do a **coherence
-review** (below) instead of a question.
+If this is the fifth iteration since the last review, or the argument asks
+for it (`/spirale coherence review`), do a **coherence review** (below)
+instead of a question.
 
 If LCA is confirmed and `state.md` has no change plan, the iteration is
 writing it (no prototype): order the changes by dependency, check that every
@@ -276,10 +285,14 @@ Every 5 iterations, instead of a question:
 1. **Coherence**: reread the whole specification, remove components the
    evidence made unnecessary, reconcile contradictions, realign decisions and
    open questions. Simplifying is worth as much as adding.
-2. **Risk**: revise `P`, `I` and the priorities of open entries.
-3. **Milestones**: reassess LCO and the LCA criteria; every unmet criterion
+2. **Change plan** (after LCA): check again that the plan is coherent
+   ("After LCA: implementation"), with the script in `project.md` if any;
+   fix dependencies and entry assignments and note in the journal what
+   changed.
+3. **Risk**: revise `P`, `I` and the priorities of open entries.
+4. **Milestones**: reassess LCO and the LCA criteria; every unmet criterion
    has an entry or a U question.
-4. **Commitment review**: write `reviews/R<NN>.md` (template in
+5. **Commitment review**: write `reviews/R<NN>.md` (template in
    `templates/review.md`), one page for the user. In `state.md` the line
    "Last confirmed commitment review" is updated by the user, or by you when
    they confirm in this session.

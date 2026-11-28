@@ -193,7 +193,7 @@ At the LCA milestone the spiral has decided the architecture, not the detailed b
 | Writes | specification, `state.md`, journal, `prototypes/` | `openspec/`, product code |
 | Does not touch | `openspec/` and the product code | scope, principles and decisions D |
 
-**The change plan.** Once LCA is confirmed, the agent writes in `state.md`, section "Implementation", the ordered list of changes that build the architecture. Each row says which decisions D and entries Q it covers: a D that no change covers, and that nobody has deferred, is a piece of architecture that will not be built. The person confirms the plan and gives the go-ahead. Behavior specs are born with the changes: the specification is not converted in bulk.
+**The change plan.** Once LCA is confirmed, the agent writes in `state.md`, section "Implementation", the ordered list of changes that build the architecture. Each row says which decisions D and entries Q it covers: a D that no change covers, and that nobody has deferred, is a piece of architecture that will not be built. The person confirms the plan and gives the go-ahead. Behavior specs are born with the changes: the specification is not converted in bulk. The plan stays **coherent** if every change uses only what it and the changes it depends on build, and every open entry Q sits in the change that writes the code it touches: the agent checks it again at every coherence review and before proposing each change, with a script for the mechanical part.
 
 **The loop of one change.**
 

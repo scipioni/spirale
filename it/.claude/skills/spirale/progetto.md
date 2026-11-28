@@ -70,6 +70,12 @@ Le autorizzazioni valgono come registrate in `stato.md`; qui c'è il modo d'uso.
 - **Locale**: <modello ed endpoint>. Utile anche come revisore di un'altra
   famiglia nella verifica indipendente.
 
+## Controllo del piano delle change
+
+<Comando che controlla la parte meccanica del piano delle change dopo LCA:
+D coperte, voci Q citate esistenti, dipendenze. Esempio:
+`python3 docs/affinamento/controlla_piano.py`. Togli la sezione se non c'è.>
+
 ## Passi di chiusura aggiuntivi
 
 <Ciò che va fatto a ogni iterazione prima del commit oltre a stato e diario:

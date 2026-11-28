@@ -18,6 +18,7 @@ rules:
     - Cite the decisions D, principles P and entries Q the change implements, and its row in the change plan
     - "If the change contradicts a P or a D, stop: the question goes back to the spiral through the entry rule after LCA, it is not decided in the proposal"
     - The entries of an increment do not become changes before its LCA milestone
+    - "Before writing the proposal, check its row in the plan (with the plan check script, if the project has one): the changes it depends on are archived, the assigned Q entries are closed or deferred, nothing it uses is born in a later change; otherwise stop and fix the plan"
   specs:
     - A requirement describes a behavior a test can check, it does not choose the architecture
   design:

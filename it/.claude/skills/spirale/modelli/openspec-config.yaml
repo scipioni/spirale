@@ -18,6 +18,7 @@ rules:
     - Citare le decisioni D, i principi P e le voci Q che la change implementa, e la sua riga nel piano delle change
     - "Se la change contraddice un P o una D, fermarsi: la questione rientra nella spirale con la regola d'ingresso dopo LCA, non si decide nella proposta"
     - Le voci di un incremento non diventano change prima del suo traguardo LCA
+    - "Prima di scrivere la proposta, controllare la sua riga nel piano (con lo script di controllo del piano, se il progetto lo ha): le change da cui dipende sono archiviate, le voci Q assegnate sono chiuse o rinviate, nulla di ciò che usa nasce in una change successiva; altrimenti fermarsi e correggere il piano"
   specs:
     - Un requisito descrive un comportamento verificabile da un test, non sceglie l'architettura
   design:

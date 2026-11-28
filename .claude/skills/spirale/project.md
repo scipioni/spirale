@@ -68,6 +68,12 @@ Authorizations are valid as recorded in `state.md`; this is how to use them.
 - **Local**: <model and endpoint>. Also useful as a reviewer from a different
   model family in the independent check.
 
+## Change plan check
+
+<Command that checks the mechanical part of the change plan after LCA:
+D covered, cited Q entries exist, dependencies. Example:
+`python3 docs/refinement/check_plan.py`. Remove if there is none.>
+
 ## Extra closing steps
 
 <What must be done at every iteration before the commit besides state and

@@ -193,7 +193,7 @@ Al traguardo LCA la spirale ha deciso l'architettura, non il comportamento di de
 | Scrive | specifica, `stato.md`, diario, `prototipi/` | `openspec/`, codice del prodotto |
 | Non tocca | `openspec/` e il codice del prodotto | scopo, principi e decisioni D |
 
-**Il piano delle change.** Confermato LCA, l'agente scrive in `stato.md`, sezione «Implementazione», l'elenco ordinato delle change che realizzano l'architettura. Ogni riga dice quali decisioni D e voci Q copre: una D che nessuna change copre, e che nessuno ha rinviato, è un pezzo di architettura che non verrà costruito. La persona conferma il piano e dà il via. Le specifiche di comportamento nascono con le change: la specifica non si converte in blocco.
+**Il piano delle change.** Confermato LCA, l'agente scrive in `stato.md`, sezione «Implementazione», l'elenco ordinato delle change che realizzano l'architettura. Ogni riga dice quali decisioni D e voci Q copre: una D che nessuna change copre, e che nessuno ha rinviato, è un pezzo di architettura che non verrà costruito. La persona conferma il piano e dà il via. Le specifiche di comportamento nascono con le change: la specifica non si converte in blocco. Il piano resta **coerente** se ogni change usa solo ciò che costruiscono lei e le change da cui dipende, e ogni voce Q aperta sta nella change che scrive il codice che tocca: l'agente lo ricontrolla a ogni revisione di coerenza e prima di proporre ogni change, con uno script per la parte meccanica.
 
 **Il giro di una change.**
 

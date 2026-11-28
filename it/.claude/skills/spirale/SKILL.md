@@ -81,7 +81,15 @@ OpenSpec (`openspec/`), fuori da questa skill. I due lati si toccano in
 
 - **Piano delle change** (sezione «Implementazione»): elenco ordinato delle
   change che realizzano l'architettura, ognuna con le D e le Q che copre. Ogni
-  decisione D sta in almeno una change oppure è rinviata con il motivo.
+  decisione D sta in almeno una change oppure è rinviata con il motivo. Il
+  piano è **coerente** quando ogni change usa solo ciò che costruiscono lei e
+  le change da cui dipende, e ogni voce Q aperta sta nella change che scrive
+  il codice che tocca. Si controlla quando si scrive il piano, a ogni
+  revisione di coerenza e prima di proporre ogni change (regola della
+  proposta in `modelli/openspec-config.yaml`). La parte meccanica (D
+  coperte, voci Q citate esistenti, dipendenze verso change precedenti e
+  senza cicli, nessuna change archiviata che dipende da una da fare) la fa
+  lo script indicato in `progetto.md`, se c'è.
 - **IOC**: ogni change del piano archiviata o rinviata dall'utente, la prova
   dall'inizio alla fine ripetuta sul prodotto, conferma dell'utente.
 - Una change che incontra un'incertezza tecnica apre una voce in «Dopo LCA»
@@ -112,8 +120,9 @@ allo stesso titolo del riferimento.
 
 ### 1. Scelta della questione
 
-Se l'iterazione è la quinta dall'ultima revisione, fai una **revisione di
-coerenza** (sotto) invece di una questione.
+Se l'iterazione è la quinta dall'ultima revisione, o se l'argomento la chiede
+(`/spirale revisione di coerenza`), fai una **revisione di coerenza** (sotto)
+invece di una questione.
 
 Se LCA è confermato e in `stato.md` manca il piano delle change, l'iterazione
 è scriverlo (senza prototipo): ordina le change per dipendenza, verifica che
@@ -271,10 +280,14 @@ Ogni 5 iterazioni, al posto di una questione:
 1. **Coerenza**: rileggi l'intera specifica, togli i componenti che le evidenze
    hanno reso superflui, riconcilia le contraddizioni, riallinea decisioni e
    questioni aperte. Semplificare vale quanto aggiungere.
-2. **Rischio**: rivedi `P`, `I` e le priorità delle voci aperte.
-3. **Traguardi**: rivaluta LCO e i criteri LCA; ogni criterio non soddisfatto
+2. **Piano delle change** (dopo LCA): ricontrolla che il piano sia coerente
+   («Dopo LCA: implementazione»), con lo script di `progetto.md` se c'è;
+   correggi dipendenze e assegnazioni delle voci Q e annota nel diario cosa è
+   cambiato.
+3. **Rischio**: rivedi `P`, `I` e le priorità delle voci aperte.
+4. **Traguardi**: rivaluta LCO e i criteri LCA; ogni criterio non soddisfatto
    ha una voce o una domanda U.
-4. **Revisione d'impegno**: scrivi `revisioni/R<NN>.md` (modello in
+5. **Revisione d'impegno**: scrivi `revisioni/R<NN>.md` (modello in
    `modelli/revisione.md`), una pagina per l'utente. In `stato.md` la riga
    «Ultima revisione d'impegno confermata» la aggiorna l'utente, o tu quando
    conferma in questa sessione.

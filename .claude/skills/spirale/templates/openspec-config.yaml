@@ -10,7 +10,8 @@ context: |
   they do not reopen it. Change plan, backlog (Q) and questions (U) are in
   <docs/spirale/state.md>.
   The code in <prototypes/> is evidence: read it, do not copy or import it
-  into the product.
+  into the product. The reference bench (<prototypes/bench.csv>, if any) is
+  data: the product tests read it, they do not copy it.
   <Language of the artifacts. Confidentiality rules.>
 
 rules:
@@ -18,7 +19,8 @@ rules:
     - Cite the decisions D, principles P and entries Q the change implements, and its row in the change plan
     - "If the change contradicts a P or a D, stop: the question goes back to the spiral through the entry rule after LCA, it is not decided in the proposal"
     - The entries of an increment do not become changes before its LCA milestone
-    - "Before writing the proposal, check its row in the plan (with the plan check script, if the project has one): the changes it depends on are archived, the assigned Q entries are closed or deferred, nothing it uses is born in a later change; otherwise stop and fix the plan"
+    - "Before writing the proposal, check its row in the plan (with the check script of the spirale skill): the changes it depends on are archived, the assigned Q entries are closed or deferred, nothing it uses is born in a later change; otherwise stop and fix the plan"
+    - "A Q entry of priority B is closed only with evidence (OUTCOME.md or a source) or deferred with the reason; a C entry can be closed in the change's design. Every entry closed by a note has its line in the journal"
   specs:
     - A requirement describes a behavior a test can check, it does not choose the architecture
   design:
@@ -34,4 +36,5 @@ operations:
       - If a P or a D does not hold, or a product choice comes up, stop and report it (A entry, increment or U question) instead of working around it in the code
   archive:
     guidance:
-      - "Before archiving: change plan and Q entries updated in state.md, new D in the decision log, specification corrected where the code departed from it"
+      - "Before archiving: compare every D cited by the change with the code written and update the D row where it differs; change plan and Q entries updated in state.md, new D in the decision log; what enters the specification carries its marker ([to verify] with a Q entry, or the source)"
+      - "After archiving: an \"event\" entry in the spirale journal, with \"Touches: …\""

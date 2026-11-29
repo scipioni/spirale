@@ -10,7 +10,8 @@ context: |
   ridiscutono. Piano delle change, backlog (Q) e domande (U) in
   <docs/affinamento/stato.md>.
   Il codice in <prototipi/> è un'evidenza: si consulta, non si copia né si
-  importa nel prodotto.
+  importa nel prodotto. Il banco di riferimento (<prototipi/banco.csv>, se
+  c'è) è un dato: i test del prodotto lo leggono, non lo ricopiano.
   <Lingua degli artefatti. Regole di riservatezza.>
 
 rules:
@@ -18,7 +19,8 @@ rules:
     - Citare le decisioni D, i principi P e le voci Q che la change implementa, e la sua riga nel piano delle change
     - "Se la change contraddice un P o una D, fermarsi: la questione rientra nella spirale con la regola d'ingresso dopo LCA, non si decide nella proposta"
     - Le voci di un incremento non diventano change prima del suo traguardo LCA
-    - "Prima di scrivere la proposta, controllare la sua riga nel piano (con lo script di controllo del piano, se il progetto lo ha): le change da cui dipende sono archiviate, le voci Q assegnate sono chiuse o rinviate, nulla di ciò che usa nasce in una change successiva; altrimenti fermarsi e correggere il piano"
+    - "Prima di scrivere la proposta, controllare la sua riga nel piano (con lo script di controllo della skill spirale): le change da cui dipende sono archiviate, le voci Q assegnate sono chiuse o rinviate, nulla di ciò che usa nasce in una change successiva; altrimenti fermarsi e correggere il piano"
+    - "Una voce Q di priorità B si chiude solo con un'evidenza (ESITO.md o fonte) o si rinvia con il motivo; una voce C può chiudersi nel design della change. Ogni voce chiusa per annotazione ha la sua riga nel diario"
   specs:
     - Un requisito descrive un comportamento verificabile da un test, non sceglie l'architettura
   design:
@@ -34,4 +36,5 @@ operations:
       - Se un P o una D non regge, o emerge una scelta di prodotto, fermarsi e riportarlo (voce A, incremento o domanda U) invece di aggirarlo nel codice
   archive:
     guidance:
-      - "Prima di archiviare: piano delle change e voci Q aggiornati in stato.md, nuove D nel registro, specifica corretta dove il codice se n'è discostato"
+      - "Prima di archiviare: confrontare ogni D citata dalla change con il codice scritto e aggiornare la riga D dove differisce; piano delle change e voci Q aggiornati in stato.md, nuove D nel registro; ciò che entra nella specifica porta il marcatore ([da verificare] con una voce Q, o la fonte)"
+      - "Dopo l'archiviazione: una voce «evento» nel diario dell'affinamento, con «Tocca: …»"

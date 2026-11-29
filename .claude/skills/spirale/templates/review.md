@@ -1,7 +1,9 @@
 # R<NN> — Commitment review (YYYY-MM-DD, specification draft N)
 
 One page for the user. To confirm: write in `state.md`
-"Last confirmed commitment review: R<NN>".
+"Last confirmed commitment review: R<NN>". If it replaces a pending review
+that was not confirmed, write here "Replaces R<NN>" and start from that one
+in "What changed".
 
 ## What changed (iterations N–M)
 
@@ -17,6 +19,8 @@ The top 5 open entries by risk exposure.
 ## Pending questions
 
 - **U<n>**: <question> — recommendation: <…>
+- **U<n>**, risk to accept: <risk, what it touches, why the evidence is
+  missing>. It goes in "Accepted risks" of `state.md` only after the answer.
 
 ## Milestones
 
@@ -28,6 +32,8 @@ The top 5 open entries by risk exposure.
 | LCA 3 | |
 | LCA 4 | |
 | LCA 5 | |
+| IOC | |
+| Accepted risks | <how many and which criteria they touch; details in `state.md`> |
 
 ## Proposal for the next turn
 

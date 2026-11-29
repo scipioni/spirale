@@ -10,11 +10,20 @@
 
 ## Ipotesi e criterio di successo
 
-<scritti PRIMA di eseguire; non si modificano dopo>
+<scritti PRIMA di eseguire; non si modificano dopo. Un punto ambiguo vale
+nella lettura più severa.>
 
 - Ipotesi:
-- Confermata se:
-- Smentita se:
+- Dati di taratura: <cosa serve a stimare>
+- Dati di verifica: <cosa serve a controllare; un controllo sui dati di
+  taratura si marca «in campione» e non conta per i traguardi>
+- Prova del criterio: <se viene da una condizione di successo dell'utente:
+  esito sulla fonte di riferimento (passa) e su un modello palesemente
+  sbagliato (fallisce); altrimenti «non richiesta»>
+
+| Punto | Soglia | Esito |
+|---|---|---|
+| 1 | <misura e valore che lo soddisfa> | sì \| no |
 
 ## Ricerca
 
@@ -39,16 +48,19 @@ Ambiente: <SO, Python, versioni esatte delle dipendenze, immagini dei container>
 
 ## Verdetto
 
-`confermata` | `smentita` | `parziale` | `non concluso` — <motivo in una frase>
+- Verdetto prima della verifica: <scritto prima di lanciare il revisore; «—» se la verifica non è richiesta>
+- Criterio reinterpretato: no | sì, come <porta il verdetto al più a `parziale`>
+- Punti falliti: <per ognuno, la voce Q o il rischio accettato dall'utente>
+- Verdetto: `confermata` (tutti i punti sì) | `smentita` | `parziale` | `non concluso` — <motivo in una frase>
 
 ## Verifica indipendente
 
-<obbligatoria per voci A con I = 3, decisioni D nuove o riviste, esiti che
-toccano un principio; altrimenti «non richiesta»>
+<obbligatoria per voci con I = 3, verdetti che rivedono una decisione D
+esistente, esiti che toccano un principio; altrimenti «non richiesta»>
 
-- Revisore: <sottoagente, modello>; ha ricevuto ESITO fino a «Risultati», codice, output
+- Revisore: <sottoagente, modello; per I = 3 umano o modello di un'altra famiglia, se `progetto.md` ne indica uno>; ha ricevuto ESITO fino a «Risultati» con la colonna esito vuota, codice, output
 - Verdetto del revisore: <…> — concorde | discorde
-- Difetti segnalati e come sono stati risolti:
+- Difetti trovati (caso non provato, controllo che non può fallire, dati di taratura usati come verifica) e cosa è cambiato:
 
 ## Impatto sulla specifica
 

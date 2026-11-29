@@ -5,8 +5,8 @@ Needs chromium for the PDFs:  python3 docs/schema/build.py"""
 import math, pathlib, subprocess, html
 
 # Bump these when the content of the schema changes.
-VERSION = "1.1"
-DATE = (2026, 11, 28)
+VERSION = "1.2"
+DATE = (2026, 11, 29)
 MONTHS = {"en": "January February March April May June July August September October November December".split(),
           "it": "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()}
 
@@ -27,7 +27,7 @@ T = {
   steps=[("1 · Choose", "the riskiest open question (Q) in the backlog: risk RE = P × I"),
          ("2 · Fix the criterion", "hypothesis and success threshold, written before the run, never changed"),
          ("3 · Gather evidence", "a minimal prototype, primary sources, or a comparison with the old system"),
-         ("4 · Judge and update", "verdict against the criterion; decision (D) written in the spec; one commit")],
+         ("4 · Judge and update", "each point yes or no, confirmed only if all are; decision (D) in the spec; one commit")],
   start="draft 1", lca="LCA", lca_sub=["spec", "ready"], back="back",
   legend=[("start", "draft 1: hypotheses marked [to verify]"), ("lco", "LCO milestone"),
           ("rev", "commitment review: every 5 turns the person confirms or corrects the course")],
@@ -45,7 +45,7 @@ T = {
        ("a principle P or a decision D that does not hold", "LCA reopened, or a new increment"),
        ("a product choice", "a U question for the person")],
   miles=[("LCO", "Life Cycle Objectives", "Objectives agreed: scope, principles, out of scope and success conditions, confirmed by the person."),
-         ("LCA", "Life Cycle Architecture", "Specification ready for code: no open priority A question · no [to verify] without a Q entry · every decision D backed · end-to-end run with the production model · last review confirmed."),
+         ("LCA", "Life Cycle Architecture", "Ready for code: no open A question · no [to verify] without a Q entry or accepted risk · every D backed · end-to-end run with the production model, confirmed and checked on validation data, or accepted risks · last review confirmed."),
          ("IOC", "Initial Operational Capability", "Product working: every change in the plan archived · end-to-end run repeated on the product · confirmed by the person.")],
   cards=[
    ("Evidence before opinions", VIOLET, 128, "Every technical statement in the specification carries a marker", [
@@ -80,7 +80,7 @@ T = {
   steps=[("1 · Scegli", "la questione aperta (Q) più rischiosa del backlog: rischio RE = P × I"),
          ("2 · Fissa il criterio", "ipotesi e soglia di successo, scritte prima di eseguire, mai cambiate dopo"),
          ("3 · Raccogli l'evidenza", "un prototipo minimo, fonti primarie o il confronto con il sistema da replicare"),
-         ("4 · Giudica e aggiorna", "verdetto contro il criterio; la decisione (D) entra nella specifica; un commit")],
+         ("4 · Giudica e aggiorna", "punti sì o no, confermata solo se tutti sì; decisione (D) nella specifica; un commit")],
   start="bozza 1", lca="LCA", lca_sub=["specifica", "pronta"], back="ritorno",
   legend=[("start", "bozza 1: ipotesi marcate [da verificare]"), ("lco", "traguardo LCO"),
           ("rev", "revisione d'impegno: ogni 5 giri la persona conferma o corregge la rotta")],
@@ -98,7 +98,7 @@ T = {
        ("un principio P o una decisione D che non regge", "LCA riaperto, o un nuovo incremento"),
        ("una scelta di prodotto", "domanda U per la persona")],
   miles=[("LCO", "Life Cycle Objectives", "Obiettivi concordati: scopo, principi, fuori ambito e condizioni di successo, confermati dalla persona."),
-         ("LCA", "Life Cycle Architecture", "Specifica pronta per il codice: nessuna questione di priorità A aperta · nessun [da verificare] senza una voce Q · ogni decisione D coperta · prova end-to-end con il modello di produzione · ultima revisione confermata."),
+         ("LCA", "Life Cycle Architecture", "Pronta per il codice: nessuna voce A aperta · ogni [da verificare] con voce Q o rischio accettato · ogni D coperta · prova end-to-end col modello di produzione, confermata su dati di verifica, o rischi accettati · ultima revisione confermata."),
          ("IOC", "Initial Operational Capability", "Prodotto funzionante: ogni change del piano archiviata · prova end-to-end ripetuta sul prodotto · conferma della persona.")],
   cards=[
    ("Evidenze prima delle opinioni", VIOLET, 128, "Ogni affermazione tecnica della specifica porta un marcatore", [

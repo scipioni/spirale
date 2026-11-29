@@ -3,7 +3,8 @@
 - Iterations run: 0
 - Consecutive iterations without progress: 0
 - Last prototype: —
-- Next coherence review: after iteration 5
+- Next coherence review: after iteration 5 or, after LCA, at the third
+  change archived since the last one, if that comes first
 - Last confirmed commitment review: —
 
 ## Milestones
@@ -13,8 +14,8 @@
 | LCO | scope, principles, out of scope and success conditions confirmed by the user | open |
 | LCA 1 | no open question of priority A | — |
 | LCA 2 | no [to verify] in the architecture sections without an entry or an accepted risk | — |
-| LCA 3 | every decision D backed by a prototype, a source or a user decision | — |
-| LCA 4 | end-to-end run with the production model | — |
+| LCA 3 | every decision D backed by a prototype, a source or a user decision; a D born in a change, by the tests of the archived change | — |
+| LCA 4 | end-to-end run with the production model, `confirmed` or `partial` with the failed points among the accepted risks; a check on data not used for calibration or a real-world run, or else an accepted risk | — |
 | LCA 5 | latest commitment review confirmed | — |
 | IOC | every change in the plan archived or deferred by the user; end-to-end run repeated on the product; the user's confirmation | — |
 
@@ -25,6 +26,9 @@ Statuses: `open`, `in progress`, `closed`, `blocked`, `unresolved`.
 specification, both from 1 to 3). Priority: A if it blocks other entries or an
 LCA criterion, or `RE ≥ 6`; B if `RE` is 3–4; C if `RE ≤ 2`.
 Types: I inventory, R research, P prototype, D differential.
+A row stays under 200 characters: the details are in `OUTCOME.md`. At every
+coherence review closed entries and decided questions move to
+`state-archive.md`, with the same tables.
 
 | # | Question | Type | P | I | RE | Pri. | Depends on | Status | Result |
 |---|---|---|---|---|---|---|---|---|---|
@@ -63,3 +67,12 @@ with a recommendation and the provisional choice adopted in the meantime.
 
 | # | Question | Recommendation | Provisional choice | Since |
 |---|---|---|---|---|
+
+## Accepted risks
+
+Risks the user accepted in place of evidence (LCA criteria 2 and 4). The row
+is written only after the user's answer: citing the risk in a review is not
+enough.
+
+| Risk | Touches | Accepted by the user on |
+|---|---|---|

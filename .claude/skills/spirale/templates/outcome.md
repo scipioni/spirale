@@ -10,11 +10,20 @@
 
 ## Hypothesis and success criterion
 
-<written BEFORE running; not changed afterwards>
+<written BEFORE running; not changed afterwards. An ambiguous point counts
+in its strictest reading.>
 
 - Hypothesis:
-- Confirmed if:
-- Refuted if:
+- Calibration data: <what is used to estimate>
+- Validation data: <what is used to check; a check on calibration data is
+  marked "in-sample" and does not count for the milestones>
+- Criterion test: <if it comes from a user success condition: result on the
+  reference source (passes) and on a plainly wrong model (fails); otherwise
+  "not required">
+
+| Point | Threshold | Result |
+|---|---|---|
+| 1 | <measure and value that meets it> | yes \| no |
 
 ## Research
 
@@ -39,16 +48,19 @@ Environment: <OS, language, exact dependency versions, container images>
 
 ## Verdict
 
-`confirmed` | `refuted` | `partial` | `inconclusive` — <reason in one sentence>
+- Verdict before the check: <written before launching the reviewer; "—" if the check is not required>
+- Criterion reinterpreted: no | yes, how <caps the verdict at `partial`>
+- Failed points: <for each, the Q entry or the risk accepted by the user>
+- Verdict: `confirmed` (every point yes) | `refuted` | `partial` | `inconclusive` — <reason in one sentence>
 
 ## Independent check
 
-<mandatory for entries with I = 3, revised decisions D, results that touch a
-principle; otherwise "not required">
+<mandatory for entries with I = 3, verdicts that revise an existing decision
+D, results that touch a principle; otherwise "not required">
 
-- Reviewer: <subagent, model>; received OUTCOME up to "Results", code, output
+- Reviewer: <subagent, model; for I = 3 a human or a model from a different family, if `project.md` names one>; received OUTCOME up to "Results" with the result column empty, code, output
 - Reviewer's verdict: <…> — agrees | disagrees
-- Flaws reported and how they were resolved:
+- Flaws found (case not tested, check that cannot fail, calibration data used as validation) and what changed:
 
 ## Impact on the specification
 

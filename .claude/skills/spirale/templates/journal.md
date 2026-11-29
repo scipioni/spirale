@@ -1,10 +1,18 @@
 # Journal of the spiral
 
-One entry per iteration, appended. Earlier entries are never rewritten.
+One entry per iteration or per event, appended. Earlier entries are never
+rewritten. An event does not increment the iteration counter.
 
 <!-- Format:
 ## YYYY-MM-DD · iteration N · P-NNN <question>
 - Type / verdict:
 - Specification: <section → change>, one line each
 - Suggested next entry:
+
+Event (user decision, confirmation of a review, archiving of a change,
+correction of the plan):
+## YYYY-MM-DD · event · <what: U-n decided, R<NN> confirmed, change archived, plan corrected>
+- Touches: <P, D, runs>
+- Updated: <D, U, plan, specification with its marker>, one line each
+- Entries closed by a note: <Q-n: why>, if any
 -->

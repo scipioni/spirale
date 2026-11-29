@@ -1,0 +1,434 @@
+#!/usr/bin/env python3
+"""Mechanical check of the spiral files: state, journal, specification, OUTCOME.md and change plan.
+
+Read-only and standard library only (Python 3.10+). Run it from the project root:
+
+    python3 .claude/skills/spirale/templates/check.py [--root DIR] [--spec FILE]
+        [--spirale DIR] [--prototypes DIR] [--prototypes-from N]
+
+Errors (exit 1): iteration counter different from the iteration entries of the journal; "event" entry without
+"Touches:"; [to verify] without an open Q entry or an accepted risk nearby; cited D or Q that does not exist;
+D in the decision log with no recognizable backing; OUTCOME.md without criterion points, without the result of a
+point, without a verdict or, with the independent check, without "Verdict before the check"; accepted risk
+without a date or cited without the "Accepted risks" section; incoherent change plan (D neither covered nor
+deferred, D or Q that does not exist, dependency on a change that does not come earlier, archived change that
+depends on one not archived, open Q entry assigned only to archived changes, unknown status).
+Warnings: what cannot be read, backlog rows over 200 characters, journal entries that are neither iteration
+nor event, coherence review overdue, more than one pending commitment review, open entries in state-archive.md.
+The part that takes judgment (a change that uses what is born in a later one, the quality of the evidence)
+stays with the coherence review.
+"""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+Q_STATUSES = ("unresolved", "in progress", "open", "closed", "blocked", "deferred")
+Q_OPEN = ("open", "in progress", "blocked", "unresolved")
+Q_TRACKED = Q_OPEN + ("deferred",)  # an entry deferred with the reason keeps track of the uncertainty
+CHANGE_STATUSES = ("to do", "in progress", "archived", "deferred")
+MAX_ROW = 200
+
+errors: list[str] = []
+warnings: list[str] = []
+info: list[str] = []
+
+
+def read(path: Path, what: str) -> str | None:
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        warnings.append(f"{what}: {path} not found")
+        return None
+    except OSError as e:
+        warnings.append(f"{what}: {path} not readable ({e})")
+        return None
+    return re.sub(r"<!--.*?-->", "", text, flags=re.S)  # the formats in the templates' comments do not count
+
+
+def clean(cell: str) -> str:
+    return re.sub(r"[*\x60]", "", cell).strip()
+
+
+def cells(row: str) -> list[str]:
+    return [c.strip() for c in row.strip().strip("|").split("|")]
+
+
+def sections(text: str, level: str = "## ") -> dict[str, str]:
+    """Heading (without the hashes) -> body, for the headings of the given level."""
+    out, heading, body = {}, "", []
+    for line in text.splitlines():
+        if line.startswith(level):
+            out[heading] = "\n".join(body)
+            heading, body = line[len(level):].strip(), []
+        else:
+            body.append(line)
+    out[heading] = "\n".join(body)
+    return out
+
+
+def section(text: str, start: str) -> str | None:
+    for heading, body in sections(text).items():
+        if heading.lower().startswith(start.lower()):
+            return body
+    return None
+
+
+def table(body: str) -> tuple[list[str], list[list[str]]]:
+    """First table of the text: header and rows (without the dashes row)."""
+    rows = [r for r in body.splitlines() if r.lstrip().startswith("|")]
+    if not rows:
+        return [], []
+    head = [clean(c).lower() for c in cells(rows[0])]
+    body_rows = [cells(r) for r in rows[1:] if not re.fullmatch(r"[\s|:\-–]*", r)]
+    return head, body_rows
+
+
+def expand(text: str, letter: str) -> set[str]:
+    """Cited identifiers, ranges included: "D53-D56", "D1–D4", "Q66-69"."""
+    found = set()
+    for a, b in re.findall(rf"\b{letter}(\d+)\s*[–-]\s*{letter}?(\d+)\b", text):
+        if int(a) <= int(b) <= int(a) + 200:
+            found |= {f"{letter}{n}" for n in range(int(a), int(b) + 1)}
+    found |= set(re.findall(rf"\b{letter}\d+\b", text))
+    return found
+
+
+def num(ident: str) -> int:
+    m = re.search(r"\d+", ident)
+    return int(m.group()) if m else 0
+
+
+def q_status(cs: list[str]) -> str | None:
+    for c in cs[2:]:
+        c = clean(c).lower()
+        for s in Q_STATUSES:
+            if c == s or re.match(rf"{s}\b[\s:(,—-]", c):
+                return s
+    return None
+
+
+def q_entries(text: str) -> dict[str, str]:
+    out = {}
+    for line in text.splitlines():
+        m = re.match(r"\|\s*\**(Q\d+)\**\s*\|", line)
+        if m:
+            out[m.group(1)] = q_status(cells(line)) or "?"
+    return out
+
+
+# ---------------------------------------------------------------- checks
+
+
+def check_journal(state: str, journal: str) -> None:
+    m = re.search(r"Iterations run:\s*\**(\d+)", state)
+    if not m:
+        warnings.append('state.md: line "Iterations run: N" not found')
+    headings = [t for t in journal.splitlines() if t.startswith("## ")]
+    iterations, events, other = [], 0, []
+    for t in headings:
+        it = re.search(r"·\s*iteration\s+(\d+)\b", t)
+        if it:
+            iterations.append(int(it.group(1)))
+        elif re.search(r"·\s*event\b", t):
+            events += 1
+        else:
+            other.append(t[3:].strip())
+    if m and int(m.group(1)) != len(iterations):
+        errors.append(f"state.md counts {m.group(1)} iterations, the journal has {len(iterations)} entries")
+    doubles = sorted({n for n in iterations if iterations.count(n) > 1})
+    if doubles:
+        warnings.append(f"journal: iterations with more than one entry: {', '.join(map(str, doubles))}")
+    if iterations and sorted(set(iterations)) != list(range(1, max(iterations) + 1)):
+        missing = sorted(set(range(1, max(iterations) + 1)) - set(iterations))
+        if missing:
+            warnings.append(f"journal: iterations without an entry: {', '.join(map(str, missing))}")
+    if other:
+        warnings.append(f'journal: {len(other)} entries neither "iteration N" nor "event" (old format?), '
+                        f'e.g. "{other[0][:80]}"')
+    for heading, body in sections(journal).items():
+        if re.search(r"·\s*event\b", heading) and not re.search(r"Touches\s*:", body):
+            errors.append(f'journal: event without "Touches: …": "{heading[:80]}"')
+    last = max((i for i, t in enumerate(headings) if "coherence review" in t.lower()), default=-1)
+    archived = sum(1 for t in headings[last + 1:] if "event" in t.lower() and "archived" in t.lower())
+    if archived >= 3:
+        warnings.append(f"coherence review overdue: {archived} changes archived since the last review")
+    info.append(f"journal: {len(iterations)} iterations, {events} events")
+
+
+def check_reviews(state: str, reviews_dir: Path) -> None:
+    m = re.search(r"Iterations run:\s*\**(\d+)", state)
+    p = re.search(r"Next coherence review:[^\n]*?iteration\s+(\d+)", state)
+    if m and p and int(m.group(1)) > int(p.group(1)):
+        warnings.append(f"coherence review overdue: due at iteration {p.group(1)}, "
+                        f"{m.group(1)} run")
+    if not reviews_dir.is_dir():
+        return
+    numbers = sorted(num(f.stem) for f in reviews_dir.glob("R*.md"))
+    c = re.search(r"Last confirmed commitment review:\s*\**R?(\d+)", state)
+    if numbers and c:
+        pending = [n for n in numbers if n > int(c.group(1))]
+        if len(pending) > 1:
+            warnings.append(f"more than one pending commitment review: {', '.join(f'R{n:02d}' for n in pending)}")
+
+
+def check_risks(state: str) -> set[str]:
+    """Accepted risks; returns the entries (Q, U) they cite."""
+    body = section(state, "Accepted risks")
+    if body is None:
+        _, rows = table(section(state, "Milestones") or "")
+        if any(re.search(r"accepted risks?", r[-1], re.I) for r in rows):  # only the status column
+            errors.append('state.md: the milestones cite an accepted risk but the "Accepted risks" section is missing')
+        else:
+            warnings.append('state.md: "Accepted risks" section missing (old template?)')
+        return set()
+    head, rows = table(body)
+    col = next((i for i, h in enumerate(head) if "accepted" in h), len(head) - 1)
+    cited = set()
+    for r in rows:
+        if not any(clean(c) for c in r):
+            continue
+        date = clean(r[col]) if col < len(r) else ""
+        if not re.search(r"\d{4}-\d{2}-\d{2}", date):
+            errors.append(f'accepted risk without the date of the user\'s answer: "{clean(r[0])[:80]}"')
+        cited |= set(re.findall(r"\b[QU]\d+\b", " ".join(r)))
+    info.append(f"accepted risks: {sum(1 for r in rows if any(clean(c) for c in r))}")
+    return cited
+
+
+def check_backlog(state: str, archive: str | None) -> dict[str, str]:
+    q = q_entries(state)
+    long_rows = [m.group(1) for line in state.splitlines()
+                 if (m := re.match(r"\|\s*\**(Q\d+)", line)) and len(line) > MAX_ROW]
+    if long_rows:
+        warnings.append(f"state.md: {len(long_rows)} backlog rows over {MAX_ROW} characters "
+                        f"({', '.join(long_rows[:12])}{', …' if len(long_rows) > 12 else ''})")
+    if archive is not None:
+        qa = q_entries(archive)
+        doubles = sorted(set(qa) & set(q), key=num)
+        if doubles:
+            warnings.append(f"entries both in state.md and in state-archive.md: {', '.join(doubles)}")
+        still_open = sorted((k for k, s in qa.items() if s in Q_OPEN), key=num)
+        if still_open:
+            warnings.append(f"state-archive.md contains entries not closed: {', '.join(still_open)}")
+        q = {**qa, **q}
+    unknown = sorted((k for k, s in q.items() if s == "?"), key=num)
+    if unknown:
+        warnings.append(f"entry status not recognized: {', '.join(unknown[:12])}")
+    return q
+
+
+def decision_log(spec: str) -> dict[str, str]:
+    return {m.group(1): line for line in spec.splitlines()
+            if (m := re.match(r"\|\s*\**(D\d+)\**\s*\|", line))}
+
+
+BACKING = re.compile(
+    r"P-\d+|\bP\d+\b|principle|\bU\d+|user|https?://|source|documented|verified|change|\x60[a-z0-9]+(-[a-z0-9]+)+\x60|"
+    r"prototype|\[documented|\[verified", re.I)
+
+
+START = re.compile(r"\s*([-*+]|\d+\.)\s|\s*#|\s*\|")  # start of a list item, heading or table
+
+
+def check_spec(spec: str, q: dict[str, str], d: dict[str, str], risk_entries: set[str]) -> None:
+    lines = spec.splitlines()
+    for i, line in enumerate(lines):
+        if "[to verify]" not in line or line.lstrip().startswith(">"):
+            continue
+        # nearby = the table row, or the list item or paragraph that contains it
+        a = b = i
+        if not line.lstrip().startswith("|"):
+            while a > 0 and lines[a - 1].strip() and not START.match(lines[a]):
+                a -= 1
+            while b + 1 < len(lines) and lines[b + 1].strip() and not START.match(lines[b + 1]):
+                b += 1
+        nearby = "\n".join(lines[a:b + 1])
+        cited = expand(nearby, "Q")
+        if any(q.get(x) in Q_TRACKED for x in cited):
+            continue
+        if re.search(r"accepted risks?", nearby, re.I) or (risk_entries & (cited | expand(nearby, "U"))):
+            continue
+        where = f"specification, line {i + 1}"
+        if cited:
+            statuses = ", ".join(f"{x} {q.get(x, 'nonexistent')}" for x in sorted(cited, key=num))
+            errors.append(f"{where}: [to verify] with entries that are not open ({statuses})")
+        else:
+            errors.append(f"{where}: [to verify] without a Q entry or an accepted risk nearby")
+    for ident, line in d.items():
+        why = " ".join(cells(line)[1:])
+        if not BACKING.search(why):
+            errors.append(f"{ident}: no recognizable backing (P-NNN, source, user decision, change)")
+
+
+def check_citations(name: str, text: str, q: dict[str, str], d: dict[str, str]) -> None:
+    if d:
+        for x in sorted(expand(text, "D") - set(d), key=num):
+            errors.append(f"{name}: cites {x}, which is not in the decision log")
+    if q:
+        for x in sorted(expand(text, "Q") - set(q), key=num):
+            errors.append(f"{name}: cites {x}, which is neither in the backlog nor in state-archive.md")
+
+
+def check_outcomes(proto_dir: Path, start: int) -> None:
+    if not proto_dir.is_dir():
+        warnings.append(f"prototypes: {proto_dir} not found")
+        return
+    outcomes = sorted(p for p in proto_dir.glob("*/OUTCOME.md") if num(p.parent.name[:4]) >= start)
+    for p in outcomes:
+        name = f"{p.parent.name}/OUTCOME.md"
+        text = read(p, name)
+        if text is None:
+            continue
+        crit = section(text, "Hypothesis and success criterion") or ""
+        head, rows = table(crit)
+        if not (head and head[0].startswith("point")):
+            errors.append(f'{name}: the criterion table "Point | Threshold | Result" is missing')
+        else:
+            col = next((i for i, h in enumerate(head) if h.startswith("result")), len(head) - 1)
+            for r in rows:
+                e = clean(r[col]).lower() if col < len(r) else ""
+                if not re.match(r"(yes|no)\b", e):
+                    errors.append(f"{name}: point {clean(r[0])} without a yes or no result")
+        verdict = section(text, "Verdict")
+        own = "\n".join(l for l in (verdict or "").splitlines()  # the other lines of the section name the verdicts
+                        if not re.match(r"\W*(Verdict before|Criterion reinterpreted|Failed points)", l))
+        if verdict is None or not re.search(r"confirmed|refuted|partial|inconclusive", own, re.I):
+            errors.append(f"{name}: verdict missing or not one of confirmed, refuted, partial, inconclusive")
+        chk = section(text, "Independent check")
+        if chk is not None and chk.strip() and not re.search(r"not required", chk.split("\n- ")[0], re.I):
+            m = re.search(r"Verdict before the check\**\s*:\s*(.*)", verdict or "")
+            if not m or clean(m.group(1)) in ("", "—", "-") or m.group(1).lstrip().startswith("<"):
+                errors.append(f'{name}: independent check without "Verdict before the check"')
+    info.append(f"OUTCOME.md checked: {len(outcomes)}")
+
+
+def check_plan(state: str, q: dict[str, str], d: dict[str, str]) -> None:
+    body = section(state, "Implementation")
+    head, rows = table(body or "")
+    rows = [r for r in rows if any(clean(c) for c in r)]
+    if not rows:
+        info.append("change plan missing or empty (normal before LCA)")
+        return
+
+    def col(name: str, fallback: int) -> int:
+        return next((i for i, h in enumerate(head) if h.startswith(name)), fallback)
+
+    c_id, c_name, c_covers, c_dep, c_status = col("#", 0), col("change", 1), col("covers", 2), col("depends", 3), col("status", 4)
+    plan = []
+    for r in rows:
+        if len(r) <= max(c_id, c_name, c_covers, c_dep, c_status):
+            warnings.append(f"plan: unreadable row \"{'|'.join(r)[:80]}\"")
+            continue
+        name = re.match(r"\s*\x60?([^\x60:]+)", r[c_name])
+        plan.append({"id": clean(r[c_id]), "name": name.group(1).strip() if name else "?",
+                     "covers": r[c_covers], "dep": r[c_dep],
+                     "status": clean(r[c_status]).split(":")[0].split("(")[0].strip().lower()})
+    position = {num(c["id"]): i for i, c in enumerate(plan)}
+
+    def dependencies(text: str) -> list[int]:
+        text = re.sub(r"\(.*?\)", "", text).strip()
+        out = []
+        for part in re.split(r",\s*", text):
+            m = re.fullmatch(r"[A-Za-z]*(\d+)\s*[–-]\s*[A-Za-z]*(\d+)", part.strip())
+            out += list(range(int(m.group(1)), int(m.group(2)) + 1)) if m else [int(x) for x in re.findall(r"\d+", part)]
+        return out
+
+    covered, citations = set(), {}
+    for i, c in enumerate(plan):
+        who = f"change {c['id']} {c['name']}"
+        if c["status"] not in CHANGE_STATUSES:
+            errors.append(f"{who}: unknown status {c['status']!r}")
+        d_cited = expand(c["covers"], "D")
+        covered |= d_cited
+        for x in sorted(d_cited - set(d), key=num):
+            errors.append(f"{who}: {x} is not in the decision log")
+        for x in sorted(expand(c["covers"], "Q"), key=num):
+            citations.setdefault(x, []).append(i)
+            if x not in q:
+                errors.append(f"{who}: {x} is not in the backlog")
+        for n in dependencies(c["dep"]):
+            j = position.get(n)
+            if j is None:
+                errors.append(f"{who}: depends on change {n}, which does not exist")
+            elif j >= i:
+                errors.append(f"{who}: depends on change {plan[j]['id']}, which does not come earlier")
+            elif c["status"] == "archived" and plan[j]["status"] != "archived":
+                errors.append(f"{who}: archived, but change {plan[j]['id']} it depends on is {plan[j]['status']}")
+    deferred = set()
+    for line in state.splitlines():
+        if re.search(r"deferred", line):
+            deferred |= {x for x in expand(line, "D") if re.search(rf"\b{x}\b[^|\n]*deferred", line)}
+    for x in sorted(set(d) - covered - deferred, key=num):
+        errors.append(f"plan: {x} is neither covered by a change nor deferred")
+    for x, idx in sorted(citations.items(), key=lambda v: num(v[0])):
+        if q.get(x) == "open" and all(plan[i]["status"] == "archived" for i in idx):
+            errors.append(f"plan: {x} is open but assigned only to archived changes "
+                          f"({', '.join(plan[i]['id'] for i in idx)})")
+    without = sorted((x for x, s in q.items() if s in ("open", "blocked") and x not in citations), key=num)
+    if without:
+        info.append(f"open entries without a change: {', '.join(without)}")
+    done = sum(c["status"] == "archived" for c in plan)
+    info.append(f"plan: {len(plan)} changes, {done} archived; {len(d)} decisions, {len(covered & set(d))} covered")
+
+
+# ---------------------------------------------------------------- start
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Mechanical check of the spiral files (read-only).")
+    ap.add_argument("--root", default=".", help="project root (default: the current directory)")
+    ap.add_argument("--spec", default="docs/architecture.md", help="specification, relative to the root")
+    ap.add_argument("--spirale", default="docs/spirale", help="folder of state, journal and reviews")
+    ap.add_argument("--prototypes", default="prototypes", help="prototypes folder")
+    ap.add_argument("--prototypes-from", type=int, default=0, metavar="N",
+                    help="check only the OUTCOME.md of prototypes from N on (those written with the new templates)")
+    a = ap.parse_args()
+    root = Path(a.root).resolve()
+    spir = root / a.spirale
+
+    state = read(spir / "state.md", "state")
+    spec = read(root / a.spec, "specification")
+    journal = read(spir / "journal.md", "journal")
+    archive_p = spir / "state-archive.md"
+    archive = read(archive_p, "archive") if archive_p.exists() else None
+
+    def attempt(name: str, f, *args):
+        try:
+            return f(*args)
+        except Exception as e:  # tolerant: an unexpected format is a warning, not an interruption
+            warnings.append(f'check "{name}" not run: {type(e).__name__}: {e}')
+            return None
+
+    if state is None and spec is None:
+        errors.append(f"no spiral file in {root}: check --root and the paths")
+    q, d, risks = {}, {}, set()
+    if state is not None:
+        q = attempt("backlog", check_backlog, state, archive) or {}
+        risks = attempt("accepted risks", check_risks, state) or set()
+        attempt("reviews", check_reviews, state, spir / "reviews")
+        if journal is not None:
+            attempt("journal", check_journal, state, journal)
+    if spec is not None:
+        d = attempt("decision log", decision_log, spec) or {}
+        if not d:
+            warnings.append('specification: decision log (rows "| D<n> |") not found')
+        attempt("specification", check_spec, spec, q, d, risks)
+        attempt("citations in the specification", check_citations, "specification", spec, q, d)
+    if state is not None:
+        attempt("citations in state.md", check_citations, "state.md", state, q, d)
+        attempt("change plan", check_plan, state, q, d)
+    attempt("OUTCOME.md", check_outcomes, root / a.prototypes, a.prototypes_from)
+
+    for x in info:
+        print("info:", x)
+    for x in warnings:
+        print("WARNING:", x)
+    for x in errors:
+        print("ERROR:", x)
+    print(f"{len(errors)} errors, {len(warnings)} warnings")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

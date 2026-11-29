@@ -6,6 +6,8 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
+Metodo versione 1.2, 2026-11-29.
+
 Ogni invocazione esegue **una sola iterazione** completa e lascia il repository
 coerente, così il ciclo si può interrompere e riprendere in qualunque momento.
 Non fare domande all'utente durante l'iterazione: le scelte tecniche le prendi
@@ -32,7 +34,8 @@ qualcosa di diverso da qui, vale `progetto.md`.
 | la specifica | **il prodotto del ciclo**: scopo, principi, architettura, decisioni `D<n>`, questioni aperte, fuori ambito |
 | `riferimento.md` | dove sono sorgenti e istanze del software di riferimento e cosa è permesso fare (lo compila l'utente) |
 | `stato.md` | traguardi, backlog con il rischio, domande per l'utente, contatori |
-| `diario.md` | una voce per iterazione, solo in coda, mai riscritta |
+| `stato-archivio.md` | voci chiuse e domande decise tolte da `stato.md` |
+| `diario.md` | una voce per iterazione o evento, solo in coda, mai riscritta |
 | `parita.md` | inventario funzionale del riferimento e copertura nella specifica |
 | `revisioni/R<NN>.md` | revisioni d'impegno per l'utente |
 | `prototipi/NNN-slug/` | codice del prototipo ed `ESITO.md` |
@@ -50,34 +53,46 @@ Registrati in testa a `stato.md` e rivalutati a ogni revisione di coerenza.
   successo** confermati dall'utente. Le condizioni di successo dicono cosa
   deve essere vero perché il progetto riesca per ciascuno stakeholder; se la
   specifica non le ha, proponile come domanda U con una bozza provvisoria.
+  Se il prodotto ha un'interfaccia, almeno una riguarda l'uso: è una voce di
+  backlog con il suo `RE`, e il prototipo d'interfaccia si fa solo se il
+  rischio lo giustifica.
 - **LCA, architettura**: la specifica è pronta per l'implementazione quando
   valgono tutte:
   1. nessuna voce aperta di priorità A;
   2. nessun **[da verificare]** nelle sezioni di architettura senza una voce
-     di backlog o un rischio accettato esplicitamente dall'utente;
+     di backlog o un rischio accettato;
   3. ogni decisione D è coperta da un prototipo, da una fonte o da una
-     decisione dell'utente;
+     decisione dell'utente; una D nata dentro una change, dai test di quella
+     change archiviata;
   4. almeno una prova dall'inizio alla fine con il modello di produzione
-     (definita in `progetto.md`);
+     (definita in `progetto.md`), con verdetto `confermata`, o `parziale`
+     se ogni punto fallito è un rischio accettato; e almeno una verifica su
+     dati non usati per tarare, o una prova reale, oppure un rischio
+     accettato;
   5. l'utente ha confermato l'ultima revisione d'impegno.
 
 Ogni criterio non soddisfatto deve avere una voce di backlog o una domanda U
-che lo chiude: se manca, creala. Quando valgono i criteri 1–4, scrivi la
-revisione d'impegno «proposta LCA» e ferma il ciclo. Dopo LCA le nuove
-questioni vanno nella sezione «Dopo LCA» di `stato.md` e non bloccano
-l'implementazione.
+che lo chiude: se manca, creala. Un **rischio accettato** è una riga di
+«Rischi accettati» in `stato.md`, scritta solo dopo la risposta
+dell'utente: citarlo in una revisione non basta. Quando valgono i criteri
+1–4, scrivi la revisione d'impegno «proposta LCA» e ferma il ciclo. Dopo LCA
+le nuove questioni vanno nella sezione «Dopo LCA» di `stato.md` e non
+bloccano l'implementazione.
 
 **Ingresso dopo LCA.** Ogni voce nuova dichiara nel testo quali P, D o
 prove tocca («Tocca: …»). Se non ne contraddice nessuna va in «Dopo LCA».
-Se ne contraddice una, non va in «Dopo LCA»: o diventa di priorità A e
+Se ne contraddice una (per una decisione dell'utente vedi «Eventi fuori
+iterazione»), non va in «Dopo LCA»: o diventa di priorità A e
 riapre LCA, oppure entra in un **incremento** con i suoi traguardi (LCO e
 LCA con gli stessi criteri, limitati alle voci dell'incremento), registrati
-in testa a `stato.md`. Un incremento si affina dopo l'implementazione del
+in testa a `stato.md`. Un incremento senza incertezze tecniche lo dichiara
+(«nessuna voce A o B») e l'utente lo conferma: nessun traguardo è «sì» senza
+i suoi criteri. Un incremento si affina dopo l'implementazione del
 traguardo precedente; il traguardo raggiunto resta valido per ciò che copre.
 
 **Dopo LCA: implementazione.** L'implementazione procede per change con
-OpenSpec (`openspec/`), fuori da questa skill. I due lati si toccano in
-`stato.md`:
+OpenSpec (`openspec/`), fuori da questa skill, fin dove lo consente
+`progetto.md`. I due lati si toccano in `stato.md`:
 
 - **Piano delle change** (sezione «Implementazione»): elenco ordinato delle
   change che realizzano l'architettura, ognuna con le D e le Q che copre. Ogni
@@ -89,12 +104,20 @@ OpenSpec (`openspec/`), fuori da questa skill. I due lati si toccano in
   proposta in `modelli/openspec-config.yaml`). La parte meccanica (D
   coperte, voci Q citate esistenti, dipendenze verso change precedenti e
   senza cicli, nessuna change archiviata che dipende da una da fare) la fa
-  lo script indicato in `progetto.md`, se c'è.
+  lo script di controllo indicato in `progetto.md`.
 - **IOC**: ogni change del piano archiviata o rinviata dall'utente, la prova
   dall'inizio alla fine ripetuta sul prodotto, conferma dell'utente.
 - Una change che incontra un'incertezza tecnica apre una voce in «Dopo LCA»
   che nomina la change e chiede un'iterazione (`/spirale <voce>`): passi di
   sempre, e il design della change cita l'`ESITO.md`.
+
+**Eventi fuori iterazione.** Decisione dell'utente, conferma di una
+revisione, archiviazione di una change, correzione del piano: voce «evento»
+nel diario con «Tocca: …», D, U e piano aggiornati, contatore invariato. Una
+decisione che vincola solo l'implementazione aggiorna la sua D; diventa
+incremento o riapre LCA solo se tocca un principio, lo scopo o una prova
+già fatta. Ciò che entra nella specifica, anche da eventi e change, porta il
+marcatore: `[da verificare]` con una voce, o la fonte.
 
 Questa skill **non scrive** in `openspec/` né nel codice del prodotto. Legge
 `openspec/specs/` come comportamento esistente quando affina un incremento,
@@ -120,9 +143,11 @@ allo stesso titolo del riferimento.
 
 ### 1. Scelta della questione
 
-Se l'iterazione è la quinta dall'ultima revisione, o se l'argomento la chiede
+Se l'iterazione è la quinta dall'ultima revisione (dopo LCA anche prima,
+alla terza change archiviata), o se l'argomento la chiede
 (`/spirale revisione di coerenza`), fai una **revisione di coerenza** (sotto)
-invece di una questione.
+invece di una questione. Un'iterazione mirata (`/spirale <voce>`) la rimanda
+una volta sola.
 
 Se LCA è confermato e in `stato.md` manca il piano delle change, l'iterazione
 è scriverlo (senza prototipo): ordina le change per dipendenza, verifica che
@@ -140,7 +165,8 @@ a ogni revisione di coerenza:
 Priorità: **A** se la voce blocca altre voci o un criterio LCA, oppure
 `RE ≥ 6`; **B** se `RE` è 3 o 4; **C** se `RE ≤ 2`. A parità di priorità
 scegli la voce più economica da provare. Il lavoro è proporzionato al rischio:
-una voce C si chiude con una ricerca o un'annotazione, senza prototipo.
+una voce C si chiude con una ricerca o un'annotazione, senza prototipo; una
+B solo con un'evidenza, o si rinvia con il motivo.
 
 Salta le voci che richiedono una decisione dell'utente o risorse assenti (GPU,
 credenziali non configurate, istanza non raggiungibile): marcale `bloccata` con
@@ -159,8 +185,13 @@ combinare (ricerca e prototipo è il caso più frequente); il criterio resta uno
 | **Differenziale** | verificare che un comportamento replichi il riferimento | stesso input su riferimento e prototipo, confronto degli output |
 
 Prima di lavorare, per ogni tipo, scrivi in `prototipi/NNN-slug/ESITO.md`
-(modello in `modelli/esito.md`) **domanda, ipotesi e criterio di successo
-misurabile**. Il criterio non si cambia dopo aver visto i risultati.
+(modello in `modelli/esito.md`) **domanda, ipotesi e criterio di successo**:
+punti numerati e misurabili, con i dati per stimare (taratura) e quelli per
+controllare (verifica). Il criterio non si cambia dopo aver visto i
+risultati; un punto ambiguo vale nella lettura più severa. Un controllo sui
+dati di taratura è «in campione» e non conta per i traguardi. Un criterio
+tratto da una condizione di successo deve prima passare sulla fonte di
+riferimento e fallire su un modello palesemente sbagliato; se no, domanda U.
 
 ### 3. Studio del riferimento (se pertinente)
 
@@ -202,6 +233,9 @@ Decidi con `criteri.md`.
 - **Riproducibile**: versioni fissate ed esatte annotate nell'esito, dati
   sintetici generati con seme fisso, un comando unico per rieseguire (`run.sh`
   o la riga indicata in `ESITO.md`). Strumenti e ambiente in `progetto.md`.
+- **Banco**: i dati di riferimento usati da più prototipi stanno in un solo
+  file versionato (CSV o JSON), con una colonna taratura o verifica.
+  Prototipi e test del prodotto lo leggono, non lo ricopiano.
 - **Servizi esterni** in container definiti nella cartella del prototipo. A
   fine iterazione non resta nulla in esecuzione.
 - **Tempo limitato**: al massimo 3 approcci diversi. Se nessuno funziona il
@@ -218,19 +252,25 @@ Decidi con `criteri.md`.
 
 ### 6. Verdetto
 
-Raccogli l'output reale (comandi e risultati, accorciati ma non riscritti) e
-assegna un verdetto contro il criterio scritto prima: `confermata`, `smentita`,
-`parziale`, `non concluso`.
+Raccogli l'output reale (comandi e risultati, accorciati ma non riscritti),
+dai a ogni punto del criterio sì o no e assegna il verdetto: `confermata`
+solo se tutti i punti sono sì, `smentita`, `parziale` (elenca i punti
+falliti: ognuno diventa una voce Q o un rischio accettato), `non concluso`.
+Un criterio reinterpretato dopo aver visto i dati si dichiara e porta il
+verdetto al più a `parziale`.
 
 **Verifica indipendente.** Chi scrive il criterio, esegue e giudica è lo
 stesso agente: sui verdetti che pesano serve una seconda lettura. È
 obbligatoria quando la voce ha `I = 3`, quando il verdetto rivede una
 decisione D esistente e quando tocca un principio; è facoltativa negli altri
-casi. Lancia un sottoagente nuovo dandogli `ESITO.md` fino a «Risultati»
-compreso, il codice e l'output, **non il tuo verdetto**. Chiedigli se il
-criterio è stato rispettato alla lettera, se l'output lo sostiene, quale
-verdetto ne segue e quali difetti ha la prova. Annota in `ESITO.md`, sezione
-«Verifica indipendente», il verdetto del revisore, se è concorde e come hai
+casi. Prima scrivi in `ESITO.md` il tuo «Verdetto prima della verifica».
+Poi lancia un sottoagente nuovo dandogli `ESITO.md` fino a «Risultati»
+compreso con la colonna esito vuota, il codice e l'output, **non il tuo
+verdetto**. Chiedigli quale verdetto segue dall'output e il difetto che lo
+rovescerebbe (caso non provato, controllo che non può fallire). Per `I = 3`
+il revisore è un umano o un modello di un'altra famiglia, se `progetto.md`
+ne indica uno. Annota in `ESITO.md`, sezione «Verifica indipendente», il
+verdetto del revisore, i difetti trovati, cosa è cambiato e come hai
 risolto un disaccordo. Un disaccordo non risolto porta il verdetto a
 `parziale`.
 
@@ -265,8 +305,9 @@ Poi chiudi:
 2. `diario.md`: una voce in coda (modello in `modelli/diario.md`).
 3. Passi di chiusura aggiuntivi di `progetto.md`.
 4. `git status --short`: devono esserci tutti i file attesi, specifica
-   compresa se il diario dice di averla cambiata. Se uno script di modifica è
-   fallito, correggi prima di committare.
+   compresa se il diario dice di averla cambiata. Lancia lo script di
+   controllo di `progetto.md`: se dà errori o uno script di modifica è fallito, correggi
+   prima di committare.
 5. Un **unico commit** sul ramo di lavoro con tutta l'iterazione:
    `affinamento P-NNN: <questione> → <verdetto>` e un corpo breve con le
    modifiche alla specifica. Nessuna riga di attribuzione. Nessun push.
@@ -275,16 +316,18 @@ Poi chiudi:
 
 ## Revisione di coerenza e revisione d'impegno
 
-Ogni 5 iterazioni, al posto di una questione:
+Alla cadenza del passo 1, al posto di una questione:
 
 1. **Coerenza**: rileggi l'intera specifica, togli i componenti che le evidenze
    hanno reso superflui, riconcilia le contraddizioni, riallinea decisioni e
-   questioni aperte. Semplificare vale quanto aggiungere.
+   questioni aperte, con lo script di controllo. Semplificare vale quanto
+   aggiungere.
 2. **Piano delle change** (dopo LCA): ricontrolla che il piano sia coerente
-   («Dopo LCA: implementazione»), con lo script di `progetto.md` se c'è;
+   («Dopo LCA: implementazione»);
    correggi dipendenze e assegnazioni delle voci Q e annota nel diario cosa è
    cambiato.
-3. **Rischio**: rivedi `P`, `I` e le priorità delle voci aperte.
+3. **Rischio**: rivedi `P`, `I` e le priorità delle voci aperte. Sposta voci
+   chiuse e domande decise in `stato-archivio.md`.
 4. **Traguardi**: rivaluta LCO e i criteri LCA; ogni criterio non soddisfatto
    ha una voce o una domanda U.
 5. **Revisione d'impegno**: scrivi `revisioni/R<NN>.md` (modello in
@@ -292,10 +335,13 @@ Ogni 5 iterazioni, al posto di una questione:
    «Ultima revisione d'impegno confermata» la aggiorna l'utente, o tu quando
    conferma in questa sessione.
 
-Al più una revisione d'impegno può restare in attesa: se arriva il momento di
-scriverne una nuova e la precedente non è confermata, **non scriverla**, ferma
-il ciclo e chiedi la conferma. Una revisione in attesa non ferma le iterazioni
-normali.
+Al più una revisione d'impegno resta in attesa. Se arriva il momento di
+scriverne una nuova e la precedente non è confermata: se quella ha domande U
+aperte, è la «proposta LCA» o propone un cambio di rotta, **non scriverla**,
+ferma il ciclo e chiedi la conferma; altrimenti la nuova la **sostituisce** e
+ne riporta i cambiamenti, una volta sola (se anche la sostituta è in attesa,
+ferma il ciclo). Il silenzio non conferma nulla: le scelte restano
+provvisorie. Una revisione in attesa non ferma le iterazioni normali.
 
 ## Più sessioni
 
@@ -317,12 +363,13 @@ Fermati (in un `/loop`: `ScheduleWakeup` con `stop: true`) quando:
 - i criteri LCA 1–4 sono soddisfatti: scrivi la revisione d'impegno «proposta
   LCA» e proponi il passaggio all'implementazione;
 - nessuna voce del backlog è `aperta`;
-- è il momento di una revisione d'impegno e la precedente non è confermata;
+- è il momento di una revisione d'impegno e la precedente non si può
+  sostituire;
 - 3 iterazioni consecutive non hanno migliorato la specifica;
 - un problema richiede l'utente per proseguire su tutto (riferimento non
   configurato, ramo in conflitto, disco pieno).
 
-All'arresto aggiorna la nota di passaggio (`HANDOFF.md`: stato, domande in
-attesa, cosa non è mergiato, comandi per riprendere)
-e presenta all'utente le **domande in attesa**, ognuna con la tua
+All'arresto aggiorna la nota di passaggio (`HANDOFF.md`: cosa non è mergiato,
+comandi per riprendere; per traguardi, backlog e domande rimanda a `stato.md`
+senza ricopiarli) e presenta all'utente le **domande in attesa**, ognuna con la tua
 raccomandazione, e l'eventuale revisione d'impegno da confermare.

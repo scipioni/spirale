@@ -10,9 +10,10 @@ to fill in when bringing the skill to a new project (together with
 | What | Where |
 |---|---|
 | Specification | `docs/architecture.md` |
-| Reference, state, journal, parity | `docs/spirale/` |
+| Reference, state and its archive, journal, parity | `docs/spirale/` |
 | Commitment reviews | `docs/spirale/reviews/` |
 | Prototypes | `prototypes/NNN-slug/` |
+| Reference bench: data of several prototypes, CSV or JSON with the calibration or validation column; data, not code | `<prototypes/bench.csv>`, if any |
 | Implementation after LCA (OpenSpec) | `openspec/`, configured from `templates/openspec-config.yaml` |
 | Handoff note | `HANDOFF.md` |
 
@@ -45,12 +46,14 @@ Where the parts named by the skill are in the specification.
 <What must work, from start to finish and with the production model, for the
 architecture to count as demonstrated. Example: "from the source to the final
 result, correct against the expected values, through approval and execution in
-production".>
+production". Also say which data are not used for calibration and serve as
+validation, or which real-world run takes their place.>
 
 ## Stakeholders for the success conditions
 
 <Who must be able to say the project succeeded: who uses it, the end
-customer, who sells it, who runs it…>
+customer, who sells it, who runs it… If the product has an interface, its
+users have at least one success condition about its use.>
 
 ## Prototype environment
 
@@ -68,11 +71,23 @@ Authorizations are valid as recorded in `state.md`; this is how to use them.
 - **Local**: <model and endpoint>. Also useful as a reviewer from a different
   model family in the independent check.
 
-## Change plan check
+## Autonomy after LCA
 
-<Command that checks the mechanical part of the change plan after LCA:
-D covered, cited Q entries exist, dependencies. Example:
-`python3 docs/refinement/check_plan.py`. Remove if there is none.>
+<How far the agent goes without asking, once LCA is reached: only the change
+plan; plan and implementation; up to the release. Whether it may commit and
+push, and with which spending cap. If missing, only the plan.>
+
+## Check script
+
+Checks the mechanical part of state, journal, specification, `OUTCOME.md`
+and, after LCA, the change plan; exit 1 on errors. Run it from the project
+root, with the paths of this page:
+
+`python3 .claude/skills/spirale/templates/check.py`
+
+<If the paths differ: `--spec`, `--spirale`, `--prototypes`. If the
+project started with older templates: `--prototypes-from N`, with N the
+first prototype written with the current templates.>
 
 ## Extra closing steps
 

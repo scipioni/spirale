@@ -1,7 +1,9 @@
 # R<NN> — Revisione d'impegno (AAAA-MM-GG, specifica bozza N)
 
 Una pagina per l'utente. Da confermare: annotare in `stato.md`
-«Ultima revisione d'impegno confermata: R<NN>».
+«Ultima revisione d'impegno confermata: R<NN>». Se sostituisce una revisione
+in attesa non confermata, scrivere qui «Sostituisce R<NN>» e partire da quella
+in «Cosa è cambiato».
 
 ## Cosa è cambiato (iterazioni N–M)
 
@@ -17,6 +19,8 @@ Le prime 5 voci aperte per esposizione al rischio.
 ## Domande in attesa
 
 - **U<n>**: <domanda> — raccomandazione: <…>
+- **U<n>**, rischio da accettare: <rischio, cosa tocca, perché manca la
+  prova>. Va in «Rischi accettati» di `stato.md` solo dopo la risposta.
 
 ## Stato dei traguardi
 
@@ -28,6 +32,8 @@ Le prime 5 voci aperte per esposizione al rischio.
 | LCA 3 | |
 | LCA 4 | |
 | LCA 5 | |
+| IOC | |
+| Rischi accettati | <quanti e quali criteri toccano; dettagli in `stato.md`> |
 
 ## Proposta per il prossimo giro
 

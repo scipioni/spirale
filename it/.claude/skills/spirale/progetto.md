@@ -10,9 +10,10 @@ ogni `<…>` e togli le sezioni che non servono.
 | Cosa | Dove |
 |---|---|
 | Specifica | `docs/architettura.md` |
-| Riferimento, stato, diario, parità | `docs/affinamento/` |
+| Riferimento, stato e suo archivio, diario, parità | `docs/affinamento/` |
 | Revisioni d'impegno | `docs/affinamento/revisioni/` |
 | Prototipi | `prototipi/NNN-slug/` |
+| Banco di riferimento: dati di più prototipi, CSV o JSON con la colonna taratura o verifica; un dato, non codice | `<prototipi/banco.csv>`, se c'è |
 | Implementazione dopo LCA (OpenSpec) | `openspec/`, configurato da `modelli/openspec-config.yaml` |
 | Nota di passaggio | `HANDOFF.md` |
 
@@ -46,12 +47,14 @@ Dove stanno, nella specifica, le parti che la skill nomina.
 <Che cosa deve riuscire, da capo a fondo e con il modello di produzione,
 perché l'architettura si possa dire dimostrata. Esempio: «dalla sorgente al
 risultato finale, corretto contro i valori attesi, passando per approvazione
-ed esecuzione in produzione».>
+ed esecuzione in produzione». Indica anche quali dati non servono a tarare e
+fanno da verifica, o quale prova reale ne fa le veci.>
 
 ## Stakeholder per le condizioni di successo
 
 <Chi deve poter dire che il progetto è riuscito: chi lo usa, il cliente
-finale, chi lo vende, chi lo gestisce…>
+finale, chi lo vende, chi lo gestisce… Se il prodotto ha un'interfaccia, chi
+la usa ha almeno una condizione di successo d'uso.>
 
 ## Ambiente dei prototipi
 
@@ -70,11 +73,23 @@ Le autorizzazioni valgono come registrate in `stato.md`; qui c'è il modo d'uso.
 - **Locale**: <modello ed endpoint>. Utile anche come revisore di un'altra
   famiglia nella verifica indipendente.
 
-## Controllo del piano delle change
+## Autonomia dopo LCA
 
-<Comando che controlla la parte meccanica del piano delle change dopo LCA:
-D coperte, voci Q citate esistenti, dipendenze. Esempio:
-`python3 docs/affinamento/controlla_piano.py`. Togli la sezione se non c'è.>
+<Fin dove arriva l'agente senza chiedere, una volta raggiunto LCA: solo il
+piano delle change; piano e implementazione; fino alla pubblicazione. Se può
+committare e pushare, e con quale tetto di spesa. Se manca, solo il piano.>
+
+## Script di controllo
+
+Controlla la parte meccanica di stato, diario, specifica, `ESITO.md` e, dopo
+LCA, del piano delle change; uscita 1 sugli errori. Si lancia dalla radice
+del progetto, con i percorsi di questa pagina:
+
+`python3 .claude/skills/spirale/modelli/controlla.py`
+
+<Se i percorsi sono diversi: `--specifica`, `--affinamento`, `--prototipi`.
+Se il progetto è nato con modelli più vecchi: `--prototipi-da N`, con N il
+primo prototipo scritto con i modelli attuali.>
 
 ## Passi di chiusura aggiuntivi
 

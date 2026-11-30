@@ -8,13 +8,20 @@ Read-only and standard library only (Python 3.10+). Run it from the project root
 
 Errors (exit 1): iteration counter different from the iteration entries of the journal; "event" entry without
 "Touches:"; [to verify] without an open Q entry or an accepted risk nearby; cited D or Q that does not exist;
-D in the decision log with no recognizable backing; OUTCOME.md without criterion points, without the result of a
-point, without a verdict or, with the independent check, without "Verdict before the check"; accepted risk
-without a date or cited without the "Accepted risks" section; incoherent change plan (D neither covered nor
-deferred, D or Q that does not exist, dependency on a change that does not come earlier, archived change that
-depends on one not archived, open Q entry assigned only to archived changes, unknown status).
-Warnings: what cannot be read, backlog rows over 200 characters, journal entries that are neither iteration
-nor event, coherence review overdue, more than one pending commitment review, open entries in state-archive.md.
+D in the decision log with no recognizable backing; success condition CS-n without a measure nor an entry
+covering it; OUTCOME.md without criterion points, without the result of a point, without a verdict or, with the
+independent check, without "Verdict before the check"; accepted risk without a date or cited without the
+"Accepted risks" section; Q entry closed as an accepted risk but absent from that section; counter of archived
+changes different from the journal, or coherence review overdue (more than three changes archived since the
+last one); incoherent change plan (D neither covered nor deferred, D or Q that does not exist, dependency on a
+change that does not come earlier, archived change that depends on one not archived, open Q entry assigned
+only to archived changes, open entry whose gate is an archived or unknown change, folder of a change present
+but "to do" in the plan, unknown status).
+Warnings: what cannot be read, backlog rows over 200 characters and plan rows over 400, state.md over 40 KB or
+with closed entries and decided questions to archive, journal entries that are neither iteration nor event,
+coherence review due at the third archived change or overdue by iteration count, open A entry without a gate,
+change "in progress" without its folder or archived with tasks to complete, more than one pending commitment
+review, open entries in state-archive.md.
 The part that takes judgment (a change that uses what is born in a later one, the quality of the evidence)
 stays with the coherence review.
 """
@@ -28,6 +35,11 @@ Q_OPEN = ("open", "in progress", "blocked", "unresolved")
 Q_TRACKED = Q_OPEN + ("deferred",)  # an entry deferred with the reason keeps track of the uncertainty
 CHANGE_STATUSES = ("to do", "in progress", "archived", "deferred")
 MAX_ROW = 200
+MAX_PLAN_ROW = 400  # a plan row lists D and Q: it may be longer than a backlog row
+STATE_MAX = 40_000  # bytes of state.md beyond which closed entries and decided questions go to the archive
+CLOSED_MAX = 30  # closed Q rows that may stay in state.md
+DECIDED_MAX = 10  # decided U questions that may stay in state.md
+REVIEW_CHANGES = 3  # changes archived since the last coherence review that make it due
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -103,7 +115,7 @@ def q_status(cs: list[str]) -> str | None:
     for c in cs[2:]:
         c = clean(c).lower()
         for s in Q_STATUSES:
-            if c == s or re.match(rf"{s}\b[\s:(,—-]", c):
+            if c == s or re.match(rf"{s}\b[\s:(;,—-]", c):
                 return s
     return None
 
@@ -115,6 +127,24 @@ def q_entries(text: str) -> dict[str, str]:
         if m:
             out[m.group(1)] = q_status(cells(line)) or "?"
     return out
+
+
+def q_rows(text: str) -> list[tuple[str, list[str]]]:
+    return [(m.group(1), cells(line)) for line in text.splitlines()
+            if (m := re.match(r"\|\s*\**(Q\d+)\**\s*\|", line))]
+
+
+def priority(cs: list[str]) -> str:
+    """A, B or C: the first cell after the question that starts with the letter (the "Pri." column of each Q table)."""
+    for c in cs[2:]:
+        if re.match(r"[ABC]\b", clean(c).upper()):
+            return clean(c).upper()[0]
+    return ""
+
+
+def change_refs(text: str) -> list[str]:
+    """Numbers and backticked names in a text: "17", "`prova-completa`", "12 and 13"."""
+    return [m.group(1) or m.group(0) for m in re.finditer(r"\d+|`([^\x60]+)`", text)]
 
 
 # ---------------------------------------------------------------- checks
@@ -150,9 +180,18 @@ def check_journal(state: str, journal: str) -> None:
         if re.search(r"·\s*event\b", heading) and not re.search(r"Touches\s*:", body):
             errors.append(f'journal: event without "Touches: …": "{heading[:80]}"')
     last = max((i for i, t in enumerate(headings) if "coherence review" in t.lower()), default=-1)
-    archived = sum(1 for t in headings[last + 1:] if "event" in t.lower() and "archived" in t.lower())
-    if archived >= 3:
-        warnings.append(f"coherence review overdue: {archived} changes archived since the last review")
+    # "event · change N `name` archived" (template since 1.2) or the earlier form "change N `name` archived"
+    archived = sum(1 for t in headings[last + 1:] if "archived" in t.lower() and re.search(r"change\s+\d+", t, re.I))
+    counter = re.search(r"Changes archived since the last coherence review:\s*\**(\d+)", state)
+    if counter and int(counter.group(1)) != archived:
+        errors.append(f"state.md counts {counter.group(1)} changes archived since the last coherence review, "
+                      f"the journal has {archived}")
+    if archived > REVIEW_CHANGES:
+        errors.append(f"coherence review overdue: {archived} changes archived since the last review "
+                      f"(it was due at the third)")
+    elif archived >= REVIEW_CHANGES:
+        warnings.append(f"coherence review overdue: {archived} changes archived since the last review; "
+                        f"the next action is the review, before proposing other changes")
     info.append(f"journal: {len(iterations)} iterations, {events} events")
 
 
@@ -203,6 +242,18 @@ def check_backlog(state: str, archive: str | None) -> dict[str, str]:
     if long_rows:
         warnings.append(f"state.md: {len(long_rows)} backlog rows over {MAX_ROW} characters "
                         f"({', '.join(long_rows[:12])}{', …' if len(long_rows) > 12 else ''})")
+    kb = len(state.encode("utf-8")) / 1000
+    if kb > STATE_MAX / 1000:
+        warnings.append(f"state.md: {kb:.0f} KB over {STATE_MAX // 1000}: closed entries and decided questions "
+                        f"go to state-archive.md")
+    closed = sorted((k for k, s in q.items() if s == "closed"), key=num)
+    if len(closed) > CLOSED_MAX:
+        warnings.append(f"state.md: {len(closed)} closed entries still in the file (from {closed[0]} to "
+                        f"{closed[-1]}): they go to state-archive.md")
+    decided = sum(1 for line in state.splitlines()
+                  if re.match(r"\|\s*\**U\d+", line) and re.search(r"\bdecided\b", line, re.I))
+    if decided > DECIDED_MAX:
+        warnings.append(f"state.md: {decided} decided U questions still in the file: they go to state-archive.md")
     if archive is not None:
         qa = q_entries(archive)
         doubles = sorted(set(qa) & set(q), key=num)
@@ -270,6 +321,33 @@ def check_citations(name: str, text: str, q: dict[str, str], d: dict[str, str]) 
             errors.append(f"{name}: cites {x}, which is neither in the backlog nor in state-archive.md")
 
 
+def check_conditions(spec: str, state: str, q: dict[str, str]) -> None:
+    """Numbered success conditions (CS-n): each has the measure in its row, or a tracked entry that covers it."""
+    conditions = [(m.group(1), cells(line)) for line in spec.splitlines()
+                  if (m := re.match(r"\|\s*\**(CS\d+)\**\s*\|", line))]
+    rows = q_rows(state)
+    questions = [line for line in state.splitlines() if re.match(r"\|\s*\**U\d+", line)]
+    risks = section(state, "Accepted risks") or ""
+    for ident, cs in conditions:
+        measure = clean(" ".join(cs[3:])) if len(cs) > 3 else ""
+        if measure and not measure.startswith("<"):
+            continue
+        covered = (any(ident in " ".join(c) and q.get(x) in Q_TRACKED for x, c in rows)
+                   or any(ident in line for line in questions) or ident in risks)
+        if not covered:
+            errors.append(f"{ident}: success condition without a measure in the specification nor a tracked Q entry, "
+                          f"U question or accepted risk covering it")
+    if conditions:
+        info.append(f"success conditions: {len(conditions)}")
+
+
+def check_risk_entries(state: str, risks: set[str]) -> None:
+    """A Q entry closed as an accepted risk is cited in the "Accepted risks" section."""
+    for ident, cs in q_rows(state):
+        if re.search(r"accepted risks?", " ".join(cs[2:]), re.I) and ident not in risks:
+            errors.append(f"{ident}: closed as an accepted risk but not cited in \"Accepted risks\"")
+
+
 def check_outcomes(proto_dir: Path, start: int) -> None:
     if not proto_dir.is_dir():
         warnings.append(f"prototypes: {proto_dir} not found")
@@ -303,10 +381,15 @@ def check_outcomes(proto_dir: Path, start: int) -> None:
     info.append(f"OUTCOME.md checked: {len(outcomes)}")
 
 
-def check_plan(state: str, q: dict[str, str], d: dict[str, str]) -> None:
+def check_plan(state: str, q: dict[str, str], d: dict[str, str], changes_dir: Path | None = None) -> None:
     body = section(state, "Implementation")
     head, rows = table(body or "")
     rows = [r for r in rows if any(clean(c) for c in r)]
+    long_rows = [m.group(1) for line in (body or "").splitlines()
+                 if (m := re.match(r"\|\s*(\d+)\s*\|", line)) and len(line) > MAX_PLAN_ROW]
+    if long_rows:
+        warnings.append(f"plan: {len(long_rows)} rows over {MAX_PLAN_ROW} characters (changes {', '.join(long_rows)}): "
+                        f"the details of the Q entries stay in the entry tables")
     if not rows:
         info.append("change plan missing or empty (normal before LCA)")
         return
@@ -371,6 +454,47 @@ def check_plan(state: str, q: dict[str, str], d: dict[str, str]) -> None:
     done = sum(c["status"] == "archived" for c in plan)
     info.append(f"plan: {len(plan)} changes, {done} archived; {len(d)} decisions, {len(covered & set(d))} covered")
 
+    # gates: every A or B entry in "After LCA" says before which change it must close
+    by_id = {c["id"]: c for c in plan}
+    by_name = {c["name"].lower(): c for c in plan}
+    for ident, cs in q_rows(section(state, "After LCA") or ""):
+        if q_status(cs) not in Q_OPEN:
+            continue
+        gates = []
+        for m in re.finditer(r"\bbefore\b[^.;|\n]{0,40}?\bchanges?\s+"
+                             r"((?:\d+|`[^\x60]+`)(?:\s*(?:,|and)\s*(?:\d+|`[^\x60]+`))*)", " ".join(cs), re.I):
+            for x in change_refs(m.group(1)):
+                c = by_id.get(x) or by_name.get(x.lower())
+                if c is None:
+                    errors.append(f"{ident}: the gate names change \"{x}\", which is not in the plan")
+                else:
+                    gates.append(c)
+        if gates and all(c["status"] == "archived" for c in gates):
+            errors.append(f"{ident} is open but its gate (change {', '.join(c['id'] for c in gates)}) is archived")
+        elif not gates and priority(cs) == "A":
+            warnings.append(f"{ident}: open priority A entry without a gate (before which change it must close)")
+
+    # change folders: "in progress" with its folder, no open task in the archive
+    if changes_dir is not None and changes_dir.is_dir():
+        open_dirs = {p.name for p in changes_dir.iterdir() if p.is_dir() and p.name != "archive"}
+        archive_dir = changes_dir / "archive"
+        archived_dirs = sorted(p for p in archive_dir.iterdir() if p.is_dir()) if archive_dir.is_dir() else []
+        archived_names = {p.name.split("-", 3)[-1] for p in archived_dirs}
+        for c in plan:
+            who = f"change {c['id']} {c['name']}"
+            if c["status"] == "to do" and c["name"] in open_dirs:
+                errors.append(f"{who}: the change folder exists but the plan says \"to do\"")
+            elif c["status"] == "in progress" and c["name"] not in open_dirs | archived_names:
+                warnings.append(f"{who}: \"in progress\" in the plan, but the change folder is missing")
+        for p in archived_dirs:
+            tasks = p / "tasks.md"
+            if not tasks.is_file():
+                continue
+            open_tasks = sum(1 for line in tasks.read_text(encoding="utf-8", errors="replace").splitlines()
+                             if re.match(r"\s*[-*] \[ \]", line))
+            if open_tasks:
+                warnings.append(f"archived change {p.name}: {open_tasks} tasks without their completion mark")
+
 
 # ---------------------------------------------------------------- start
 
@@ -383,6 +507,7 @@ def main() -> int:
     ap.add_argument("--prototypes", default="prototypes", help="prototypes folder")
     ap.add_argument("--prototypes-from", type=int, default=0, metavar="N",
                     help="check only the OUTCOME.md of prototypes from N on (those written with the new templates)")
+    ap.add_argument("--openspec", default="openspec/changes", help="OpenSpec changes folder, relative to the root")
     a = ap.parse_args()
     root = Path(a.root).resolve()
     spir = root / a.spirale
@@ -417,7 +542,10 @@ def main() -> int:
         attempt("citations in the specification", check_citations, "specification", spec, q, d)
     if state is not None:
         attempt("citations in state.md", check_citations, "state.md", state, q, d)
-        attempt("change plan", check_plan, state, q, d)
+        attempt("change plan", check_plan, state, q, d, root / a.openspec)
+        attempt("accepted risks of the entries", check_risk_entries, state, risks)
+    if spec is not None and state is not None:
+        attempt("success conditions", check_conditions, spec, state, q)
     attempt("OUTCOME.md", check_outcomes, root / a.prototypes, a.prototypes_from)
 
     for x in info:

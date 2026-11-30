@@ -20,13 +20,15 @@ rules:
     - "Se la change contraddice un P o una D, fermarsi: la questione rientra nella spirale con la regola d'ingresso dopo LCA, non si decide nella proposta"
     - Le voci di un incremento non diventano change prima del suo traguardo LCA
     - "Prima di scrivere la proposta, controllare la sua riga nel piano (con lo script di controllo della skill spirale): le change da cui dipende sono archiviate, le voci Q assegnate sono chiuse o rinviate, nulla di ciò che usa nasce in una change successiva; altrimenti fermarsi e correggere il piano"
+    - "Prima di scrivere la proposta lo script di controllo non deve dare l'avviso «revisione di coerenza scaduta»: se lo dà, la prossima azione è la revisione di coerenza della skill spirale"
     - "Una voce Q di priorità B si chiude solo con un'evidenza (ESITO.md o fonte) o si rinvia con il motivo; una voce C può chiudersi nel design della change. Ogni voce chiusa per annotazione ha la sua riga nel diario"
+    - Elencare le domande U che la change lascia aperte e le scelte provvisorie che adotta
   specs:
     - Un requisito descrive un comportamento verificabile da un test, non sceglie l'architettura
   design:
     - Riprendere le scelte dalla specifica e dagli ESITO.md citandoli (D<n>, P-NNN), senza ripeterle
     - "Una Open Question che cambia cosa si costruisce non si chiude a tavolino: diventa una voce Q in «Dopo LCA» e si risolve con una iterazione /spirale; il design ne cita l'esito"
-    - Segnalare ogni scelta che vincola altre change come nuova decisione D da registrare nella specifica
+    - "Segnalare ogni scelta che vincola altre change come nuova decisione D da registrare nella specifica, nominando la change che ne dipende; ciò che vincola una sola change resta nel design o nelle specifiche di comportamento"
   tasks:
     - "Nella sezione «Workflow follow-up»: aggiornare piano delle change e voci Q in stato.md, registrare le nuove D, correggere la specifica dove il codice se n'è discostato"
 
@@ -37,4 +39,6 @@ operations:
   archive:
     guidance:
       - "Prima di archiviare: confrontare ogni D citata dalla change con il codice scritto e aggiornare la riga D dove differisce; piano delle change e voci Q aggiornati in stato.md, nuove D nel registro; ciò che entra nella specifica porta il marcatore ([da verificare] con una voce Q, o la fonte)"
-      - "Dopo l'archiviazione: una voce «evento» nel diario dell'affinamento, con «Tocca: …»"
+      - "Prima di archiviare: nessun task senza segno di completamento, o i task aperti passano come task a una change nominata, con la sua voce Q; le voci Q chiuse e le domande U decise passano in stato-archivio.md; la copertura del prodotto in parita.md si aggiorna, se c'è un riferimento"
+      - "Dopo l'archiviazione: una voce «evento» nel diario dell'affinamento, con «Tocca: …» e le scelte provvisorie implementate; il contatore «Change archiviate dall'ultima revisione di coerenza» in stato.md aumenta di uno"
+      - "Alla terza change archiviata dall'ultima revisione di coerenza la prossima azione è la revisione di coerenza della skill spirale, prima di proporre altre change: dalla quarta lo script di controllo dà errore"

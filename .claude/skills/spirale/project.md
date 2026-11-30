@@ -13,7 +13,7 @@ to fill in when bringing the skill to a new project (together with
 | Reference, state and its archive, journal, parity | `docs/spirale/` |
 | Commitment reviews | `docs/spirale/reviews/` |
 | Prototypes | `prototypes/NNN-slug/` |
-| Reference bench: data of several prototypes, CSV or JSON with the calibration or validation column; data, not code | `<prototypes/bench.csv>`, if any |
+| Reference bench: data of several prototypes, CSV or JSON with the calibration or validation column; for a generated bench, the command that generates it and the calibration and validation seeds; data, not code | `<prototypes/bench.csv>`, if any |
 | Implementation after LCA (OpenSpec) | `openspec/`, configured from `templates/openspec-config.yaml` |
 | Handoff note | `HANDOFF.md` |
 
@@ -46,8 +46,18 @@ Where the parts named by the skill are in the specification.
 <What must work, from start to finish and with the production model, for the
 architecture to count as demonstrated. Example: "from the source to the final
 result, correct against the expected values, through approval and execution in
-production". Also say which data are not used for calibration and serve as
-validation, or which real-world run takes their place.>
+production". Also declare:>
+
+- <Bench: which one, and which known classes of error its cases cover.>
+- <Runs per model, and the production model or models.>
+- <Admission threshold, written here or in the first OUTCOME.md of the run.>
+- <Calibration and validation: which data, or which seeds if the bench is
+  generated, serve to estimate and which to check; a validation seed is never
+  used to calibrate. Also say which real-world run takes the place of
+  validation, if there is one.>
+
+<A bench smaller than a success condition's is an accepted risk to record in
+state.md.>
 
 ## Stakeholders for the success conditions
 

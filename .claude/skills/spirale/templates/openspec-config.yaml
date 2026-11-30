@@ -20,13 +20,15 @@ rules:
     - "If the change contradicts a P or a D, stop: the question goes back to the spiral through the entry rule after LCA, it is not decided in the proposal"
     - The entries of an increment do not become changes before its LCA milestone
     - "Before writing the proposal, check its row in the plan (with the check script of the spirale skill): the changes it depends on are archived, the assigned Q entries are closed or deferred, nothing it uses is born in a later change; otherwise stop and fix the plan"
+    - "Before writing the proposal the check script must not give the warning \"coherence review overdue\": if it does, the next action is the coherence review of the spirale skill"
     - "A Q entry of priority B is closed only with evidence (OUTCOME.md or a source) or deferred with the reason; a C entry can be closed in the change's design. Every entry closed by a note has its line in the journal"
+    - List the U questions the change leaves open and the provisional choices it adopts
   specs:
     - A requirement describes a behavior a test can check, it does not choose the architecture
   design:
     - Take the choices from the specification and the OUTCOME.md files by citing them (D<n>, P-NNN), without repeating them
     - "An Open Question that changes what gets built is not settled at the desk: it becomes a Q entry in \"After LCA\" and is settled with one /spirale iteration; the design cites its outcome"
-    - Flag every choice that binds other changes as a new decision D to record in the specification
+    - "Flag every choice that binds other changes as a new decision D to record in the specification, naming the change that depends on it; what binds a single change stays in the design or in the behavior specs"
   tasks:
     - "In the \"Workflow follow-up\" section: update the change plan and the Q entries in state.md, record the new D, correct the specification where the code departed from it"
 
@@ -37,4 +39,6 @@ operations:
   archive:
     guidance:
       - "Before archiving: compare every D cited by the change with the code written and update the D row where it differs; change plan and Q entries updated in state.md, new D in the decision log; what enters the specification carries its marker ([to verify] with a Q entry, or the source)"
-      - "After archiving: an \"event\" entry in the spirale journal, with \"Touches: …\""
+      - "Before archiving: no task without its completion mark, or the open tasks are handed over as tasks to a named change, with their Q entry; closed Q entries and decided U questions move to state-archive.md; the product coverage in parity.md is updated, if there is a reference"
+      - "After archiving: an \"event\" entry in the spirale journal, with \"Touches: …\" and the provisional choices implemented; the counter \"Changes archived since the last coherence review\" in state.md adds one"
+      - "At the third change archived since the last coherence review the next action is the coherence review of the spirale skill, before proposing other changes: from the fourth on the check script gives an error"

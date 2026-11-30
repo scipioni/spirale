@@ -26,7 +26,7 @@ flowchart LR
     E -- "next turn" --> A
   end
   P1 -- "LCO" --> A
-  E -- "every 5 turns:<br/>commitment review" --> P2
+  E -- "every 5 turns, after LCA<br/>at the third archived change:<br/>commitment review" --> P2
   P2 -- "course confirmed<br/>or corrected" --> A
   E -- "LCA: no open A question,<br/>every decision backed,<br/>end-to-end run" --> Z(["Specification ready<br/>for implementation"])
   Z -- "change plan" --> O(["OpenSpec:<br/>change → code → IOC"])
@@ -69,25 +69,25 @@ All the state of the method lives in versioned files in the repository: no memor
 | --- | --- | --- |
 | `docs/architecture.md` | the specification: scope, principles, architecture, numbered decisions D, open questions, out of scope | the agent; scope and principles only on the person's decision |
 | `docs/spirale/state.md` | milestones, backlog with the risk of each question (Q), questions for the person (U), accepted risks, change plan, counters | the agent |
-| `docs/spirale/state-archive.md` | closed entries and decided questions, moved out of `state.md` at every coherence review so that it stays light | the agent |
+| `docs/spirale/state-archive.md` | closed entries and decided questions, moved out of `state.md` at every coherence review and, after LCA, at every archived change, so that it stays light | the agent |
 | `docs/spirale/journal.md` | one entry per iteration or per event outside an iteration, append-only, never rewritten | the agent |
 | `docs/spirale/reviews/R<NN>.md` | commitment reviews: one page for the person at every coherence review | the agent; the person confirms |
 | `docs/spirale/reference.md` | where the reference system is, how to access it, what is allowed | the person |
-| `docs/spirale/parity.md` | functional inventory of the reference and how the specification covers it | the agent |
+| `docs/spirale/parity.md` | functional inventory of the reference and how the specification covers it; after LCA also how the product covers it (archived changes and specs), updated at every archived change | the agent |
 | `prototypes/NNN-slug/` | prototype code, `OUTCOME.md`, a single command to rerun | the agent |
 | `prototypes/bench.csv` | if any: the reference bench, that is the data used by several prototypes in a single versioned file (CSV or JSON), with a column that says whether the row is for calibration or validation; prototypes and product tests read it, they do not copy it | the agent |
 | `openspec/` | after LCA: the changes (proposal, specs, design, tasks) and the archived behavior specs | the agent, outside the loop; the person confirms |
 | `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` (with `check.py`, the check script) | the person; it evolves with the lessons |
 | `HANDOFF.md` | handoff note between sessions; for milestones, backlog and questions it points to `state.md` | the agent, when the loop stops |
 
-The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, backlog rows that are too long and, after LCA, the change plan. It exits with 1 on errors. The agent runs it before every commit and at every coherence review.
+The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, backlog rows that are too long, a `state.md` that keeps growing and, after LCA, the change plan, the changes archived since the last coherence review and the gates of open entries. It exits with 1 on errors. The agent runs it before every commit and at every coherence review.
 
 ## The loop of one iteration
 
 ```mermaid
 flowchart TD
   A["1 · Start<br/>reads project, state, journal; integrates messages"] --> B["2 · Choice<br/>the open entry with the highest risk"]
-  B -- "every 5 iterations" --> R["Coherence review<br/>simplifies, revises risks and milestones,<br/>writes the commitment review"]
+  B -- "every 5 iterations;<br/>after LCA at the third archived change" --> R["Coherence review<br/>simplifies, revises risks and milestones,<br/>writes the commitment review"]
   B --> C["3 · Criterion<br/>question, hypothesis, success threshold"]
   C --> D["4 · Work<br/>inventory, research, prototype or differential"]
   D --> E["5 · Verdict<br/>against the criterion; independent check if it matters"]
@@ -127,7 +127,7 @@ Among equal priorities the cheapest entry to test goes first.
 | Research | choose between technologies or approaches | primary sources, stable version and date, maintenance, licence; always the simplest alternative too | comparison with dated sources, reasoned choice |
 | Prototype | verify a technical hypothesis | minimal code on synthetic data | real measurements and a verdict |
 | Differential | verify that a behaviour replicates the reference | same input on the reference (or a synthetic reconstruction of it) and on the prototype | outputs compared, cell by cell |
-| Coherence review | every 5 iterations; after LCA also at the third archived change, if that comes first | rereading the whole specification, the risks and the milestones | realigned specification and a commitment review |
+| Coherence review | every 5 iterations; after LCA also at the third archived change (the check script counts them), if that comes first | rereading the whole specification, the risks and the milestones | realigned specification and a commitment review |
 
 Types can be combined (research plus prototype is the most common case); there is still one criterion.
 
@@ -137,7 +137,7 @@ Evidence counts only if the success criterion was written before collecting it.
 
 - **Before working**, in `prototypes/NNN-slug/OUTCOME.md`: question, hypothesis and a criterion made of **numbered points**, each measurable with its threshold, with the data used to estimate (calibration) and the data used to check (validation).
 - **Strictest reading**: an ambiguous point counts in its strictest reading. A criterion reinterpreted after seeing the data is declared in `OUTCOME.md` and caps the verdict at "partial".
-- **Calibration and validation kept apart**: a check on the data used for calibration is "in-sample" and does not count for the milestones. Reference data used by several prototypes live in the versioned bench, one row per datum, marked for calibration or validation.
+- **Calibration and validation kept apart**: a check on the data used for calibration is "in-sample" and does not count for the milestones. Reference data used by several prototypes live in the versioned bench, one row per datum, marked for calibration or validation. If the bench is generated from a seed, the calibration seeds and the validation seeds are declared in `project.md`, and a validation seed is never used to calibrate.
 - **The criterion passes its own test**: if it comes from a success condition of the person, before the prototype it is applied to the reference source (it must pass) and to a plainly wrong model (it must fail); if that does not happen, it becomes a U question.
 - **Minimal**: one thing proven. No final structure, abstractions or tests beyond the verification itself.
 - **Reproducible**: exact versions, synthetic data with a fixed seed, a single command to rerun.
@@ -148,7 +148,7 @@ Evidence counts only if the success criterion was written before collecting it.
 
 **Verdict.** Every point of the criterion gets a yes or a no. "Confirmed" only if every point is yes; "partial" lists the failed points, and each one becomes a Q entry or a risk accepted by the person; the other verdicts are "refuted" and "inconclusive".
 
-**Independent check.** The same agent writes the criterion, runs the test and judges it. When the verdict matters (impact 3, an existing decision revised, a principle touched) the agent first writes its own "verdict before the check" in `OUTCOME.md`, so that the reviewer's usefulness can be measured. Then a fresh subagent rereads criterion, code and output **without knowing the verdict** and gives its own, with an adversarial mandate: it looks for the flaw that would overturn it (a case not tested, a check that cannot fail, calibration data used as validation). For impact 3 the reviewer is a human or a model from a different family, if `project.md` names one. The flaws found and what changed are recorded in `OUTCOME.md`. An unresolved disagreement turns the verdict into "partial".
+**Independent check.** The same agent writes the criterion, runs the test and judges it. When the verdict matters (impact 3, an existing decision revised, a principle touched, a "refuted" verdict, an open priority A entry or a change moved in the plan) the agent first writes its own "verdict before the check" in `OUTCOME.md`, so that the reviewer's usefulness can be measured. Then a fresh subagent rereads criterion, code and output **without knowing the verdict** and gives its own, with an adversarial mandate: it looks for the flaw that would overturn it (a case not tested, a check that cannot fail, calibration data used as validation). For impact 3 the reviewer is a human or a model from a different family, if `project.md` names one. The flaws found and what changed are recorded in `OUTCOME.md`. An unresolved disagreement turns the verdict into "partial". The commitment reviews count the reviewer's usefulness: how many checks agreed, how many found flaws.
 
 Sections of `OUTCOME.md`: question; hypothesis and success criterion in points; research (sources with URL and date); prototype (command, environment); results; verdict, with the verdict before the check and the failed points; independent check; impact on the specification; new questions.
 
@@ -174,21 +174,23 @@ Whoever opens the specification sees at once what is proven, what is decided and
 
 The loop generates questions faster than it closes them: without a finish line it never ends. The specification has two milestones, recorded at the top of `state.md`; a third, IOC, closes implementation (next section).
 
-- **LCO, objectives.** Scope, principles, out of scope and **success conditions** confirmed by the person. Success conditions say what must be true for the project to succeed for each stakeholder: they make explicit the principles the loop would otherwise not see. If the product has an interface, at least one condition is about its use: it becomes a backlog entry with its risk, and an interface prototype is built only if the risk justifies it.
+- **LCO, objectives.** Scope, principles, out of scope and **success conditions** confirmed by the person. Success conditions say what must be true for the project to succeed for each stakeholder: they make explicit the principles the loop would otherwise not see. If the product has an interface, at least one condition is about its use: it becomes a backlog entry with its risk, and an interface prototype is built only if the risk justifies it. Success conditions are numbered (`CS1`, `CS2`…) and carry their measure in the specification: at LCA each one has a test, a bench or a run `P-NNN`, or else an accepted risk.
 - **LCA, architecture.** The specification is ready for implementation when all of these hold:
     1. no open question of priority A;
     2. no architectural `[to verify]` without an entry or an accepted risk;
     3. every decision D backed by a prototype, a source or a decision of the person; a D born inside a change, by the tests of that archived change;
-    4. an end-to-end run with the production model, with verdict "confirmed" (or "partial" if every failed point is an accepted risk), and at least one check on data not used for calibration or a real-world run, or else an accepted risk;
+    4. an end-to-end run with the production model, on the bench declared in `project.md` (cases, runs per model, admission threshold, data or seeds for calibration and validation), with verdict "confirmed" (or "partial" if every failed point is an accepted risk), and at least one check on data not used for calibration or a real-world run, or else an accepted risk; a run on a bench smaller than a success condition's is itself an accepted risk;
     5. the latest commitment review confirmed.
 
 Every unmet criterion has a backlog entry that closes it. An **accepted risk** is a row of the "Accepted risks" section of `state.md` (risk, what it touches, date), which the agent writes only after the person has answered: mentioning the risk in a review is not enough. Once criteria 1–4 are met the loop stops and proposes implementation; questions that come up later go in "After LCA" and do not block.
 
-**Entry after LCA.** Every new entry states which principles P, decisions D or evidence (P-NNN) it touches. If it contradicts none of them it goes in "After LCA". If it contradicts one, it cannot stay there: either it becomes priority A and reopens LCA (criterion 1 turns false again), or it joins a later **increment**.
+**Entry after LCA.** Every new entry states which principles P, decisions D or evidence (P-NNN) it touches. If it contradicts none of them it goes in "After LCA". If it contradicts one, it cannot stay there: either it becomes priority A and reopens LCA (criterion 1 turns false again), or it joins a later **increment**. Every A or B entry in "After LCA" says in its text before which change it must close: a change archived with that entry still open is an error of the check script. After LCA, criterion 1 is read on the entries of the LCA perimeter: a new A entry does not reopen it, if it contradicts nothing, but keeps its gate.
 
 **Increments.** A feature that changes principles or proven decisions is gathered into an increment with its own milestones: an LCO (the increment's scope confirmed by the person) and an LCA with the same five criteria, limited to the increment's entries. The increment is refined with the same loop, once the implementation of the previous milestone has given it a base; the milestone already reached stays valid for what it covers. An increment with no technical uncertainty says so ("no A or B entry") and the person confirms it: no milestone is marked reached without its criteria.
 
 **Commitment review.** At every coherence review (every five iterations; after LCA also at the third archived change, if that comes first; a targeted iteration can postpone it once only) the agent writes one page for the person: what changed, the five main risks left, the pending questions, the state of the milestones and of the accepted risks, the proposal for the next turn. The person confirms or corrects the course. At most one review stays pending. When the next one is due, the loop stops if the pending one has open U questions, is the "LCA proposal" or proposes a change of course; otherwise the new one replaces it and carries over its changes, but once only: if the replacement is still pending too, the loop stops. So the loop never drifts more than two reviews away from what the person has seen, and silence confirms nothing: the choices stay provisional.
+
+**After LCA the count of changes keeps the pace.** A counter at the top of `state.md` says how many changes have been archived since the last coherence review. At the third the check script warns: the next action is the review, before proposing other changes; from the fourth on it gives an error. A commitment review speaks of the state it was written in: if, when the person confirms it, changes have been archived or decisions or questions have appeared in the meantime, the agent adds "Updated on <date>" at the top of the page with the list of what changed, and the confirmation holds for the updated page. Every commitment review reports the measures: lines and bytes of the specification and of `state.md` against the previous one, and the independent checks, how many in agreement and how many with flaws found.
 
 ## From LCA to code: OpenSpec
 
@@ -206,10 +208,10 @@ At the LCA milestone the spiral has decided the architecture, not the detailed b
 
 **The loop of one change.**
 
-1. **Proposal.** It cites the D, P and Q it implements and its row in the plan. It does not reopen choices already proven.
+1. **Proposal.** It cites the D, P and Q it implements and its row in the plan. It does not reopen choices already proven. It lists the U questions it leaves open and the provisional choices it adopts.
 2. **Specs.** Requirements a test can check; they describe a behavior, they do not choose the architecture.
-3. **Design.** It takes the choices from the specification and the `OUTCOME.md` files by citing them. Local choices stay in the design; a choice that binds other changes becomes a D row in the specification. A Q entry of priority C may be closed in the design; one of priority B only with evidence, or it is deferred with the reason.
-4. **Build and archive.** Prototypes are evidence, not foundations: the product code is written from the specs, not copied from `prototypes/`. On archive, every D the change cites is compared with the code written and its row is updated where they differ; the plan and the Q entries in `state.md` are updated, and what enters the specification carries its marker: the specification stays true.
+3. **Design.** It takes the choices from the specification and the `OUTCOME.md` files by citing them. Local choices stay in the design; a choice that binds other changes becomes a D row in the specification, which names the change that depends on it; what binds a single change stays in the design or in the behavior specs. A Q entry of priority C may be closed in the design; one of priority B only with evidence, or it is deferred with the reason.
+4. **Build and archive.** Prototypes are evidence, not foundations: the product code is written from the specs, not copied from `prototypes/`. On archive, every D the change cites is compared with the code written and its row is updated where they differ; the plan and the Q entries in `state.md` are updated, and what enters the specification carries its marker: the specification stays true. Before archiving, unfinished tasks are either completed or handed to a named change. The archiving moves closed entries and decided questions to `state-archive.md`, updates the product coverage in `parity.md` if there is a reference, and adds one to the counter of archived changes.
 
 **Back to the spiral.** A change stops and hands over in three cases.
 
@@ -221,9 +223,11 @@ At the LCA milestone the spiral has decided the architecture, not the detailed b
 
 This way "evidence before opinions" also holds during implementation: a risk is not settled at the desk inside a design.
 
-**Events outside an iteration.** After LCA much of the work happens outside iterations: a decision of the person, the confirmation of a review, the archiving of a change, a correction of the plan. Each one leaves an "event" entry in the journal with "Touches: …" and updates D, U questions and plan, without counting as an iteration. A decision of the person that binds only the implementation updates its D row; it becomes an increment or reopens LCA only if it touches a principle, the scope or a run already made. Here too what enters the specification carries its marker: `[to verify]` with an entry, or the source.
+**Events outside an iteration.** After LCA much of the work happens outside iterations: a decision of the person, the confirmation of a review, the archiving of a change, a correction of the plan. Each one leaves an "event" entry in the journal with "Touches: …" and updates D, U questions and plan, without counting as an iteration. A decision of the person that binds only the implementation updates its D row; it becomes an increment or reopens LCA only if it touches a principle, the scope or a run already made. Here too what enters the specification carries its marker: `[to verify]` with an entry, or the source. The event of an archived change lists the provisional choices it implemented (the U questions still open): they come first in the next commitment review. The handoff note is rewritten at every stop, also in autonomous mode, and does not grow: the details of the changes stay in the journal.
 
-**IOC, operational capability.** The third milestone closes implementation the way LCA closes the specification: every change in the plan archived or deferred by the person, the end-to-end run of LCA criterion 4 repeated on the product instead of on prototypes, the person's confirmation. An increment does not wait for IOC: it states which archived changes it builds on and is refined once they exist. For the increment, `openspec/specs/` is what the reference was for the first turn: the existing behavior to start from.
+**The coherence review after LCA.** It has one more step: the specification stays architecture. What the archived behavior specs already define leaves the specification, unless it is a decision or a constraint between changes: the pointer to the spec stays. So "simplifying counts as much as adding" can be read in the measures the commitment review reports.
+
+**IOC, operational capability.** The third milestone closes implementation the way LCA closes the specification: every change in the plan archived or deferred by the person; no open priority A entry, or an accepted risk; the end-to-end run of LCA criterion 4 repeated on the product instead of on prototypes, with the same bench and the same threshold; every success condition measured on the product, or an accepted risk; the person's confirmation. An increment does not wait for IOC: it states which archived changes it builds on and is refined once they exist. For the increment, `openspec/specs/` is what the reference was for the first turn: the existing behavior to start from.
 
 The OpenSpec configuration that carries these rules into every artifact is in `templates/openspec-config.yaml`.
 
@@ -266,7 +270,7 @@ Almost all the human work is at the beginning.
 
 - [ ] Write the initial specification: scope, principles, glossary, rough architecture, out of scope; every technical hypothesis marked `[to verify]`.
 - [ ] Write down **all** the principles that matter, even the ones that seem obvious, and the success conditions: the loop optimizes only what it finds written.
-- [ ] Copy the `.claude/skills/spirale/` folder of this repository into your project and fill in `project.md`: paths, sections of the specification, branch, confidentiality, prototype environment, authorized models (including a reviewer from a different family, if there is one), definition of the end-to-end run with the data that serve as validation, autonomy after LCA.
+- [ ] Copy the `.claude/skills/spirale/` folder of this repository into your project and fill in `project.md`: paths, sections of the specification, branch, confidentiality, prototype environment, authorized models (including a reviewer from a different family, if there is one), definition of the end-to-end run (bench, cases, runs per model, admission threshold, data or seeds for calibration and validation), autonomy after LCA.
 - [ ] If there is a system to replicate, fill in `reference.md`: where sources and instances are, how to access them read-only, what is forbidden, which anonymous names to use for them.
 - [ ] Create the working branch.
 - [ ] Launch a single iteration: it initializes milestones, backlog and journal.
@@ -303,7 +307,7 @@ Copy the three files along with the skill. If your project already has a `.claud
 
 ## Feeding lessons back
 
-The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.2), so every project knows which version of the method it was run with.
+The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.3), so every project knows which version of the method it was run with.
 
 ## Experience on the first projects
 
@@ -348,7 +352,28 @@ The method was then used on a second, small project, from specification to imple
 - **Work outside iterations without rules.** After LCA many activities (decisions, confirmations, archiving, plan corrections) happened outside iterations, with no rules and no uniform trace.
 - **Unbounded state.** `state.md` kept growing, with closed entries and ever longer rows.
 
-Hence the correctives of version 1.2: a criterion in points and the strictest reading, calibration kept apart from validation, a verdict before the check and a reviewer with an adversarial mandate, accepted risks in writing, events outside iterations, the state archive, the versioned bench and the check script. They are calibrated on these two cases and have not yet been tested on a third project.
+Hence the correctives of version 1.2: a criterion in points and the strictest reading, calibration kept apart from validation, a verdict before the check and a reviewer with an adversarial mandate, accepted risks in writing, events outside iterations, the state archive, the versioned bench and the check script. They are calibrated on these two cases; the first project then put them to the test in the phase after LCA.
+
+**The first project, after LCA** (28–30 November 2026, method 1.2). With the go-ahead for implementation in autonomy, the plan reached 14 archived changes out of 17 in about two days, 9 of them in nineteen hours without a review: 331 tasks out of 333 completed, about $3 of model spending against a cap of $20. The return to the spiral from the changes worked (five prototypes requested by a change, two refutations that changed the design before real data, no B entry closed without evidence). The pace of the method broke, because after LCA no procedure kept it:
+
+| Measure | Value |
+| --- | --- |
+| Changes archived since the last coherence review (rule: three) | 9 |
+| Decisions born inside changes without an overall reread | 46 out of 102 |
+| `state.md` with closed entries never archived | 105 KB, 97 closed Q rows out of 133 |
+| Specification after LCA | +42% in lines, +73% in bytes |
+| Between a commitment review written and confirmed | 20 hours, 9 changes |
+| Complete run at LCA (minimal bench) and on the product (full bench) | 2 out of 2 and 4 out of 8 |
+| Independent checks: agreeing on the verdict, with flaws found | 8 out of 8, 8 out of 8 |
+
+- **After LCA nobody keeps the pace.** The review "at the third archived change" lived only in the skill, which after LCA is called on request: nine changes and five targeted iterations without a review. The script's warning stopped nobody.
+- **The person reconfirms the past.** A commitment review confirmed twenty hours later described a product that no longer existed; the U questions were decided after the changes implementing them were archived.
+- **State and specification only grow.** The state archive depended on the review; the specification absorbed the details of nine changes.
+- **The LCA run measures little of the product.** One KPI, six tables, two runs declared LCA 4 met; on the full bench the product did not pass the admission threshold.
+- **Success conditions have no measure.** Four conditions confirmed at LCO, none with a test or a bench; the parity inventory was not touched again after implementation began.
+- **The reviewer agrees and finds flaws.** Eight verdicts out of eight confirmed, eight times real flaws, and no reviewer on the refutation that opened an A entry.
+
+Hence the correctives of version 1.3: the review tied to the count of changes (warning at the third, error from the fourth), the state archive at every archived change, a confirmation that holds for the state described, the bench of the run declared in `project.md`, success conditions numbered and measured, the independent check extended to refutations, the review that brings the specification back to architecture and measures its size, gates for the entries opened after LCA.
 
 ## Origins and relatives
 

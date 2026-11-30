@@ -3,8 +3,12 @@
 - Iterations run: 0
 - Consecutive iterations without progress: 0
 - Last prototype: —
+- Last coherence review: —
 - Next coherence review: after iteration 5 or, after LCA, at the third
   change archived since the last one, if that comes first
+- Changes archived since the last coherence review: 0 (the archiving event
+  adds one to it, the coherence review resets it; at the third the review
+  is due)
 - Last confirmed commitment review: —
 
 ## Milestones
@@ -12,12 +16,12 @@
 | Milestone | Criterion | Status |
 |---|---|---|
 | LCO | scope, principles, out of scope and success conditions confirmed by the user | open |
-| LCA 1 | no open question of priority A | — |
+| LCA 1 | no open question of priority A (after LCA: none among the entries of the LCA perimeter; A entries born later have their gate) | — |
 | LCA 2 | no [to verify] in the architecture sections without an entry or an accepted risk | — |
 | LCA 3 | every decision D backed by a prototype, a source or a user decision; a D born in a change, by the tests of the archived change | — |
-| LCA 4 | end-to-end run with the production model, `confirmed` or `partial` with the failed points among the accepted risks; a check on data not used for calibration or a real-world run, or else an accepted risk | — |
+| LCA 4 | end-to-end run with the production model, on the bench declared in `project.md` (cases, runs per model, admission threshold, data or seeds for calibration and validation; a smaller bench is an accepted risk), `confirmed` or `partial` with the failed points among the accepted risks; a check on data not used for calibration or a real-world run, or else an accepted risk | — |
 | LCA 5 | latest commitment review confirmed | — |
-| IOC | every change in the plan archived or deferred by the user; end-to-end run repeated on the product; the user's confirmation | — |
+| IOC | every change in the plan archived or deferred by the user; no open A entry or an accepted risk; end-to-end run repeated on the product with the same bench and the same threshold; every success condition (CS-n) measured on the product or an accepted risk; the user's confirmation | — |
 
 ## Backlog
 
@@ -26,9 +30,10 @@ Statuses: `open`, `in progress`, `closed`, `blocked`, `unresolved`.
 specification, both from 1 to 3). Priority: A if it blocks other entries or an
 LCA criterion, or `RE ≥ 6`; B if `RE` is 3–4; C if `RE ≤ 2`.
 Types: I inventory, R research, P prototype, D differential.
-A row stays under 200 characters: the details are in `OUTCOME.md`. At every
-coherence review closed entries and decided questions move to
-`state-archive.md`, with the same tables.
+A row stays under 200 characters (400 in the change plan): the details are in
+`OUTCOME.md`. At every coherence review, and after LCA at every archived
+change, closed entries and decided questions move to `state-archive.md`, with
+the same tables.
 
 | # | Question | Type | P | I | RE | Pri. | Depends on | Status | Result |
 |---|---|---|---|---|---|---|---|---|---|
@@ -47,7 +52,8 @@ reason. Statuses: `to do`, `in progress`, `archived`, `deferred`.
 Questions that came up after the LCA milestone: they do not block
 implementation. Every entry states which P, D or evidence it touches
 ("Touches: …"); those that contradict one go in an increment, with its own
-milestones at the top.
+milestones at the top. Every A or B entry says in its text before which
+change it must close ("Before change N").
 
 | # | Question | Type | Pri. | Status |
 |---|---|---|---|---|

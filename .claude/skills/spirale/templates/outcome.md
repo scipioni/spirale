@@ -14,9 +14,10 @@
 in its strictest reading.>
 
 - Hypothesis:
-- Calibration data: <what is used to estimate>
+- Calibration data: <what is used to estimate; for a generated bench, the seed>
 - Validation data: <what is used to check; a check on calibration data is
-  marked "in-sample" and does not count for the milestones>
+  marked "in-sample" and does not count for the milestones; for a generated
+  bench, a seed never used to calibrate>
 - Criterion test: <if it comes from a user success condition: result on the
   reference source (passes) and on a plainly wrong model (fails); otherwise
   "not required">
@@ -56,7 +57,8 @@ Environment: <OS, language, exact dependency versions, container images>
 ## Independent check
 
 <mandatory for entries with I = 3, verdicts that revise an existing decision
-D, results that touch a principle; otherwise "not required">
+D, results that touch a principle, "refuted" verdicts, verdicts that open an
+A entry or move a change in the plan; otherwise "not required">
 
 - Reviewer: <subagent, model; for I = 3 a human or a model from a different family, if `project.md` names one>; received OUTCOME up to "Results" with the result column empty, code, output
 - Reviewer's verdict: <…> — agrees | disagrees

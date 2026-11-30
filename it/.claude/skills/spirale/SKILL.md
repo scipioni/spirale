@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.2, 2026-11-29.
+Metodo versione 1.3, 2026-11-30.
 
 Ogni invocazione esegue **una sola iterazione** completa e lascia il repository
 coerente, così il ciclo si può interrompere e riprendere in qualunque momento.
@@ -20,6 +20,9 @@ specifica. Non affina all'infinito: finisce al traguardo LCA.
 
 Argomento facoltativo: `$ARGUMENTS`. Se presente, lavora sulla questione del
 backlog che gli corrisponde (o aggiungila) invece di quella a priorità massima.
+
+Scrivi ogni artefatto (specifica, stato, diario, esiti) nella lingua che il
+progetto usa già.
 
 ## File
 
@@ -36,7 +39,7 @@ qualcosa di diverso da qui, vale `progetto.md`.
 | `stato.md` | traguardi, backlog con il rischio, domande per l'utente, contatori |
 | `stato-archivio.md` | voci chiuse e domande decise tolte da `stato.md` |
 | `diario.md` | una voce per iterazione o evento, solo in coda, mai riscritta |
-| `parita.md` | inventario funzionale del riferimento e copertura nella specifica |
+| `parita.md` | inventario funzionale del riferimento e copertura nella specifica; dopo LCA anche nel prodotto |
 | `revisioni/R<NN>.md` | revisioni d'impegno per l'utente |
 | `prototipi/NNN-slug/` | codice del prototipo ed `ESITO.md` |
 | `openspec/` | dopo LCA: change e specifiche di comportamento del prodotto; la skill le legge, non le scrive |
@@ -55,7 +58,10 @@ Registrati in testa a `stato.md` e rivalutati a ogni revisione di coerenza.
   specifica non le ha, proponile come domanda U con una bozza provvisoria.
   Se il prodotto ha un'interfaccia, almeno una riguarda l'uso: è una voce di
   backlog con il suo `RE`, e il prototipo d'interfaccia si fa solo se il
-  rischio lo giustifica.
+  rischio lo giustifica. Le condizioni di successo sono numerate (`CS1`,
+  `CS2`…) e nella specifica portano la loro misura: a LCA ognuna ha un test,
+  un banco o una prova `P-NNN`, oppure un rischio accettato; lo script di
+  controllo lo verifica.
 - **LCA, architettura**: la specifica è pronta per l'implementazione quando
   valgono tutte:
   1. nessuna voce aperta di priorità A;
@@ -65,10 +71,12 @@ Registrati in testa a `stato.md` e rivalutati a ogni revisione di coerenza.
      decisione dell'utente; una D nata dentro una change, dai test di quella
      change archiviata;
   4. almeno una prova dall'inizio alla fine con il modello di produzione
-     (definita in `progetto.md`), con verdetto `confermata`, o `parziale`
-     se ogni punto fallito è un rischio accettato; e almeno una verifica su
-     dati non usati per tarare, o una prova reale, oppure un rischio
-     accettato;
+     (definita in `progetto.md`: banco, casi, ripetizioni per modello, soglia
+     di ammissione, dati o semi di taratura e di verifica), con verdetto
+     `confermata`, o `parziale` se ogni punto fallito è un rischio accettato;
+     e almeno una verifica su dati non usati per tarare, o una prova reale,
+     oppure un rischio accettato; una prova su un banco più piccolo di
+     quello di una condizione di successo è un rischio accettato;
   5. l'utente ha confermato l'ultima revisione d'impegno.
 
 Ogni criterio non soddisfatto deve avere una voce di backlog o una domanda U
@@ -89,6 +97,9 @@ in testa a `stato.md`. Un incremento senza incertezze tecniche lo dichiara
 («nessuna voce A o B») e l'utente lo conferma: nessun traguardo è «sì» senza
 i suoi criteri. Un incremento si affina dopo l'implementazione del
 traguardo precedente; il traguardo raggiunto resta valido per ciò che copre.
+Una voce A o B di «Dopo LCA» dice nel testo prima di quale change va chiusa
+(«Prima della change N»): se quella change viene archiviata con la voce
+ancora aperta, lo script di controllo dà errore.
 
 **Dopo LCA: implementazione.** L'implementazione procede per change con
 OpenSpec (`openspec/`), fuori da questa skill, fin dove lo consente
@@ -105,11 +116,19 @@ OpenSpec (`openspec/`), fuori da questa skill, fin dove lo consente
   coperte, voci Q citate esistenti, dipendenze verso change precedenti e
   senza cicli, nessuna change archiviata che dipende da una da fare) la fa
   lo script di controllo indicato in `progetto.md`.
-- **IOC**: ogni change del piano archiviata o rinviata dall'utente, la prova
-  dall'inizio alla fine ripetuta sul prodotto, conferma dell'utente.
+- **IOC**: ogni change del piano archiviata o rinviata dall'utente; nessuna
+  voce di priorità A aperta, o un rischio accettato; la prova dall'inizio
+  alla fine ripetuta sul prodotto con lo stesso banco e la stessa soglia;
+  ogni condizione di successo misurata sul prodotto, o un rischio accettato;
+  conferma dell'utente.
 - Una change che incontra un'incertezza tecnica apre una voce in «Dopo LCA»
   che nomina la change e chiede un'iterazione (`/spirale <voce>`): passi di
   sempre, e il design della change cita l'`ESITO.md`.
+- **Il ritmo dopo LCA lo tiene il contatore** «Change archiviate
+  dall'ultima revisione di coerenza» in testa a `stato.md`: l'evento di
+  archiviazione lo aumenta di uno, la revisione di coerenza lo azzera.
+  Alla terza change lo script di controllo avvisa: la prossima azione è la
+  revisione, prima di proporre altre change; dalla quarta dà errore.
 
 **Eventi fuori iterazione.** Decisione dell'utente, conferma di una
 revisione, archiviazione di una change, correzione del piano: voce «evento»
@@ -117,7 +136,11 @@ nel diario con «Tocca: …», D, U e piano aggiornati, contatore invariato. Una
 decisione che vincola solo l'implementazione aggiorna la sua D; diventa
 incremento o riapre LCA solo se tocca un principio, lo scopo o una prova
 già fatta. Ciò che entra nella specifica, anche da eventi e change, porta il
-marcatore: `[da verificare]` con una voce, o la fonte.
+marcatore: `[da verificare]` con una voce, o la fonte. L'evento di una
+change archiviata elenca le scelte provvisorie che ha implementato (le U
+ancora aperte): vanno per prime nella revisione d'impegno successiva. La
+nota di passaggio si riscrive, non si accresce: i dettagli delle change
+restano nel diario.
 
 Questa skill **non scrive** in `openspec/` né nel codice del prodotto. Legge
 `openspec/specs/` come comportamento esistente quando affina un incremento,
@@ -143,11 +166,13 @@ allo stesso titolo del riferimento.
 
 ### 1. Scelta della questione
 
-Se l'iterazione è la quinta dall'ultima revisione (dopo LCA anche prima,
-alla terza change archiviata), o se l'argomento la chiede
-(`/spirale revisione di coerenza`), fai una **revisione di coerenza** (sotto)
-invece di una questione. Un'iterazione mirata (`/spirale <voce>`) la rimanda
-una volta sola.
+Se l'iterazione è la quinta dall'ultima revisione, o se dopo LCA il
+contatore «Change archiviate dall'ultima revisione di coerenza» è arrivato
+a tre, o se l'argomento la chiede (`/spirale revisione di coerenza`), fai
+una **revisione di coerenza** (sotto) invece di una questione.
+Un'iterazione mirata (`/spirale <voce>`) rimanda di una sola iterazione la
+revisione contata sulle iterazioni; quella contata sulle change non si
+rimanda.
 
 Se LCA è confermato e in `stato.md` manca il piano delle change, l'iterazione
 è scriverlo (senza prototipo): ordina le change per dipendenza, verifica che
@@ -235,7 +260,9 @@ Decidi con `criteri.md`.
   o la riga indicata in `ESITO.md`). Strumenti e ambiente in `progetto.md`.
 - **Banco**: i dati di riferimento usati da più prototipi stanno in un solo
   file versionato (CSV o JSON), con una colonna taratura o verifica.
-  Prototipi e test del prodotto lo leggono, non lo ricopiano.
+  Prototipi e test del prodotto lo leggono, non lo ricopiano. Se il banco è
+  generato da un seme, i semi di taratura e di verifica sono quelli
+  dichiarati in `progetto.md`, e un seme di verifica non serve mai a tarare.
 - **Servizi esterni** in container definiti nella cartella del prototipo. A
   fine iterazione non resta nulla in esecuzione.
 - **Tempo limitato**: al massimo 3 approcci diversi. Se nessuno funziona il
@@ -262,8 +289,9 @@ verdetto al più a `parziale`.
 **Verifica indipendente.** Chi scrive il criterio, esegue e giudica è lo
 stesso agente: sui verdetti che pesano serve una seconda lettura. È
 obbligatoria quando la voce ha `I = 3`, quando il verdetto rivede una
-decisione D esistente e quando tocca un principio; è facoltativa negli altri
-casi. Prima scrivi in `ESITO.md` il tuo «Verdetto prima della verifica».
+decisione D esistente, quando tocca un principio, quando è `smentita` e
+quando apre una voce di priorità A o sposta una change nel piano; è
+facoltativa negli altri casi. Prima scrivi in `ESITO.md` il tuo «Verdetto prima della verifica».
 Poi lancia un sottoagente nuovo dandogli `ESITO.md` fino a «Risultati»
 compreso con la colonna esito vuota, il codice e l'output, **non il tuo
 verdetto**. Chiedigli quale verdetto segue dall'output e il difetto che lo
@@ -301,7 +329,8 @@ Poi chiudi:
 
 1. `stato.md`: stato della voce (`chiusa`, `bloccata`, `non conclusa`), nuove
    voci, contatore delle iterazioni e di quelle senza progressi (azzeralo se
-   la specifica è migliorata), traguardi se sono cambiati.
+   la specifica è migliorata), traguardi se sono cambiati; se l'iterazione è
+   una revisione di coerenza, azzera il contatore delle change archiviate.
 2. `diario.md`: una voce in coda (modello in `modelli/diario.md`).
 3. Passi di chiusura aggiuntivi di `progetto.md`.
 4. `git status --short`: devono esserci tutti i file attesi, specifica
@@ -321,7 +350,10 @@ Alla cadenza del passo 1, al posto di una questione:
 1. **Coerenza**: rileggi l'intera specifica, togli i componenti che le evidenze
    hanno reso superflui, riconcilia le contraddizioni, riallinea decisioni e
    questioni aperte, con lo script di controllo. Semplificare vale quanto
-   aggiungere.
+   aggiungere. Dopo LCA la specifica resta architettura: ciò che le
+   specifiche di comportamento archiviate (`openspec/specs/`) già definiscono
+   esce dalla specifica, a meno che non sia una decisione o un vincolo tra
+   change; resta il rimando alla spec.
 2. **Piano delle change** (dopo LCA): ricontrolla che il piano sia coerente
    («Dopo LCA: implementazione»);
    correggi dipendenze e assegnazioni delle voci Q e annota nel diario cosa è
@@ -331,7 +363,10 @@ Alla cadenza del passo 1, al posto di una questione:
 4. **Traguardi**: rivaluta LCO e i criteri LCA; ogni criterio non soddisfatto
    ha una voce o una domanda U.
 5. **Revisione d'impegno**: scrivi `revisioni/R<NN>.md` (modello in
-   `modelli/revisione.md`), una pagina per l'utente. In `stato.md` la riga
+   `modelli/revisione.md`), una pagina per l'utente, con le misure (righe e
+   byte della specifica e di `stato.md` rispetto alla revisione precedente;
+   verifiche indipendenti: quante concordi, quante con difetti trovati). In
+   `stato.md` la riga
    «Ultima revisione d'impegno confermata» la aggiorna l'utente, o tu quando
    conferma in questa sessione.
 
@@ -342,6 +377,12 @@ ferma il ciclo e chiedi la conferma; altrimenti la nuova la **sostituisce** e
 ne riporta i cambiamenti, una volta sola (se anche la sostituta è in attesa,
 ferma il ciclo). Il silenzio non conferma nulla: le scelte restano
 provvisorie. Una revisione in attesa non ferma le iterazioni normali.
+
+Una revisione d'impegno parla dello stato in cui è stata scritta. Se
+l'utente la conferma dopo che nel frattempo sono state archiviate change o
+sono nate decisioni o domande, prima aggiungi in testa alla pagina
+«Aggiornata al <data>» con l'elenco di ciò che è cambiato: la conferma vale
+sulla pagina aggiornata.
 
 ## Più sessioni
 

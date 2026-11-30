@@ -5,8 +5,8 @@ Needs chromium for the PDFs:  python3 docs/schema/build.py"""
 import math, pathlib, subprocess, html
 
 # Bump these when the content of the schema changes.
-VERSION = "1.2"
-DATE = (2026, 11, 29)
+VERSION = "1.3"
+DATE = (2026, 11, 30)
 MONTHS = {"en": "January February March April May June July August September October November December".split(),
           "it": "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()}
 
@@ -27,35 +27,35 @@ T = {
   steps=[("1 · Choose", "the riskiest open question (Q) in the backlog: risk RE = P × I"),
          ("2 · Fix the criterion", "hypothesis and success threshold, written before the run, never changed"),
          ("3 · Gather evidence", "a minimal prototype, primary sources, or a comparison with the old system"),
-         ("4 · Judge and update", "each point yes or no, confirmed only if all are; decision (D) in the spec; one commit")],
+         ("4 · Judge and update", "each point yes or no, confirmed only if all are; independent check when it matters; decision (D) in the spec; one commit")],
   start="draft 1", lca="LCA", lca_sub=["spec", "ready"], back="back",
   legend=[("start", "draft 1: hypotheses marked [to verify]"), ("lco", "LCO milestone"),
-          ("rev", "commitment review: every 5 turns the person confirms or corrects the course")],
+          ("rev", "commitment review: every 5 turns, or 3 changes after LCA, the person confirms")],
   p2=dict(label="PHASE 2 · IMPLEMENTATION", title="OpenSpec: building the product, one change at a time",
           facts=["**Question** what must this change do?   **Proof** scenarios checked by the tests",
                  "**Writes** openspec/, product code   **Does not touch** scope, principles, decisions D"]),
   chain=["plan", "proposal", "specs", "design", "code", "archive"], each="for every change in the plan",
-  rows=[("Plan", "ordered list of changes in state.md: each one says which decisions D it covers; the person confirms it"),
-        ("Proposal", "cites the D, P and Q it implements; does not reopen proven choices"),
-        ("Specs", "requirements and scenarios a test can check"),
-        ("Design", "takes the choices from the specification and the OUTCOME.md files, citing them"),
+   rows=[("Plan", "ordered list of changes in state.md: each one says which D and Q it covers; kept coherent at every review and before each proposal; the person confirms it"),
+         ("Proposal", "cites the D, P and Q it implements; does not reopen proven choices"),
+         ("Specs", "requirements and scenarios a test can check"),
+         ("Design", "takes the choices from the specification and the OUTCOME.md files, cited"),
         ("Code", "written from the specs, not copied from prototypes; on archive the specification is corrected wherever the code departed from it")],
   ret_title="Back to the spiral: a change stops when it runs into",
   ret=[("a technical doubt the design cannot settle", "a Q entry and one turn of /spirale"),
        ("a principle P or a decision D that does not hold", "LCA reopened, or a new increment"),
        ("a product choice", "a U question for the person")],
   miles=[("LCO", "Life Cycle Objectives", "Objectives agreed: scope, principles, out of scope and success conditions, confirmed by the person."),
-         ("LCA", "Life Cycle Architecture", "Ready for code: no open A question · no [to verify] without a Q entry or accepted risk · every D backed · end-to-end run with the production model, confirmed and checked on validation data, or accepted risks · last review confirmed."),
-         ("IOC", "Initial Operational Capability", "Product working: every change in the plan archived · end-to-end run repeated on the product · confirmed by the person.")],
+         ("LCA", "Life Cycle Architecture", "Ready for code: no open A question · no [to verify] without a Q entry or accepted risk · every D backed · end-to-end run with the production model on the declared bench, confirmed and checked on validation data, or accepted risks · last review confirmed."),
+         ("IOC", "Initial Operational Capability", "Product working: every change in the plan archived · no open A question · end-to-end run repeated on the product · success conditions measured · confirmed by the person.")],
   cards=[
    ("Evidence before opinions", VIOLET, 128, "Every technical statement in the specification carries a marker", [
      ("m", "[to verify]", "a hypothesis, with a Q entry in the backlog"),
      ("m", "[verified: P-NNN]", "proven by prototype NNN, with measurements"),
      ("m", "[documented: source]", "checked on primary sources"),
      ("m", "[provisional]", "awaits a decision of the person")]),
-   ("Risk decides the work", VIOLET, 74, "Every question Q has a priority", [
-     ("b", "RE = P × I", "chance the hypothesis is false × impact on the specification, each 1 to 3"),
-     ("b", "priority A", "blocks other entries or RE ≥ 6: prototype or comparison"),
+    ("Risk decides the work", VIOLET, 60, "Every question Q has a priority", [
+      ("b", "RE = P × I", "chance the hypothesis is false × impact on the specification, each 1 to 3"),
+      ("b", "priority A", "blocks other entries or a milestone criterion or RE ≥ 6: prototype or comparison"),
      ("b", "priority B", "RE 3–4: research, a prototype if sources are not enough"),
      ("b", "priority C", "RE ≤ 2: a note, no prototype")]),
    ("Who decides", AMBER, 70, "The agent asks nothing during a turn", [
@@ -66,10 +66,11 @@ T = {
   art_title="Everything lives in versioned files",
   codes=["Codes", [("Q", "open question"), ("D", "decision"), ("P", "principle"), ("U", "question for the person"),
                    ("P-NNN", "prototype"), ("R<NN>", "commitment review")]],
-  arts=[("specification", "principles, decisions", 1), ("state.md", "milestones, backlog, plan", 1),
-        ("journal.md", "one entry per turn", 1), ("prototypes/NNN/", "code, OUTCOME.md", 1),
-        ("reviews/R<NN>.md", "for the person", 1), ("openspec/", "changes and specs", 2),
-        ("HANDOFF.md", "where work stopped", 0)],
+   arts=[("specification", "principles, decisions", 1), ("state.md", "milestones, backlog, plan", 1),
+         ("state-archive.md", "closed entries", 1), ("journal.md", "entry per turn or event", 1),
+         ("prototypes/NNN/", "code, OUTCOME.md", 1), ("bench.csv", "data shared by prototypes", 1),
+         ("reviews/R<NN>.md", "for the person", 1), ("check.py", "the mechanical check", 0),
+         ("openspec/", "changes and specs", 2), ("HANDOFF.md", "where work stopped", 0)],
   foot="Boehm's spiral, run by an agent  ·  /loop /spirale  ·  github.com/scipioni/spirale"),
  "it": dict(
   out="it/docs/spirale", title="Spirale", tag="progettare per evidenze",
@@ -80,15 +81,15 @@ T = {
   steps=[("1 · Scegli", "la questione aperta (Q) più rischiosa del backlog: rischio RE = P × I"),
          ("2 · Fissa il criterio", "ipotesi e soglia di successo, scritte prima di eseguire, mai cambiate dopo"),
          ("3 · Raccogli l'evidenza", "un prototipo minimo, fonti primarie o il confronto con il sistema da replicare"),
-         ("4 · Giudica e aggiorna", "punti sì o no, confermata solo se tutti sì; decisione (D) nella specifica; un commit")],
+         ("4 · Giudica e aggiorna", "punti sì o no, confermata solo se tutti sì; verifica indipendente quando pesa; decisione (D) nella specifica; un commit")],
   start="bozza 1", lca="LCA", lca_sub=["specifica", "pronta"], back="ritorno",
   legend=[("start", "bozza 1: ipotesi marcate [da verificare]"), ("lco", "traguardo LCO"),
-          ("rev", "revisione d'impegno: ogni 5 giri la persona conferma o corregge la rotta")],
+          ("rev", "revisione d'impegno: ogni 5 giri, o ogni 3 change dopo LCA, la persona conferma")],
   p2=dict(label="FASE 2 · IMPLEMENTAZIONE", title="OpenSpec: costruire il prodotto, una change alla volta",
           facts=["**Domanda** cosa deve fare questa change?   **Prova** scenari verificati dai test",
                  "**Scrive** openspec/, codice del prodotto   **Non tocca** scopo, principi, decisioni D"]),
   chain=["piano", "proposta", "specifiche", "design", "codice", "archivio"], each="per ogni change del piano",
-  rows=[("Piano", "elenco ordinato delle change in stato.md: ognuna dice quali decisioni D copre; lo conferma la persona"),
+   rows=[("Piano", "elenco ordinato delle change in stato.md: ognuna dice quali D e Q copre; mantenuto coerente a ogni revisione e prima di ogni proposta; lo conferma la persona"),
         ("Proposta", "cita le D, i P e le Q che implementa; non riapre scelte già provate"),
         ("Specifiche", "requisiti e scenari che un test può verificare"),
         ("Design", "riprende le scelte dalla specifica e dagli ESITO.md, citandoli"),
@@ -98,17 +99,17 @@ T = {
        ("un principio P o una decisione D che non regge", "LCA riaperto, o un nuovo incremento"),
        ("una scelta di prodotto", "domanda U per la persona")],
   miles=[("LCO", "Life Cycle Objectives", "Obiettivi concordati: scopo, principi, fuori ambito e condizioni di successo, confermati dalla persona."),
-         ("LCA", "Life Cycle Architecture", "Pronta per il codice: nessuna voce A aperta · ogni [da verificare] con voce Q o rischio accettato · ogni D coperta · prova end-to-end col modello di produzione, confermata su dati di verifica, o rischi accettati · ultima revisione confermata."),
-         ("IOC", "Initial Operational Capability", "Prodotto funzionante: ogni change del piano archiviata · prova end-to-end ripetuta sul prodotto · conferma della persona.")],
+         ("LCA", "Life Cycle Architecture", "Pronta per il codice: nessuna voce A aperta · ogni [da verificare] con voce Q o rischio accettato · ogni D coperta · prova end-to-end col modello di produzione sul banco dichiarato, confermata su dati di verifica, o rischi accettati · ultima revisione confermata."),
+         ("IOC", "Initial Operational Capability", "Prodotto funzionante: ogni change del piano archiviata · nessuna voce A aperta · prova end-to-end ripetuta sul prodotto · condizioni di successo misurate · conferma della persona.")],
   cards=[
    ("Evidenze prima delle opinioni", VIOLET, 128, "Ogni affermazione tecnica della specifica porta un marcatore", [
      ("m", "[da verificare]", "un'ipotesi, con una voce Q nel backlog"),
      ("m", "[verificato: P-NNN]", "provata dal prototipo NNN, con misure"),
      ("m", "[documentato: fonte]", "controllata su fonti primarie"),
      ("m", "[provvisorio]", "attende una decisione della persona")]),
-   ("Il rischio decide il lavoro", VIOLET, 74, "Ogni questione Q ha una priorità", [
-     ("b", "RE = P × I", "probabilità che l'ipotesi sia falsa × impatto sulla specifica, ciascuno da 1 a 3"),
-     ("b", "priorità A", "blocca altre voci o RE ≥ 6: prototipo o confronto"),
+    ("Il rischio decide il lavoro", VIOLET, 60, "Ogni questione Q ha una priorità", [
+      ("b", "RE = P × I", "probabilità che l'ipotesi sia falsa × impatto sulla specifica, ciascuno da 1 a 3"),
+      ("b", "priorità A", "blocca altre voci o un criterio del traguardo o RE ≥ 6: prototipo o confronto"),
      ("b", "priorità B", "RE 3–4: ricerca, prototipo se le fonti non bastano"),
      ("b", "priorità C", "RE ≤ 2: un'annotazione, nessun prototipo")]),
    ("Chi decide", AMBER, 70, "L'agente non fa domande durante un giro", [
@@ -119,10 +120,11 @@ T = {
   art_title="Tutto vive in file versionati",
   codes=["Sigle", [("Q", "questione aperta"), ("D", "decisione"), ("P", "principio"), ("U", "domanda per la persona"),
                    ("P-NNN", "prototipo"), ("R<NN>", "revisione d'impegno")]],
-  arts=[("specifica", "principi, decisioni", 1), ("stato.md", "traguardi, backlog, piano", 1),
-        ("diario.md", "una voce per giro", 1), ("prototipi/NNN/", "codice ed ESITO.md", 1),
-        ("revisioni/R<NN>.md", "per la persona", 1), ("openspec/", "change e specifiche", 2),
-        ("HANDOFF.md", "dove ci si è fermati", 0)],
+   arts=[("specifica", "principi, decisioni", 1), ("stato.md", "traguardi, backlog, piano", 1),
+         ("stato-archivio.md", "voci chiuse", 1), ("diario.md", "voce per giro o evento", 1),
+         ("prototipi/NNN/", "codice ed ESITO.md", 1), ("banco.csv", "dati per più prototipi", 1),
+         ("revisioni/R<NN>.md", "per la persona", 1), ("controlla.py", "controllo meccanico", 0),
+         ("openspec/", "change e specifiche", 2), ("HANDOFF.md", "dove ci si è fermati", 0)],
   foot="La spirale di Boehm, eseguita da un agente  ·  /loop /spirale  ·  github.com/scipioni/spirale"),
 }
 
@@ -201,12 +203,12 @@ def build(lang):
     w2 = R - x2
     o.append(f"<rect x='{x1}' y='{py}' width='{w1}' height='{PH}' rx='14' fill='#faf5ff' stroke='#ddd6fe'/>")
     panel_head(o, x1 + 18, py, t["p1"], VIOLET)
-    sy = py + 100
+    sy = py + 94
     for i, (title, body) in enumerate(t["steps"]):
-        y = sy + i * 50
+        y = sy + i * 48
         o.append(text(x1 + 18, y, title, 12.5, VIOLET, 700))
         ls = wrap(body, 226, 10.5)
-        assert len(ls) <= 2, (lang, title, ls)
+        assert len(ls) <= (3 if i == len(t["steps"]) - 1 else 2), (lang, title, ls)
         for j, l in enumerate(ls):
             o.append(text(x1 + 18, y + 15 + j * 13, l, 10.5, INK))
     cx, cy, r0, r1, turns = x1 + w1 - 124, py + 185, 24, 84, 2.5
@@ -251,6 +253,7 @@ def build(lang):
     o.append(f"<circle cx='{x}' cy='{y-3.5}' r='6.5' fill='{AMBER}'/>")
     o.append(text(x, y - 0.8, "R", 7.5, "#fff", 700, "middle"))
     o.append(text(x + 13, y, lg["rev"], 10.5, INK))
+    assert x + 13 + tw(lg["rev"], 10.5) <= x1 + w1 - 14, (lang, "legend rev")
 
     # ---- phase 2: OpenSpec ----
     o.append(f"<rect x='{x2}' y='{py}' width='{w2}' height='{PH}' rx='14' fill='#f0fdfa' stroke='#99f6e4'/>")
@@ -299,12 +302,12 @@ def build(lang):
         assert ix + cw_ + 16 + tw(b, 10.5) * 1.05 <= ix + iw + 6, (lang, "ret", a)
 
     # ---- milestones, in the order they are reached ----
-    my, x = py + PH + 8, L
+    my, x = py + PH + 4, L
     mh = 0
     cells = []
     for (key, full, body), w in zip(t["miles"], (280, 460, R - L - 760)):
         ls = wrap(body, w - 30, 10.5)
-        cells.append((x, w, key, full, ls)); mh = max(mh, 44 + len(ls) * 13.5)
+        cells.append((x, w, key, full, ls)); mh = max(mh, 40 + len(ls) * 13.5)
         x += w + 10
     for x, w, key, full, ls in cells:
         o.append(f"<rect x='{x}' y='{my}' width='{w}' height='{mh:.1f}' rx='10' fill='#ffffff' stroke='{RULE}'/>")
@@ -314,7 +317,7 @@ def build(lang):
             o.append(text(x + 15, my + 47 + i * 13.5, l, 10.5, INK))
 
     # ---- rules of the method ----
-    ky0, x, kh = my + mh + 8, L, 0
+    ky0, x, kh = my + mh + 4, L, 0
     laid = []
     for (title, color, keyw, intro, rows), w in zip(t["cards"], (372, 330, R - L - 722)):
         body = []; yy = 55
@@ -338,17 +341,19 @@ def build(lang):
     cards_bottom = ky0 + kh
 
     # ---- files and codes ----
-    ay = 714
+    ay = 705
     assert cards_bottom <= ay - 16, (lang, cards_bottom)
     o.append(text(L, ay, t["art_title"], 12, INK, 700))
     name, items = t["codes"]
     o.append(rich(R, ay, f"**{name}**   " + "  ·  ".join(f"**{k}** {v}" for k, v in items), 10.5, MUTE, INK, "end"))
-    n = len(t["arts"]); gap = 8; aw = (W - 72 - gap * (n - 1)) / n
+    cols, gap = 5, 6; aw = (W - 72 - gap * (cols - 1)) / cols
     for i, (name, desc, phase) in enumerate(t["arts"]):
-        x = L + i * (aw + gap)
-        o.append(f"<rect x='{x:.1f}' y='{ay+9}' width='{aw:.1f}' height='40' rx='8' fill='#f9fafb' stroke='{RULE}'/>")
-        o.append(text(x + 10, ay + 26, name, 10.5, (MUTE, VIOLET, TEAL)[phase], 600, family=MONO))
-        o.append(text(x + 10, ay + 40, desc, 9.5, MUTE))
+        x = L + (i % cols) * (aw + gap); y = ay + 9 + (i // cols) * 27
+        nw = len(name) * 9.5 * 0.62
+        assert 8 + nw + 8 + tw(desc, 9.5) * 1.05 <= aw - 6, (lang, "arts", name)
+        o.append(f"<rect x='{x:.1f}' y='{y}' width='{aw:.1f}' height='22' rx='7' fill='#f9fafb' stroke='{RULE}'/>")
+        o.append(text(x + 8, y + 14.5, name, 9.5, (MUTE, VIOLET, TEAL)[phase], 600, family=MONO))
+        o.append(text(x + 8 + nw + 8, y + 14.5, desc, 9.5, MUTE))
     o.append(text(W / 2, 777, t["foot"], 10.5, MUTE, 400, "middle"))
     o.append("</svg>")
     return "\n".join(o)

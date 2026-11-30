@@ -9,7 +9,11 @@
 <Che cosa fa il progetto e per chi. Che cosa produce.>
 
 **Condizioni di successo**: <per ogni stakeholder, cosa deve essere vero
-perché il progetto sia riuscito.>
+perché il progetto sia riuscito. Numerate, con la misura.>
+
+| # | Per chi | Condizione | Misura (test, banco, prova P-NNN) o rischio accettato |
+|---|---|---|---|
+| CS1 | | | |
 
 ## 1. Principi
 

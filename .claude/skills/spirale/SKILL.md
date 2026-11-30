@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.2, 2026-11-29.
+Method version 1.3, 2026-11-30.
 
 Each invocation runs **one complete iteration** and leaves the repository
 consistent, so the loop can be interrupted and resumed at any time. Do not ask
@@ -38,7 +38,7 @@ where it says something different from this file, `project.md` wins.
 | `state.md` | milestones, backlog with risk, questions for the user, counters |
 | `state-archive.md` | closed entries and decided questions moved out of `state.md` |
 | `journal.md` | one entry per iteration or event, append-only, never rewritten |
-| `parity.md` | functional inventory of the reference and how the specification covers it |
+| `parity.md` | functional inventory of the reference and how the specification covers it; after LCA, how the product covers it too |
 | `reviews/R<NN>.md` | commitment reviews for the user |
 | `prototypes/NNN-slug/` | prototype code and `OUTCOME.md` |
 | `openspec/` | after LCA: changes and behavior specs of the product; the skill reads them, it does not write them |
@@ -57,7 +57,10 @@ Recorded at the top of `state.md` and reassessed at every coherence review.
   them, propose them as a U question with a provisional draft.
   If the product has an interface, at least one is about its use: it is a
   backlog entry with its own `RE`, and the interface prototype is built only
-  if the risk justifies it.
+  if the risk justifies it. Success conditions are numbered (`CS1`, `CS2`…)
+  and carry their measure in the specification: at LCA each one has a test,
+  a bench or a run `P-NNN`, or else an accepted risk; the check script
+  verifies it.
 - **LCA, architecture**: the specification is ready for implementation when
   all of these hold:
   1. no open question of priority A;
@@ -66,9 +69,12 @@ Recorded at the top of `state.md` and reassessed at every coherence review.
   3. every decision D is backed by a prototype, a source or a user decision;
      a D born inside a change, by the tests of that archived change;
   4. at least one end-to-end run with the production model (defined in
-     `project.md`), with verdict `confirmed`, or `partial` if every
-     failed point is an accepted risk; and at least one check on data not
-     used for calibration, or a real-world run, or else an accepted risk;
+     `project.md`: bench, cases, runs per model, admission threshold, data
+     or seeds for calibration and validation), with verdict `confirmed`, or
+     `partial` if every failed point is an accepted risk; and at least one
+     check on data not used for calibration, or a real-world run, or else an
+     accepted risk; a run on a bench smaller than a success condition's is
+     an accepted risk;
   5. the user has confirmed the latest commitment review.
 
 Every unmet criterion must have a backlog entry or a U question that closes
@@ -88,7 +94,10 @@ entries), recorded at the top of `state.md`. An increment with no technical
 uncertainty says so ("no A or B entry") and the user confirms it: no
 milestone is "yes" without its criteria. An increment is refined after
 the implementation of the previous milestone; the milestone already reached
-stays valid for what it covers.
+stays valid for what it covers. Every A or B entry in "After LCA" says in
+its text before which change it must close ("Before change N"): if that
+change is archived with the entry still open, the check script gives an
+error.
 
 **After LCA: implementation.** Implementation proceeds by changes with
 OpenSpec (`openspec/`), outside this skill, as far as `project.md`
@@ -105,11 +114,19 @@ allows. The two sides meet in `state.md`:
   entries exist, dependencies point to earlier changes with no cycles, no
   archived change depends on one still to do) is done by the check script
   named in `project.md`.
-- **IOC**: every change in the plan archived or deferred by the user, the
-  end-to-end run repeated on the product, the user's confirmation.
+- **IOC**: every change in the plan archived or deferred by the user; no
+  open entry of priority A, or an accepted risk; the end-to-end run repeated
+  on the product with the same bench and the same threshold; every success
+  condition measured on the product, or an accepted risk; the user's
+  confirmation.
 - A change that meets a technical uncertainty opens an entry in "After LCA"
   that names the change and asks for one iteration (`/spirale <entry>`): the
   usual steps, and the change's design cites the `OUTCOME.md`.
+- **After LCA the counter keeps the pace**: "Changes archived since the last
+  coherence review", at the top of `state.md`. The archiving event adds one
+  to it; the coherence review resets it. At the third change the check
+  script warns: the next action is the review, before proposing other
+  changes; from the fourth on it gives an error.
 
 **Events outside an iteration.** A user decision, the confirmation of a
 review, the archiving of a change, a correction of the plan: an "event"
@@ -118,6 +135,10 @@ unchanged. A decision that binds only the implementation updates its D; it
 becomes an increment or reopens LCA only if it touches a principle, the
 scope or a run already made. What enters the specification, from events and
 changes too, carries its marker: `[to verify]` with an entry, or the source.
+The event of an archived change lists the provisional choices it implemented
+(the U questions still open): they come first in the next commitment review.
+The handoff note is rewritten, it does not grow: the details of the changes
+stay in the journal.
 
 This skill **does not write** in `openspec/` or in the product code. It reads
 `openspec/specs/` as existing behavior when refining an increment, on the
@@ -145,10 +166,12 @@ same footing as the reference.
 
 ### 1. Choosing the question
 
-If this is the fifth iteration since the last review (after LCA also earlier,
-at the third archived change), or the argument asks for it (`/spirale
-coherence review`), do a **coherence review** (below) instead of a question.
-A targeted iteration (`/spirale <entry>`) can postpone it only once.
+If this is the fifth iteration since the last review, or after LCA the counter
+"Changes archived since the last coherence review" has reached three, or the
+argument asks for it (`/spirale coherence review`), do a **coherence review**
+(below) instead of a question. A targeted iteration (`/spirale <entry>`)
+postpones by one iteration only the review counted on iterations; the one
+counted on changes is never postponed.
 
 If LCA is confirmed and `state.md` has no change plan, the iteration is
 writing it (no prototype): order the changes by dependency, check that every
@@ -238,7 +261,10 @@ Decide with `criteria.md`.
   given in `OUTCOME.md`). Tools and environment are in `project.md`.
 - **Bench**: reference data used by several prototypes live in a single
   versioned file (CSV or JSON), with a calibration or validation column.
-  Prototypes and product tests read it, they do not copy it.
+  Prototypes and product tests read it, they do not copy it. If the bench is
+  generated from a seed, the calibration seeds and the validation seeds are
+  the ones declared in `project.md`, and a validation seed is never used to
+  calibrate.
 - **External services** in containers defined in the prototype folder. Nothing
   is left running at the end of the iteration.
 - **Time-boxed**: at most 3 different approaches. If none works the verdict is
@@ -264,8 +290,9 @@ verdict at `partial`.
 
 **Independent check.** The same agent writes the criterion, runs the test and
 judges it: verdicts that matter need a second reading. It is mandatory when
-the entry has `I = 3`, when the verdict revises an existing decision D and
-when it touches a principle; optional otherwise. First write in
+the entry has `I = 3`, when the verdict revises an existing decision D, when
+it touches a principle, when it is `refuted` and when it opens an entry of
+priority A or moves a change in the plan; optional otherwise. First write in
 `OUTCOME.md` your "Verdict before the check". Then launch a fresh subagent
 and give it `OUTCOME.md` up to and including "Results" with the result
 column empty, the code and the output, **not your verdict**. Ask it which
@@ -304,7 +331,9 @@ Then close:
 
 1. `state.md`: status of the entry (`closed`, `blocked`, `unresolved`), new
    entries, the counters of iterations and of iterations without progress
-   (reset it if the specification improved), milestones if they changed.
+   (reset it if the specification improved), milestones if they changed; if
+   the iteration is a coherence review, reset the counter of archived
+   changes.
 2. `journal.md`: one appended entry (template in `templates/journal.md`).
 3. The extra closing steps of `project.md`.
 4. `git status --short`: all expected files must be there, including the
@@ -323,8 +352,11 @@ At the cadence of step 1, instead of a question:
 
 1. **Coherence**: reread the whole specification, remove components the
    evidence made unnecessary, reconcile contradictions, realign decisions and
-   open questions, with the check script. Simplifying is worth as much as
-   adding.
+    open questions, with the check script. Simplifying is worth as much as
+    adding. After LCA the specification stays architecture: what the
+    archived behavior specs (`openspec/specs/`) already define leaves the
+    specification, unless it is a decision or a constraint between changes;
+    the pointer to the spec stays.
 2. **Change plan** (after LCA): check again that the plan is coherent
    ("After LCA: implementation");
    fix dependencies and entry assignments and note in the journal what
@@ -334,7 +366,10 @@ At the cadence of step 1, instead of a question:
 4. **Milestones**: reassess LCO and the LCA criteria; every unmet criterion
    has an entry or a U question.
 5. **Commitment review**: write `reviews/R<NN>.md` (template in
-   `templates/review.md`), one page for the user. In `state.md` the line
+   `templates/review.md`), one page for the user, with the measures (lines
+   and bytes of the specification and of `state.md` against the previous
+   review; independent checks: how many in agreement, how many with flaws
+   found). In `state.md` the line
    "Last confirmed commitment review" is updated by the user, or by you when
    they confirm in this session.
 
@@ -345,6 +380,11 @@ the loop and ask for confirmation; otherwise the new one **replaces** it and
 carries over its changes, only once (if the replacement is pending too, stop
 the loop). Silence confirms nothing: the choices stay provisional. A pending
 review does not stop normal iterations.
+
+A commitment review speaks of the state it was written in. If the user
+confirms it after changes were archived or decisions or questions appeared
+in the meantime, first add "Updated on <date>" at the top of the page with
+the list of what changed: the confirmation holds for the updated page.
 
 ## Multiple sessions
 

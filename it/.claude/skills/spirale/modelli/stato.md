@@ -3,8 +3,12 @@
 - Iterazioni eseguite: 0
 - Iterazioni consecutive senza progressi: 0
 - Ultimo prototipo: —
+- Ultima revisione di coerenza: —
 - Prossima revisione di coerenza: dopo l'iterazione 5 o, dopo LCA, alla
   terza change archiviata dall'ultima, se arriva prima
+- Change archiviate dall'ultima revisione di coerenza: 0 (l'evento di
+  archiviazione lo aumenta di uno, la revisione di coerenza lo azzera; alla
+  terza la revisione è dovuta)
 - Ultima revisione d'impegno confermata: —
 
 ## Traguardi
@@ -12,21 +16,22 @@
 | Traguardo | Criterio | Stato |
 |---|---|---|
 | LCO | scopo, principi, fuori ambito e condizioni di successo confermati dall'utente | aperto |
-| LCA 1 | nessuna voce aperta di priorità A | — |
+| LCA 1 | nessuna voce aperta di priorità A (dopo LCA: nessuna tra le voci del perimetro del LCA; le voci A nate dopo hanno il loro cancello) | — |
 | LCA 2 | nessun [da verificare] nelle sezioni di architettura senza voce o rischio accettato | — |
 | LCA 3 | ogni decisione D coperta da prototipo, fonte o decisione dell'utente; una D nata in una change, dai test della change archiviata | — |
-| LCA 4 | prova dall'inizio alla fine con il modello di produzione, `confermata` o `parziale` con i punti falliti tra i rischi accettati; una verifica su dati non usati per tarare o una prova reale, oppure un rischio accettato | — |
+| LCA 4 | prova dall'inizio alla fine con il modello di produzione, sul banco dichiarato in `progetto.md` (casi, ripetizioni per modello, soglia di ammissione, dati o semi di taratura e di verifica; un banco più piccolo è un rischio accettato), `confermata` o `parziale` con i punti falliti tra i rischi accettati; una verifica su dati non usati per tarare o una prova reale, oppure un rischio accettato | — |
 | LCA 5 | ultima revisione d'impegno confermata | — |
-| IOC | ogni change del piano archiviata o rinviata dall'utente; prova dall'inizio alla fine ripetuta sul prodotto; conferma dell'utente | — |
+| IOC | ogni change del piano archiviata o rinviata dall'utente; nessuna voce A aperta o rischio accettato; prova dall'inizio alla fine ripetuta sul prodotto con lo stesso banco e la stessa soglia; ogni condizione di successo (CS-n) misurata sul prodotto o rischio accettato; conferma dell'utente | — |
 
 ## Backlog
 
 Stati: `aperta`, `in corso`, `chiusa`, `bloccata`, `non conclusa`.
 `RE = P × I` (P probabilità che l'ipotesi sia falsa, I impatto sulla specifica,
 entrambi da 1 a 3). Priorità: A se blocca altre voci o un criterio LCA, oppure `RE ≥ 6`, B se `RE` 3–4, C se
-`RE ≤ 2`. Una riga sta sotto i 200 caratteri: i dettagli stanno in `ESITO.md`.
-A ogni revisione di coerenza le voci chiuse e le domande decise passano in
-`stato-archivio.md`, con le stesse tabelle.
+`RE ≤ 2`. Una riga sta sotto i 200 caratteri (400 nel piano delle change): i dettagli stanno in `ESITO.md`.
+A ogni revisione di coerenza, e dopo LCA a ogni archiviazione di una change,
+le voci chiuse e le domande decise passano in `stato-archivio.md`, con le
+stesse tabelle.
 
 | # | Questione | Tipo | P | I | RE | Pri. | Dipende da | Stato | Esito |
 |---|---|---|---|---|---|---|---|---|---|
@@ -45,6 +50,8 @@ motivo. Stati: `da fare`, `in corso`, `archiviata`, `rinviata`.
 Questioni emerse dopo il traguardo LCA: non bloccano l'implementazione.
 Ogni voce dichiara quali P, D o prove tocca («Tocca: …»); quelle che ne
 contraddicono una vanno in un incremento, con i suoi traguardi in testa.
+Ogni voce di priorità A o B dice nel testo prima di quale change va chiusa
+(«Prima della change N»).
 
 | # | Questione | Tipo | Pri. | Stato |
 |---|---|---|---|---|

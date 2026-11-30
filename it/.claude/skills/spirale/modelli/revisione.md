@@ -3,7 +3,10 @@
 Una pagina per l'utente. Da confermare: annotare in `stato.md`
 «Ultima revisione d'impegno confermata: R<NN>». Se sostituisce una revisione
 in attesa non confermata, scrivere qui «Sostituisce R<NN>» e partire da quella
-in «Cosa è cambiato».
+in «Cosa è cambiato». Se da quando è stata scritta sono state archiviate
+change o sono nate decisioni o domande, prima di chiedere la conferma
+aggiungere in testa «Aggiornata al AAAA-MM-GG» con l'elenco di ciò che è
+cambiato.
 
 ## Cosa è cambiato (iterazioni N–M)
 
@@ -34,6 +37,15 @@ Le prime 5 voci aperte per esposizione al rischio.
 | LCA 5 | |
 | IOC | |
 | Rischi accettati | <quanti e quali criteri toccano; dettagli in `stato.md`> |
+
+## Misure
+
+| Cosa | Alla revisione precedente | Ora |
+|---|---|---|
+| Specifica: righe, byte | | |
+| `stato.md`: righe, byte | | |
+| Verifiche indipendenti: concordi, con difetti trovati | | |
+| Condizioni di successo: misurate, con rischio accettato, scoperte | | |
 
 ## Proposta per il prossimo giro
 

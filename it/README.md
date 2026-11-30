@@ -26,7 +26,7 @@ flowchart LR
     E -- "giro successivo" --> A
   end
   P1 -- "LCO" --> A
-  E -- "ogni 5 giri:<br/>revisione d'impegno" --> P2
+  E -- "ogni 5 giri, dopo LCA<br/>alla terza change archiviata:<br/>revisione d'impegno" --> P2
   P2 -- "rotta confermata<br/>o corretta" --> A
   E -- "LCA: nessuna questione A aperta,<br/>ogni decisione coperta,<br/>prova completa" --> Z(["Specifica pronta<br/>per l'implementazione"])
   Z -- "piano delle change" --> O(["OpenSpec:<br/>change → codice → IOC"])
@@ -69,25 +69,25 @@ Tutto lo stato del metodo vive in file versionati nel repository: nessuna memori
 | --- | --- | --- |
 | `docs/architettura.md` | la specifica: scopo, principi, architettura, decisioni D numerate, questioni aperte, fuori ambito | l'agente; scopo e principi solo su decisione della persona |
 | `docs/affinamento/stato.md` | traguardi, backlog con il rischio di ogni questione (Q), domande per la persona (U), rischi accettati, piano delle change, contatori | l'agente |
-| `docs/affinamento/stato-archivio.md` | voci chiuse e domande decise, tolte da `stato.md` a ogni revisione di coerenza perché resti leggero | l'agente |
+| `docs/affinamento/stato-archivio.md` | voci chiuse e domande decise, tolte da `stato.md` a ogni revisione di coerenza e, dopo LCA, a ogni archiviazione di una change, perché resti leggero | l'agente |
 | `docs/affinamento/diario.md` | una voce per iterazione o per evento fuori iterazione, solo in coda, mai riscritta | l'agente |
 | `docs/affinamento/revisioni/R<NN>.md` | revisioni d'impegno: una pagina per la persona a ogni revisione di coerenza | l'agente; la persona conferma |
 | `docs/affinamento/riferimento.md` | dove sta il sistema di riferimento, come si accede, cosa è permesso fare | la persona |
-| `docs/affinamento/parita.md` | inventario funzionale del riferimento e copertura nella specifica | l'agente |
+| `docs/affinamento/parita.md` | inventario funzionale del riferimento e copertura nella specifica; dopo LCA anche nel prodotto (change e specifiche archiviate), aggiornata a ogni archiviazione | l'agente |
 | `prototipi/NNN-slug/` | codice del prototipo, `ESITO.md`, un comando unico per rieseguire | l'agente |
 | `prototipi/banco.csv` | se c'è: il banco di riferimento, cioè i dati usati da più prototipi in un solo file versionato (CSV o JSON), con una colonna che dice se la riga è di taratura o di verifica; prototipi e test del prodotto lo leggono, non lo ricopiano | l'agente |
 | `openspec/` | dopo LCA: le change (proposta, specifiche, design, task) e le specifiche di comportamento archiviate | l'agente, fuori dal ciclo; la persona conferma |
 | `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` (con `controlla.py`, lo script di controllo) | la persona; evolve con le lezioni |
 | `HANDOFF.md` | nota di passaggio tra sessioni; per traguardi, backlog e domande rimanda a `stato.md` | l'agente, quando il ciclo si ferma |
 
-Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, righe di backlog troppo lunghe e, dopo LCA, il piano delle change. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza.
+Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, righe di backlog troppo lunghe, `stato.md` che cresce e, dopo LCA, il piano delle change, le change archiviate dall'ultima revisione di coerenza e i cancelli delle voci aperte. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza.
 
 ## Il ciclo di un'iterazione
 
 ```mermaid
 flowchart TD
   A["1 · Avvio<br/>legge progetto, stato, diario; integra i messaggi"] --> B["2 · Scelta<br/>la voce aperta a rischio più alto"]
-  B -- "ogni 5 iterazioni" --> R["Revisione di coerenza<br/>semplifica, rivede rischi e traguardi,<br/>scrive la revisione d'impegno"]
+  B -- "ogni 5 iterazioni;<br/>dopo LCA alla terza change archiviata" --> R["Revisione di coerenza<br/>semplifica, rivede rischi e traguardi,<br/>scrive la revisione d'impegno"]
   B --> C["3 · Criterio<br/>domanda, ipotesi, soglia di successo"]
   C --> D["4 · Lavoro<br/>inventario, ricerca, prototipo o differenziale"]
   D --> E["5 · Verdetto<br/>contro il criterio; verifica indipendente se pesa"]
@@ -127,7 +127,7 @@ A parità di priorità si sceglie la voce più economica da provare.
 | Ricerca | scegliere tra tecnologie o approcci | fonti primarie, versione stabile e data, manutenzione, licenza; sempre anche l'alternativa più semplice | confronto con fonti datate, scelta motivata |
 | Prototipo | verificare un'ipotesi tecnica | codice minimo su dati sintetici | misure reali e verdetto |
 | Differenziale | verificare che un comportamento replichi il riferimento | stesso input sul riferimento (o su una sua ricostruzione sintetica) e sul prototipo | confronto degli output, cella per cella |
-| Revisione di coerenza | ogni 5 iterazioni; dopo LCA anche alla terza change archiviata, se arriva prima | rilettura dell'intera specifica, dei rischi e dei traguardi | specifica riallineata e revisione d'impegno |
+| Revisione di coerenza | ogni 5 iterazioni; dopo LCA anche alla terza change archiviata (la conta lo script di controllo), se arriva prima | rilettura dell'intera specifica, dei rischi e dei traguardi | specifica riallineata e revisione d'impegno |
 
 I tipi si possono combinare (ricerca e prototipo è il caso più frequente); il criterio resta uno solo.
 
@@ -137,7 +137,7 @@ Un'evidenza vale solo se il criterio di successo è stato scritto prima di racco
 
 - **Prima di lavorare**, in `prototipi/NNN-slug/ESITO.md`: domanda, ipotesi e un criterio a **punti numerati**, ognuno misurabile con la sua soglia, con i dati che servono a stimare (taratura) e quelli che servono a controllare (verifica).
 - **Lettura più severa**: un punto ambiguo vale nella lettura più severa. Un criterio reinterpretato dopo aver visto i dati si dichiara in `ESITO.md` e porta il verdetto al più a «parziale».
-- **Taratura e verifica separate**: un controllo fatto sui dati usati per tarare è «in campione» e non conta per i traguardi. I dati di riferimento usati da più prototipi stanno nel banco versionato, una riga per dato, marcata di taratura o di verifica.
+- **Taratura e verifica separate**: un controllo fatto sui dati usati per tarare è «in campione» e non conta per i traguardi. I dati di riferimento usati da più prototipi stanno nel banco versionato, una riga per dato, marcata di taratura o di verifica. Se il banco è generato da un seme, i semi di taratura e quelli di verifica sono dichiarati in `progetto.md`, e un seme di verifica non serve mai a tarare.
 - **Il criterio passa il proprio test**: se viene da una condizione di successo della persona, prima del prototipo lo si applica alla fonte di riferimento (deve passare) e a un modello palesemente sbagliato (deve fallire); se non accade, diventa una domanda U.
 - **Minimo**: una sola cosa dimostrata. Niente struttura definitiva, astrazioni o test oltre alla verifica stessa.
 - **Riproducibile**: versioni esatte, dati sintetici con seme fisso, un comando unico per rieseguire.
@@ -148,7 +148,7 @@ Un'evidenza vale solo se il criterio di successo è stato scritto prima di racco
 
 **Verdetto.** Ogni punto del criterio riceve sì o no. «Confermata» solo se tutti i punti sono sì; «parziale» elenca i punti falliti, e ognuno diventa una voce Q o un rischio accettato dalla persona; gli altri verdetti sono «smentita» e «non concluso».
 
-**Verifica indipendente.** Chi scrive il criterio, esegue e giudica è lo stesso agente. Quando il verdetto pesa (impatto 3, una decisione esistente rivista, un principio toccato) l'agente scrive prima in `ESITO.md` il proprio «verdetto prima della verifica», così l'utilità del revisore si può misurare. Poi un sottoagente nuovo rilegge criterio, codice e output **senza conoscere il verdetto** e ne dà uno suo, con un mandato avversario: cerca il difetto che lo rovescerebbe (un caso non provato, un controllo che non può fallire, dati di taratura usati come verifica). Per impatto 3 il revisore è un umano o un modello di un'altra famiglia, se `progetto.md` ne indica uno. In `ESITO.md` si annotano i difetti trovati e cosa è cambiato. Un disaccordo non risolto porta il verdetto a «parziale».
+**Verifica indipendente.** Chi scrive il criterio, esegue e giudica è lo stesso agente. Quando il verdetto pesa (impatto 3, una decisione esistente rivista, un principio toccato, un verdetto «smentita», una voce di priorità A aperta o una change spostata nel piano) l'agente scrive prima in `ESITO.md` il proprio «verdetto prima della verifica», così l'utilità del revisore si può misurare. Poi un sottoagente nuovo rilegge criterio, codice e output **senza conoscere il verdetto** e ne dà uno suo, con un mandato avversario: cerca il difetto che lo rovescerebbe (un caso non provato, un controllo che non può fallire, dati di taratura usati come verifica). Per impatto 3 il revisore è un umano o un modello di un'altra famiglia, se `progetto.md` ne indica uno. In `ESITO.md` si annotano i difetti trovati e cosa è cambiato. Un disaccordo non risolto porta il verdetto a «parziale». Le revisioni d'impegno ne contano l'utilità: quante verifiche concordi, quante con difetti trovati.
 
 Sezioni di `ESITO.md`: domanda; ipotesi e criterio di successo a punti; ricerca (fonti con URL e data); prototipo (comando, ambiente); risultati; verdetto, con il verdetto prima della verifica e i punti falliti; verifica indipendente; impatto sulla specifica; nuove questioni.
 
@@ -174,21 +174,23 @@ Chi apre la specifica vede subito che cosa è provato, che cosa è deciso e che 
 
 Il ciclo genera questioni più in fretta di quanto le chiuda: senza un traguardo non finisce mai. I traguardi della specifica sono due, registrati in testa a `stato.md`; un terzo, IOC, chiude l'implementazione (sezione seguente).
 
-- **LCO, obiettivi.** Scopo, principi, fuori ambito e **condizioni di successo** confermati dalla persona. Le condizioni di successo dicono cosa deve essere vero perché il progetto riesca per ciascuno stakeholder: rendono espliciti i principi che altrimenti il ciclo non vede. Se il prodotto ha un'interfaccia, almeno una condizione riguarda l'uso: diventa una voce di backlog con il suo rischio, e il prototipo d'interfaccia si fa solo se il rischio lo giustifica.
+- **LCO, obiettivi.** Scopo, principi, fuori ambito e **condizioni di successo** confermati dalla persona. Le condizioni di successo dicono cosa deve essere vero perché il progetto riesca per ciascuno stakeholder: rendono espliciti i principi che altrimenti il ciclo non vede. Se il prodotto ha un'interfaccia, almeno una condizione riguarda l'uso: diventa una voce di backlog con il suo rischio, e il prototipo d'interfaccia si fa solo se il rischio lo giustifica. Le condizioni di successo sono numerate (`CS1`, `CS2`…) e nella specifica portano la loro misura: a LCA ognuna ha un test, un banco o una prova `P-NNN`, oppure un rischio accettato.
 - **LCA, architettura.** La specifica è pronta per l'implementazione quando valgono tutte:
   1. nessuna voce aperta di priorità A;
   2. nessun `[da verificare]` architetturale senza una voce o un rischio accettato;
   3. ogni decisione D coperta da un prototipo, da una fonte o da una decisione della persona; una D nata dentro una change, dai test di quella change archiviata;
-  4. una prova dall'inizio alla fine con il modello di produzione, con verdetto «confermata» (o «parziale» se ogni punto fallito è un rischio accettato), e almeno una verifica su dati non usati per tarare o una prova reale, oppure un rischio accettato;
+  4. una prova dall'inizio alla fine con il modello di produzione, sul banco dichiarato in `progetto.md` (casi, ripetizioni per modello, soglia di ammissione, dati o semi di taratura e di verifica), con verdetto «confermata» (o «parziale» se ogni punto fallito è un rischio accettato), e almeno una verifica su dati non usati per tarare o una prova reale, oppure un rischio accettato; una prova su un banco più piccolo di quello di una condizione di successo è a sua volta un rischio accettato;
   5. l'ultima revisione d'impegno confermata.
 
 Ogni criterio non soddisfatto ha una voce di backlog che lo chiude. Un **rischio accettato** è una riga della sezione «Rischi accettati» di `stato.md` (rischio, cosa tocca, data), che l'agente scrive solo dopo la risposta della persona: citare il rischio in una revisione non basta. Raggiunti i criteri 1–4 il ciclo si ferma e propone l'implementazione; le questioni che emergono dopo vanno in «Dopo LCA» e non bloccano.
 
-**Ingresso dopo LCA.** Ogni voce nuova dichiara quali principi P, decisioni D o prove (P-NNN) tocca. Se non ne contraddice nessuna va in «Dopo LCA». Se ne contraddice una, non può stare lì: o diventa di priorità A e riapre LCA (il criterio 1 torna falso), oppure entra in un **incremento** successivo.
+**Ingresso dopo LCA.** Ogni voce nuova dichiara quali principi P, decisioni D o prove (P-NNN) tocca. Se non ne contraddice nessuna va in «Dopo LCA». Se ne contraddice una, non può stare lì: o diventa di priorità A e riapre LCA (il criterio 1 torna falso), oppure entra in un **incremento** successivo. Ogni voce A o B di «Dopo LCA» dice nel testo prima di quale change va chiusa: una change archiviata con quella voce ancora aperta è un errore dello script di controllo. Dopo LCA il criterio 1 si legge sulle voci del perimetro del LCA: una voce A nuova non lo riapre, se non contraddice nulla, ma tiene il suo cancello.
 
 **Incrementi.** Una funzione che cambia principi o decisioni provate si raccoglie in un incremento, con i suoi traguardi: un LCO (scopo dell'incremento confermato dalla persona) e un LCA con gli stessi cinque criteri, limitati alle voci dell'incremento. L'incremento si affina con lo stesso ciclo, dopo che l'implementazione del traguardo precedente gli ha dato una base; il traguardo raggiunto resta valido per ciò che copre. Un incremento senza incertezze tecniche lo dichiara («nessuna voce A o B») e la persona lo conferma: nessun traguardo si segna raggiunto senza i suoi criteri.
 
 **Revisione d'impegno.** A ogni revisione di coerenza (ogni cinque iterazioni; dopo LCA anche alla terza change archiviata, se arriva prima; un'iterazione mirata la può rimandare una volta sola) l'agente scrive una pagina per la persona: cosa è cambiato, i cinque rischi principali rimasti, le domande in attesa, lo stato dei traguardi e dei rischi accettati, la proposta per il giro successivo. La persona conferma o corregge la rotta. Al più una revisione resta in attesa. Quando arriva il momento della successiva, il ciclo si ferma se quella in attesa ha domande U aperte, è la «proposta LCA» o propone un cambio di rotta; altrimenti la nuova la sostituisce e ne riporta i cambiamenti, ma una volta sola: se anche la sostituta resta in attesa, il ciclo si ferma. Così il ciclo non si allontana per più di due revisioni da ciò che la persona ha visto, e il silenzio non conferma nulla: le scelte restano provvisorie.
+
+**Dopo LCA la cadenza la tiene il conto delle change.** In testa a `stato.md` un contatore dice quante change sono state archiviate dall'ultima revisione di coerenza. Alla terza lo script di controllo avvisa: la prossima azione è la revisione, prima di proporre altre change; dalla quarta dà errore. Una revisione d'impegno parla dello stato in cui è stata scritta: se quando la persona la conferma nel frattempo sono state archiviate change o sono nate decisioni o domande, l'agente aggiunge in testa alla pagina «Aggiornata al <data>» con l'elenco di ciò che è cambiato, e la conferma vale sulla pagina aggiornata. Ogni revisione d'impegno riporta le misure: righe e byte della specifica e di `stato.md` rispetto alla precedente, e le verifiche indipendenti, quante concordi e quante con difetti trovati.
 
 ## Dall'LCA al codice: OpenSpec
 
@@ -206,10 +208,10 @@ Al traguardo LCA la spirale ha deciso l'architettura, non il comportamento di de
 
 **Il giro di una change.**
 
-1. **Proposta.** Cita le D, i P e le Q che implementa e la sua riga nel piano. Non riapre scelte già provate.
+1. **Proposta.** Cita le D, i P e le Q che implementa e la sua riga nel piano. Non riapre scelte già provate. Elenca le domande U che lascia aperte e le scelte provvisorie che adotta.
 2. **Specifiche.** Requisiti verificabili da un test; descrivono un comportamento, non scelgono l'architettura.
-3. **Design.** Riprende le scelte dalla specifica e dagli `ESITO.md` citandoli. Le scelte locali restano nel design; una scelta che vincola altre change diventa una riga D della specifica. Una voce Q di priorità C può chiudersi nel design; una di priorità B solo con un'evidenza, o si rinvia con il motivo.
-4. **Realizzazione e archiviazione.** I prototipi sono evidenze, non fondamenta: il codice del prodotto si scrive dalle specifiche, non si copia da `prototipi/`. All'archiviazione ogni D citata dalla change si confronta con il codice scritto e la sua riga si aggiorna dove differisce; si aggiornano il piano e le voci Q in `stato.md`, e ciò che entra nella specifica porta il suo marcatore: la specifica resta vera.
+3. **Design.** Riprende le scelte dalla specifica e dagli `ESITO.md` citandoli. Le scelte locali restano nel design; una scelta che vincola altre change diventa una riga D della specifica, che nomina la change che ne dipende; ciò che vincola una sola change resta nel design o nelle specifiche di comportamento. Una voce Q di priorità C può chiudersi nel design; una di priorità B solo con un'evidenza, o si rinvia con il motivo.
+4. **Realizzazione e archiviazione.** I prototipi sono evidenze, non fondamenta: il codice del prodotto si scrive dalle specifiche, non si copia da `prototipi/`. All'archiviazione ogni D citata dalla change si confronta con il codice scritto e la sua riga si aggiorna dove differisce; si aggiornano il piano e le voci Q in `stato.md`, e ciò che entra nella specifica porta il suo marcatore: la specifica resta vera. Prima di archiviare, i task non completati o si completano o passano a una change nominata. L'archiviazione sposta in `stato-archivio.md` le voci chiuse e le domande decise, aggiorna la copertura del prodotto in `parita.md` se c'è un riferimento e fa crescere di uno il contatore delle change archiviate.
 
 **Ritorno alla spirale.** Una change si ferma e passa la mano in tre casi.
 
@@ -221,9 +223,11 @@ Al traguardo LCA la spirale ha deciso l'architettura, non il comportamento di de
 
 Così «evidenze prima delle opinioni» vale anche durante l'implementazione: un rischio non si chiude a tavolino dentro un design.
 
-**Eventi fuori iterazione.** Dopo LCA molto lavoro avviene fuori dalle iterazioni: una decisione della persona, la conferma di una revisione, l'archiviazione di una change, una correzione del piano. Ognuno lascia nel diario una voce «evento» con «Tocca: …» e aggiorna D, domande U e piano, senza contare come iterazione. Una decisione della persona che vincola solo l'implementazione aggiorna la sua riga D; diventa un incremento o riapre LCA solo se tocca un principio, lo scopo o una prova già fatta. Anche qui ciò che entra nella specifica porta il marcatore: `[da verificare]` con una voce, oppure la fonte.
+**Eventi fuori iterazione.** Dopo LCA molto lavoro avviene fuori dalle iterazioni: una decisione della persona, la conferma di una revisione, l'archiviazione di una change, una correzione del piano. Ognuno lascia nel diario una voce «evento» con «Tocca: …» e aggiorna D, domande U e piano, senza contare come iterazione. Una decisione della persona che vincola solo l'implementazione aggiorna la sua riga D; diventa un incremento o riapre LCA solo se tocca un principio, lo scopo o una prova già fatta. Anche qui ciò che entra nella specifica porta il marcatore: `[da verificare]` con una voce, oppure la fonte. L'evento di una change archiviata elenca le scelte provvisorie che ha implementato (le domande U ancora aperte): sono le prime della revisione d'impegno successiva. La nota di passaggio si riscrive a ogni arresto, anche in autonomia, e non si accresce: i dettagli delle change restano nel diario.
 
-**IOC, capacità operativa.** Il terzo traguardo chiude l'implementazione come LCA chiude la specifica: ogni change del piano archiviata o rinviata dalla persona, la prova dall'inizio alla fine del criterio LCA 4 ripetuta sul prodotto invece che sui prototipi, conferma della persona. Un incremento non aspetta IOC: dichiara su quali change archiviate si appoggia e si affina quando ci sono. Per l'incremento `openspec/specs/` è ciò che il riferimento è stato per il primo giro: il comportamento esistente da cui partire.
+**La revisione di coerenza dopo LCA.** Ha un passo in più: la specifica resta architettura. Ciò che le specifiche di comportamento archiviate già definiscono esce dalla specifica, a meno che non sia una decisione o un vincolo tra change: resta il rimando alla spec. Così «semplificare vale quanto aggiungere» si può leggere nelle misure che la revisione d'impegno riporta.
+
+**IOC, capacità operativa.** Il terzo traguardo chiude l'implementazione come LCA chiude la specifica: ogni change del piano archiviata o rinviata dalla persona; nessuna voce di priorità A aperta, o un rischio accettato; la prova dall'inizio alla fine del criterio LCA 4 ripetuta sul prodotto invece che sui prototipi, con lo stesso banco e la stessa soglia; ogni condizione di successo misurata sul prodotto, o un rischio accettato; conferma della persona. Un incremento non aspetta IOC: dichiara su quali change archiviate si appoggia e si affina quando ci sono. Per l'incremento `openspec/specs/` è ciò che il riferimento è stato per il primo giro: il comportamento esistente da cui partire.
 
 La configurazione di OpenSpec che porta queste regole dentro ogni artefatto è in `modelli/openspec-config.yaml`.
 
@@ -266,7 +270,7 @@ Il lavoro umano sta quasi tutto all'inizio.
 
 - [ ] Scrivere la specifica iniziale: scopo, principi, glossario, architettura di massima, fuori ambito; ogni ipotesi tecnica marcata `[da verificare]`.
 - [ ] Scrivere **tutti** i principi che contano, anche quelli che sembrano ovvi, e le condizioni di successo: il ciclo ottimizza solo ciò che trova scritto.
-- [ ] Copiare la cartella `it/.claude/skills/spirale/` di questo repository nel proprio progetto e compilare `progetto.md`: percorsi, sezioni della specifica, ramo, riservatezza, ambiente dei prototipi, modelli autorizzati (anche un revisore di un'altra famiglia, se c'è), definizione della prova dall'inizio alla fine con i dati che fanno da verifica, autonomia dopo LCA.
+- [ ] Copiare la cartella `it/.claude/skills/spirale/` di questo repository nel proprio progetto e compilare `progetto.md`: percorsi, sezioni della specifica, ramo, riservatezza, ambiente dei prototipi, modelli autorizzati (anche un revisore di un'altra famiglia, se c'è), definizione della prova dall'inizio alla fine (banco, casi, ripetizioni per modello, soglia di ammissione, dati o semi di taratura e di verifica), autonomia dopo LCA.
 - [ ] Se c'è un sistema da replicare, compilare `riferimento.md`: dove sono sorgenti e istanze, come si accede in sola lettura, che cosa è vietato, con quali nomi anonimi citarle.
 - [ ] Creare il ramo di lavoro.
 - [ ] Lanciare una sola iterazione: inizializza traguardi, backlog e diario.
@@ -301,7 +305,7 @@ Si copiano i tre file insieme alla skill (in questo repository la versione itali
 
 ## Riportare le lezioni
 
-Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.2), così ogni progetto sa con quale versione del metodo è stato condotto.
+Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.3), così ogni progetto sa con quale versione del metodo è stato condotto.
 
 ## Esperienza sui primi progetti
 
@@ -346,7 +350,28 @@ Il metodo è stato poi usato su un secondo progetto, piccolo, dalla specifica al
 - **Lavoro fuori iterazione senza regole.** Dopo LCA molte attività (decisioni, conferme, archiviazioni, correzioni del piano) avvenivano fuori dalle iterazioni, senza regole né traccia uniforme.
 - **Stato senza limite.** `stato.md` cresceva senza limite, con voci chiuse e righe sempre più lunghe.
 
-Da qui i correttivi della versione 1.2: criterio a punti e lettura più severa, taratura separata dalla verifica, verdetto prima della verifica e revisore con mandato avversario, rischi accettati per iscritto, eventi fuori iterazione, archivio dello stato, banco versionato e script di controllo. Sono tarati su questi due casi e non sono ancora stati provati su un terzo progetto.
+Da qui i correttivi della versione 1.2: criterio a punti e lettura più severa, taratura separata dalla verifica, verdetto prima della verifica e revisore con mandato avversario, rischi accettati per iscritto, eventi fuori iterazione, archivio dello stato, banco versionato e script di controllo. Sono tarati su questi due casi; il primo progetto li ha poi messi alla prova nella fase dopo LCA.
+
+**Il primo progetto, dopo LCA** (28–30 novembre 2026, metodo 1.2). Con il via all'implementazione in autonomia il piano è arrivato a 14 change archiviate su 17 in circa due giorni, 9 delle quali in diciannove ore senza una revisione: 331 task su 333 completati, circa 3 $ di spesa per i modelli su un tetto di 20 $. Il ritorno alla spirale dalle change ha funzionato (cinque prototipi chiesti da una change, due smentite che hanno cambiato il disegno prima dei dati reali, nessuna voce B chiusa senza evidenza). Il ritmo del metodo si è rotto, perché dopo LCA nessuna procedura lo teneva:
+
+| Misura | Valore |
+| --- | --- |
+| Change archiviate dall'ultima revisione di coerenza (regola: tre) | 9 |
+| Decisioni nate nelle change senza una rilettura d'insieme | 46 su 102 |
+| `stato.md` con le voci chiuse mai archiviate | 105 KB, 97 righe Q chiuse su 133 |
+| Specifica dopo LCA | +42% di righe, +73% in byte |
+| Tra una revisione d'impegno scritta e confermata | 20 ore, 9 change |
+| Prova completa alla LCA (banco minimo) e sul prodotto (banco completo) | 2 su 2 e 4 su 8 |
+| Verifiche indipendenti: concordi sul verdetto, con difetti trovati | 8 su 8, 8 su 8 |
+
+- **Dopo LCA nessuno tiene il ritmo.** La revisione «alla terza change archiviata» stava solo nella skill, che dopo LCA si chiama su richiesta: nove change e cinque iterazioni mirate senza una revisione. L'avviso dello script non fermava nessuno.
+- **La persona riconferma il passato.** Una revisione d'impegno confermata venti ore dopo descriveva un prodotto che non esisteva più; le domande U sono state decise dopo che le change che le implementavano erano archiviate.
+- **Stato e specifica crescono soltanto.** L'archivio dello stato dipendeva dalla revisione; la specifica ha assorbito i dettagli di nove change.
+- **La prova della LCA misura poco del prodotto.** Un KPI, sei tabelle, due esecuzioni hanno dichiarato LCA 4 soddisfatto; sul banco completo il prodotto non ha superato la soglia di ammissione.
+- **Le condizioni di successo non hanno una misura.** Quattro condizioni confermate alla LCO, nessuna con un test o un banco; l'inventario di parità non è stato più toccato dopo l'inizio dell'implementazione.
+- **Il revisore conferma e trova difetti.** Otto verdetti su otto concordi, otto volte difetti reali, e nessun revisore sulla smentita che ha aperto una voce A.
+
+Da qui i correttivi della versione 1.3: revisione agganciata al conteggio delle change (avviso alla terza, errore dalla quarta), archivio dello stato a ogni archiviazione, conferma valida sullo stato descritto, banco della prova dichiarato in `progetto.md`, condizioni di successo numerate e misurate, verifica indipendente estesa alle smentite, la revisione che riporta la specifica all'architettura e ne misura la dimensione, cancelli per le voci aperte dopo LCA.
 
 ## Origini e parentele
 

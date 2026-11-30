@@ -10,9 +10,11 @@ rewritten. An event does not increment the iteration counter.
 - Suggested next entry:
 
 Event (user decision, confirmation of a review, archiving of a change,
-correction of the plan):
-## YYYY-MM-DD · event · <what: U-n decided, R<NN> confirmed, change archived, plan corrected>
+correction of the plan). The labels are fixed: the check script counts the
+changes archived from the title "change N `name` archived":
+## YYYY-MM-DD · event · <what: U-n decided, R<NN> confirmed, change N `name` archived, plan corrected>
 - Touches: <P, D, runs>
 - Updated: <D, U, plan, specification with its marker>, one line each
+- Provisional choices implemented: <U-n still open whose provisional choices the change built>, for an archived change
 - Entries closed by a note: <Q-n: why>, if any
 -->

@@ -3,7 +3,9 @@
 One page for the user. To confirm: write in `state.md`
 "Last confirmed commitment review: R<NN>". If it replaces a pending review
 that was not confirmed, write here "Replaces R<NN>" and start from that one
-in "What changed".
+in "What changed". If, since it was written, changes were archived or
+decisions or questions appeared, before asking for confirmation add at the
+top "Updated on YYYY-MM-DD" with the list of what changed.
 
 ## What changed (iterations N–M)
 
@@ -34,6 +36,15 @@ The top 5 open entries by risk exposure.
 | LCA 5 | |
 | IOC | |
 | Accepted risks | <how many and which criteria they touch; details in `state.md`> |
+
+## Measures
+
+| What | At the previous review | Now |
+|---|---|---|
+| Specification: lines, bytes | | |
+| `state.md`: lines, bytes | | |
+| Independent checks: in agreement, with flaws found | | |
+| Success conditions: measured, with an accepted risk, uncovered | | |
 
 ## Proposal for the next turn
 

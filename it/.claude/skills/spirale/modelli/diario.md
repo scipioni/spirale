@@ -10,9 +10,11 @@ precedenti. Un evento non incrementa il contatore delle iterazioni.
 - Prossima voce consigliata:
 
 Evento (decisione dell'utente, conferma di una revisione, archiviazione di
-una change, correzione del piano):
-## AAAA-MM-GG · evento · <cosa: U-n deciso, R<NN> confermata, change archiviata, piano corretto>
+una change, correzione del piano). Le etichette sono fisse: lo script di
+controllo conta le change archiviate dal titolo «change N `nome` archiviata»:
+## AAAA-MM-GG · evento · <cosa: U-n deciso, R<NN> confermata, change N `nome` archiviata, piano corretto>
 - Tocca: <P, D, prove>
 - Aggiornati: <D, U, piano, specifica con il suo marcatore>, una riga ciascuno
+- Provvisorie implementate: <U-n ancora aperte le cui scelte provvisorie la change ha realizzato>, per una change archiviata
 - Voci chiuse per annotazione: <Q-n: perché>, se ce ne sono
 -->

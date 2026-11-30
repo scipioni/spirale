@@ -13,7 +13,7 @@ ogni `<…>` e togli le sezioni che non servono.
 | Riferimento, stato e suo archivio, diario, parità | `docs/affinamento/` |
 | Revisioni d'impegno | `docs/affinamento/revisioni/` |
 | Prototipi | `prototipi/NNN-slug/` |
-| Banco di riferimento: dati di più prototipi, CSV o JSON con la colonna taratura o verifica; un dato, non codice | `<prototipi/banco.csv>`, se c'è |
+| Banco di riferimento: dati di più prototipi, CSV o JSON con la colonna taratura o verifica; per un banco generato, il comando che lo genera e i semi di taratura e di verifica; un dato, non codice | `<prototipi/banco.csv>`, se c'è |
 | Implementazione dopo LCA (OpenSpec) | `openspec/`, configurato da `modelli/openspec-config.yaml` |
 | Nota di passaggio | `HANDOFF.md` |
 
@@ -47,8 +47,17 @@ Dove stanno, nella specifica, le parti che la skill nomina.
 <Che cosa deve riuscire, da capo a fondo e con il modello di produzione,
 perché l'architettura si possa dire dimostrata. Esempio: «dalla sorgente al
 risultato finale, corretto contro i valori attesi, passando per approvazione
-ed esecuzione in produzione». Indica anche quali dati non servono a tarare e
-fanno da verifica, o quale prova reale ne fa le veci.>
+ed esecuzione in produzione». Dichiara anche:>
+
+- <Banco: quale, e quali classi di errore note copre con i suoi casi.>
+- <Ripetizioni per modello, e modello o modelli di produzione.>
+- <Soglia di ammissione, scritta qui o nel primo ESITO.md della prova.>
+- <Taratura e verifica: quali dati, o quali semi se il banco è generato,
+  servono a stimare e quali a controllare; un seme di verifica non serve mai
+  a tarare. Indica anche quale prova reale fa le veci della verifica, se c'è.>
+
+<Un banco più piccolo di quello di una condizione di successo è un rischio
+accettato da registrare in stato.md.>
 
 ## Stakeholder per le condizioni di successo
 

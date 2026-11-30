@@ -14,9 +14,10 @@
 nella lettura più severa.>
 
 - Ipotesi:
-- Dati di taratura: <cosa serve a stimare>
+- Dati di taratura: <cosa serve a stimare; per un banco generato, il seme>
 - Dati di verifica: <cosa serve a controllare; un controllo sui dati di
-  taratura si marca «in campione» e non conta per i traguardi>
+  taratura si marca «in campione» e non conta per i traguardi; per un banco
+  generato, un seme mai usato per tarare>
 - Prova del criterio: <se viene da una condizione di successo dell'utente:
   esito sulla fonte di riferimento (passa) e su un modello palesemente
   sbagliato (fallisce); altrimenti «non richiesta»>
@@ -56,7 +57,8 @@ Ambiente: <SO, Python, versioni esatte delle dipendenze, immagini dei container>
 ## Verifica indipendente
 
 <obbligatoria per voci con I = 3, verdetti che rivedono una decisione D
-esistente, esiti che toccano un principio; altrimenti «non richiesta»>
+esistente, esiti che toccano un principio, verdetti «smentita», verdetti che
+aprono una voce A o spostano una change nel piano; altrimenti «non richiesta»>
 
 - Revisore: <sottoagente, modello; per I = 3 umano o modello di un'altra famiglia, se `progetto.md` ne indica uno>; ha ricevuto ESITO fino a «Risultati» con la colonna esito vuota, codice, output
 - Verdetto del revisore: <…> — concorde | discorde

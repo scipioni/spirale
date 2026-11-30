@@ -8,13 +8,20 @@ Solo lettura e solo libreria standard (Python 3.10+). Si lancia dalla radice del
 
 Errori (uscita 1): contatore delle iterazioni diverso dalle voci di iterazione del diario; voce «evento» senza
 «Tocca:»; [da verificare] senza una voce Q aperta o un rischio accettato vicino; D o Q citata che non esiste;
-D del registro senza copertura riconoscibile; ESITO.md senza punti del criterio, senza esito di un punto, senza
-verdetto o, con la verifica indipendente, senza «Verdetto prima della verifica»; rischio accettato senza data
-o citato senza la sezione «Rischi accettati»; piano delle change incoerente (D non coperta né rinviata, D o Q
-inesistente, dipendenza verso una change che non viene prima, change archiviata che dipende da una non
-archiviata, voce Q aperta assegnata solo a change archiviate, stato sconosciuto).
-Avvisi: ciò che non si riesce a leggere, righe di backlog oltre i 200 caratteri, voci di diario né iterazione
-né evento, revisione di coerenza scaduta, più revisioni d'impegno in attesa, voci aperte in stato-archivio.md.
+D del registro senza copertura riconoscibile; condizione di successo CS-n senza misura né voce che la copra;
+ESITO.md senza punti del criterio, senza esito di un punto, senza verdetto o, con la verifica indipendente,
+senza «Verdetto prima della verifica»; rischio accettato senza data o citato senza la sezione «Rischi
+accettati»; voce Q chiusa come rischio accettato ma assente da quella sezione; contatore delle change
+archiviate diverso dal diario, oppure revisione di coerenza scaduta (più di tre change archiviate dall'ultima);
+piano delle change incoerente (D non coperta né rinviata, D o Q inesistente, dipendenza verso una change che
+non viene prima, change archiviata che dipende da una non archiviata, voce Q aperta assegnata solo a change
+archiviate, voce aperta con il cancello su una change archiviata o inesistente, cartella di una change
+presente ma «da fare» nel piano, stato sconosciuto).
+Avvisi: ciò che non si riesce a leggere, righe di backlog oltre i 200 caratteri e di piano oltre i 400,
+stato.md oltre 40 KB o con voci chiuse e domande decise da archiviare, voci di diario né iterazione né
+evento, revisione di coerenza dovuta alla terza change archiviata o superata per numero di iterazioni, voce A
+aperta senza cancello, change «in corso» senza cartella o archiviata con task da completare, più revisioni
+d'impegno in attesa, voci aperte in stato-archivio.md.
 La parte di giudizio (una change che usa ciò che nasce in una successiva, la qualità delle evidenze) resta
 alla revisione di coerenza.
 """
@@ -28,6 +35,11 @@ Q_APERTE = ("aperta", "in corso", "bloccata", "non conclusa")
 Q_TRACCIATE = Q_APERTE + ("rinviata",)  # una voce rinviata con il motivo tiene traccia dell'incertezza
 STATI_CHANGE = ("da fare", "in corso", "archiviata", "rinviata")
 RIGA_MAX = 200
+RIGA_MAX_PIANO = 400  # una riga del piano elenca D e Q: può essere più lunga di una del backlog
+STATO_MAX = 40_000  # byte di stato.md oltre i quali le voci chiuse e le domande decise vanno archiviate
+CHIUSE_MAX = 30  # righe Q chiuse che possono restare in stato.md
+U_DECISE_MAX = 10  # domande U decise che possono restare in stato.md
+REVISIONE_CHANGE = 3  # change archiviate dall'ultima revisione di coerenza che la rendono dovuta
 
 errori: list[str] = []
 avvisi: list[str] = []
@@ -103,7 +115,7 @@ def stato_q(cs: list[str]) -> str | None:
     for c in cs[2:]:
         c = pulisci(c).lower()
         for s in STATI_Q:
-            if c == s or re.match(rf"{s}\b[\s:(,—-]", c):
+            if c == s or re.match(rf"{s}\b[\s:(;,—-]", c):
                 return s
     return None
 
@@ -115,6 +127,24 @@ def voci_q(testo: str) -> dict[str, str]:
         if m:
             out[m.group(1)] = stato_q(celle(riga)) or "?"
     return out
+
+
+def righe_q(testo: str) -> list[tuple[str, list[str]]]:
+    return [(m.group(1), celle(riga)) for riga in testo.splitlines()
+            if (m := re.match(r"\|\s*\**(Q\d+)\**\s*\|", riga))]
+
+
+def priorita(cs: list[str]) -> str:
+    """A, B o C: la prima cella, dopo la questione, che inizia con la lettera (colonna «Pri.» di ogni tabella Q)."""
+    for c in cs[2:]:
+        if re.match(r"[ABC]\b", pulisci(c).upper()):
+            return pulisci(c).upper()[0]
+    return ""
+
+
+def riferimenti_change(testo: str) -> list[str]:
+    """Numeri e nomi tra apici inversi in un testo: «17», «`prova-completa`», «12 e 13»."""
+    return [m.group(1) or m.group(0) for m in re.finditer(r"\d+|`([^\x60]+)`", testo)]
 
 
 # ---------------------------------------------------------------- controlli
@@ -150,9 +180,18 @@ def controlla_diario(stato: str, diario: str) -> None:
         if re.search(r"·\s*evento\b", titolo) and not re.search(r"Tocca\s*:", corpo):
             errori.append(f"diario: evento senza «Tocca: …»: «{titolo[:80]}»")
     ultima = max((i for i, t in enumerate(titoli) if "revisione di coerenza" in t.lower()), default=-1)
-    archiviate = sum(1 for t in titoli[ultima + 1:] if "evento" in t.lower() and "archiviat" in t.lower())
-    if archiviate >= 3:
-        avvisi.append(f"revisione di coerenza scaduta: {archiviate} change archiviate dall'ultima revisione")
+    # «evento · change N `nome` archiviata» (modello dal 1.2) oppure il formato precedente «change N `nome` archiviata»
+    archiviate = sum(1 for t in titoli[ultima + 1:] if "archiviat" in t.lower() and re.search(r"change\s+\d+", t, re.I))
+    contatore = re.search(r"Change archiviate dall'ultima revisione di coerenza:\s*\**(\d+)", stato)
+    if contatore and int(contatore.group(1)) != archiviate:
+        errori.append(f"stato.md conta {contatore.group(1)} change archiviate dall'ultima revisione di coerenza, "
+                      f"il diario ne ha {archiviate}")
+    if archiviate > REVISIONE_CHANGE:
+        errori.append(f"revisione di coerenza scaduta: {archiviate} change archiviate dall'ultima revisione "
+                      f"(era dovuta alla terza)")
+    elif archiviate >= REVISIONE_CHANGE:
+        avvisi.append(f"revisione di coerenza scaduta: {archiviate} change archiviate dall'ultima revisione; "
+                      f"la prossima azione è la revisione, prima di proporre altre change")
     info.append(f"diario: {len(iterazioni)} iterazioni, {eventi} eventi")
 
 
@@ -203,6 +242,18 @@ def controlla_backlog(stato: str, archivio: str | None) -> dict[str, str]:
     if lunghe:
         avvisi.append(f"stato.md: {len(lunghe)} righe di backlog oltre {RIGA_MAX} caratteri "
                       f"({', '.join(lunghe[:12])}{', …' if len(lunghe) > 12 else ''})")
+    kb = len(stato.encode("utf-8")) / 1000
+    if kb > STATO_MAX / 1000:
+        avvisi.append(f"stato.md: {kb:.0f} KB oltre {STATO_MAX // 1000}: le voci chiuse e le domande decise "
+                      f"passano in stato-archivio.md")
+    chiuse = sorted((k for k, s in q.items() if s == "chiusa"), key=num)
+    if len(chiuse) > CHIUSE_MAX:
+        avvisi.append(f"stato.md: {len(chiuse)} voci chiuse ancora nel file (da {chiuse[0]} a {chiuse[-1]}): "
+                      f"passano in stato-archivio.md")
+    decise = sum(1 for riga in stato.splitlines()
+                 if re.match(r"\|\s*\**U\d+", riga) and re.search(r"\bdeci[ds]", riga, re.I))
+    if decise > U_DECISE_MAX:
+        avvisi.append(f"stato.md: {decise} domande U decise ancora nel file: passano in stato-archivio.md")
     if archivio is not None:
         qa = voci_q(archivio)
         doppie = sorted(set(qa) & set(q), key=num)
@@ -224,7 +275,7 @@ def registro_d(spec: str) -> dict[str, str]:
 
 
 COPERTURA = re.compile(
-    r"P-\d+|\bP\d+\b|principi|\bU\d+|utente|https?://|fonte|documentat|verificat|change|\x60[a-z0-9]+(-[a-z0-9]+)+\x60|"
+    r"P-\d+|\bP\d+\b|principi[oi]|\bU\d+|utente|https?://|fonte|documentat|verificat|change|\x60[a-z0-9]+(-[a-z0-9]+)+\x60|"
     r"prototip|\[documentato|\[verificato", re.I)
 
 
@@ -270,6 +321,33 @@ def controlla_citazioni(nome: str, testo: str, q: dict[str, str], d: dict[str, s
             errori.append(f"{nome}: cita {x}, che non è né nel backlog né in stato-archivio.md")
 
 
+def controlla_condizioni(spec: str, stato: str, q: dict[str, str]) -> None:
+    """Condizioni di successo numerate (CS-n): ognuna ha la misura nella sua riga, oppure una voce tracciata che la copre."""
+    condizioni = [(m.group(1), celle(riga)) for riga in spec.splitlines()
+                  if (m := re.match(r"\|\s*\**(CS\d+)\**\s*\|", riga))]
+    righe = righe_q(stato)
+    domande = [riga for riga in stato.splitlines() if re.match(r"\|\s*\**U\d+", riga)]
+    rischi = sezione(stato, "Rischi accettati") or ""
+    for ident, cs in condizioni:
+        misura = pulisci(" ".join(cs[3:])) if len(cs) > 3 else ""
+        if misura and not misura.startswith("<"):
+            continue
+        coperta = (any(ident in " ".join(c) and q.get(x) in Q_TRACCIATE for x, c in righe)
+                   or any(ident in riga for riga in domande) or ident in rischi)
+        if not coperta:
+            errori.append(f"{ident}: condizione di successo senza misura nella specifica né voce Q, domanda U "
+                          f"o rischio accettato che la copra")
+    if condizioni:
+        info.append(f"condizioni di successo: {len(condizioni)}")
+
+
+def controlla_rischi_voci(stato: str, rischi: set[str]) -> None:
+    """Una voce Q chiusa come rischio accettato è citata nella sezione «Rischi accettati»."""
+    for ident, cs in righe_q(stato):
+        if re.search(r"rischi[oi] accettat", " ".join(cs[2:]), re.I) and ident not in rischi:
+            errori.append(f"{ident}: chiusa come rischio accettato ma non è citata in «Rischi accettati»")
+
+
 def controlla_esiti(dir_p: Path, da: int) -> None:
     if not dir_p.is_dir():
         avvisi.append(f"prototipi: {dir_p} non trovato")
@@ -303,10 +381,15 @@ def controlla_esiti(dir_p: Path, da: int) -> None:
     info.append(f"ESITO.md controllati: {len(esiti)}")
 
 
-def controlla_piano(stato: str, q: dict[str, str], d: dict[str, str]) -> None:
+def controlla_piano(stato: str, q: dict[str, str], d: dict[str, str], dir_changes: Path | None = None) -> None:
     corpo = sezione(stato, "Implementazione")
     testa, righe = tabella(corpo or "")
     righe = [r for r in righe if any(pulisci(c) for c in r)]
+    lunghe = [m.group(1) for riga in (corpo or "").splitlines()
+              if (m := re.match(r"\|\s*(\d+)\s*\|", riga)) and len(riga) > RIGA_MAX_PIANO]
+    if lunghe:
+        avvisi.append(f"piano: {len(lunghe)} righe oltre {RIGA_MAX_PIANO} caratteri (change {', '.join(lunghe)}): "
+                      f"i dettagli delle voci Q stanno nelle tabelle delle voci")
     if not righe:
         info.append("piano delle change assente o vuoto (normale prima di LCA)")
         return
@@ -371,6 +454,48 @@ def controlla_piano(stato: str, q: dict[str, str], d: dict[str, str]) -> None:
     fatte = sum(c["stato"] == "archiviata" for c in piano)
     info.append(f"piano: {len(piano)} change, {fatte} archiviate; {len(d)} decisioni, {len(coperte & set(d))} coperte")
 
+    # cancelli: ogni voce A o B di «Dopo LCA» dice prima di quale change va chiusa
+    per_id = {c["id"]: c for c in piano}
+    per_nome = {c["nome"].lower(): c for c in piano}
+    for ident, cs in righe_q(sezione(stato, "Dopo LCA") or ""):
+        if stato_q(cs) not in Q_APERTE:
+            continue
+        bersagli = []
+        for m in re.finditer(r"\bprima\s+(?:di|dell[a]\b|del(?:le|i)?\b|entro\b)[^.;|\n]{0,40}?\bchanges?\s+"
+                             r"((?:\d+|`[^\x60]+`)(?:\s*(?:,|e)\s*(?:\d+|`[^\x60]+`))*)", " ".join(cs), re.I):
+            for x in riferimenti_change(m.group(1)):
+                c = per_id.get(x) or per_nome.get(x.lower())
+                if c is None:
+                    errori.append(f"{ident}: il cancello nomina la change «{x}», che non è nel piano")
+                else:
+                    bersagli.append(c)
+        if bersagli and all(c["stato"] == "archiviata" for c in bersagli):
+            errori.append(f"{ident} è aperta ma il suo cancello (change {', '.join(c['id'] for c in bersagli)}) "
+                          f"è archiviata")
+        elif not bersagli and priorita(cs) == "A":
+            avvisi.append(f"{ident}: priorità A aperta senza cancello (prima di quale change va chiusa)")
+
+    # cartelle delle change: «in corso» con la cartella, nessun task aperto nell'archivio
+    if dir_changes is not None and dir_changes.is_dir():
+        aperte = {p.name for p in dir_changes.iterdir() if p.is_dir() and p.name != "archive"}
+        dir_archivio = dir_changes / "archive"
+        fatte_dir = sorted(p for p in dir_archivio.iterdir() if p.is_dir()) if dir_archivio.is_dir() else []
+        nomi_fatte = {p.name.split("-", 3)[-1] for p in fatte_dir}
+        for c in piano:
+            chi = f"change {c['id']} {c['nome']}"
+            if c["stato"] == "da fare" and c["nome"] in aperte:
+                errori.append(f"{chi}: la cartella della change esiste ma nel piano è «da fare»")
+            elif c["stato"] == "in corso" and c["nome"] not in aperte | nomi_fatte:
+                avvisi.append(f"{chi}: «in corso» nel piano, ma la cartella della change manca")
+        for p in fatte_dir:
+            tasks = p / "tasks.md"
+            if not tasks.is_file():
+                continue
+            aperti = sum(1 for riga in tasks.read_text(encoding="utf-8", errors="replace").splitlines()
+                         if re.match(r"\s*[-*] \[ \]", riga))
+            if aperti:
+                avvisi.append(f"change archiviata {p.name}: {aperti} task senza segno di completamento")
+
 
 # ---------------------------------------------------------------- avvio
 
@@ -383,6 +508,7 @@ def main() -> int:
     ap.add_argument("--prototipi", default="prototipi", help="cartella dei prototipi")
     ap.add_argument("--prototipi-da", type=int, default=0, metavar="N",
                     help="controlla solo gli ESITO.md dei prototipi da N in poi (quelli scritti con i modelli nuovi)")
+    ap.add_argument("--openspec", default="openspec/changes", help="cartella delle change di OpenSpec, relativa alla radice")
     a = ap.parse_args()
     radice = Path(a.radice).resolve()
     aff = radice / a.affinamento
@@ -417,7 +543,10 @@ def main() -> int:
         prova("citazioni nella specifica", controlla_citazioni, "specifica", spec, q, d)
     if stato is not None:
         prova("citazioni in stato.md", controlla_citazioni, "stato.md", stato, q, d)
-        prova("piano delle change", controlla_piano, stato, q, d)
+        prova("piano delle change", controlla_piano, stato, q, d, radice / a.openspec)
+        prova("rischi accettati delle voci", controlla_rischi_voci, stato, rischi)
+    if spec is not None and stato is not None:
+        prova("condizioni di successo", controlla_condizioni, spec, stato, q)
     prova("ESITO.md", controlla_esiti, radice / a.prototipi, a.prototipi_da)
 
     for x in info:

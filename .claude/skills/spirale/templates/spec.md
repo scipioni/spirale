@@ -9,7 +9,11 @@
 <What the project does and for whom. What it produces.>
 
 **Success conditions**: <for each stakeholder, what must be true for the
-project to have succeeded.>
+project to have succeeded. Numbered, with their measure.>
+
+| # | For whom | Condition | Measure (test, bench, run P-NNN) or accepted risk |
+|---|---|---|---|
+| CS1 | | | |
 
 ## 1. Principles
 

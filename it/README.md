@@ -4,7 +4,7 @@ Un metodo per costruire la specifica di un progetto con un agente, verificando o
 
 [![Spirale: il metodo in una pagina](docs/spirale.svg)](docs/spirale.pdf)
 
-*Il metodo in una pagina: [PDF A4](docs/spirale.pdf) · [SVG](docs/spirale.svg) · [English](../README.md)*
+*Il metodo in una pagina: [PDF A4](docs/spirale.pdf) · [SVG](docs/spirale.svg) · con più dettaglio: [PDF A3](docs/spirale-a3.pdf) · [English](../README.md)*
 
 La procedura operativa è una skill per Claude Code, in `it/.claude/skills/spirale/` (versione italiana; quella inglese è in `.claude/skills/spirale/`): si copia nel proprio progetto, si compila `progetto.md` e si lancia con `/loop /spirale`. Vedi [Avvio su un nuovo progetto](#avvio-su-un-nuovo-progetto).
 

@@ -4,7 +4,7 @@ A method for building a project's specification with an agent, verifying every c
 
 [![Spirale: the method on one page](docs/spirale.svg)](docs/spirale.pdf)
 
-*The method on one page: [A4 PDF](docs/spirale.pdf) · [SVG](docs/spirale.svg) · [Italiano](it/README.md)*
+*The method on one page: [A4 PDF](docs/spirale.pdf) · [SVG](docs/spirale.svg) · with more detail: [A3 PDF](docs/spirale-a3.pdf) · [Italiano](it/README.md)*
 
 The operating procedure is a skill for Claude Code, in `.claude/skills/spirale/`: copy it into your project, fill in `project.md` and launch it with `/loop /spirale`. See [Starting on a new project](#starting-on-a-new-project).
 

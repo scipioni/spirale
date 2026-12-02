@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Builds the one-page schema of the method (A4 landscape) in English and
-Italian: docs/spirale.svg + .pdf and it/docs/spirale.svg + .pdf.
+Italian: docs/spirale.svg + .pdf and it/docs/spirale.svg + .pdf; and the richer
+one on A3 (a3.py): docs/spirale-a3.pdf and it/docs/spirale-a3.pdf, with the
+same version and date.
 Needs chromium for the PDFs:  python3 docs/schema/build.py"""
-import math, pathlib, subprocess, html
+import math, pathlib, subprocess, html, sys
+sys.dont_write_bytecode = True
+import a3
 
-# Bump these when the content of the schema changes.
+# Bump these when the content of the schemas changes: A4 and A3 share them.
 VERSION = "1.4"
 DATE = (2026, 12, 2)
 MONTHS = {"en": "January February March April May June July August September October November December".split(),
@@ -179,9 +183,12 @@ def panel_head(o, x, y, d, color):
     for i, f in enumerate(d["facts"]):
         o.append(rich(x, y + 58 + i * 14, f))
 
+def stamp_of(lang):
+    return f"{DATE[2]} {MONTHS[lang][DATE[1] - 1]} {DATE[0]}"
+
 def build(lang):
     t = T[lang]; o = []
-    stamp = f"{DATE[2]} {MONTHS[lang][DATE[1] - 1]} {DATE[0]}"
+    stamp = stamp_of(lang)
     o.append(f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}' height='{H}' role='img' aria-label='{e(t['title'])}: {e(t['tag'])}, v{VERSION}'>")
     o.append(f"<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#c4b5fd'/><stop offset='1' stop-color='{VIOLET}'/></linearGradient>"
              f"<marker id='ar' viewBox='0 0 10 10' refX='8' refY='5' markerWidth='4' markerHeight='4' orient='auto'><path d='M0 0L10 5L0 10z' fill='{VIOLET}'/></marker>"
@@ -370,3 +377,4 @@ for lang in T:
                     f"--print-to-pdf={base.with_suffix('.pdf')}", str(tmp)], check=True, capture_output=True)
     tmp.unlink()
     print(base.with_suffix(".pdf"))
+    print(*a3.render(lang, VERSION, stamp_of(lang), ROOT))

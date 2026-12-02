@@ -5,8 +5,8 @@ Needs chromium for the PDFs:  python3 docs/schema/build.py"""
 import math, pathlib, subprocess, html
 
 # Bump these when the content of the schema changes.
-VERSION = "1.3"
-DATE = (2026, 11, 30)
+VERSION = "1.4"
+DATE = (2026, 12, 2)
 MONTHS = {"en": "January February March April May June July August September October November December".split(),
           "it": "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()}
 
@@ -25,9 +25,9 @@ T = {
           facts=["**Question** which architecture holds?   **Proof** a throwaway prototype",
                  "**Writes** specification, journal, prototypes   **Does not touch** openspec/, product code"]),
   steps=[("1 · Choose", "the riskiest open question (Q) in the backlog: risk RE = P × I"),
-         ("2 · Fix the criterion", "hypothesis and success threshold, written before the run, never changed"),
+         ("2 · Fix the criterion", "threshold written before the run, never changed; reviewed first for a milestone"),
          ("3 · Gather evidence", "a minimal prototype, primary sources, or a comparison with the old system"),
-         ("4 · Judge and update", "each point yes or no, confirmed only if all are; independent check when it matters; decision (D) in the spec; one commit")],
+         ("4 · Judge and update", "each point yes or no, confirmed only if all are; independent check and its scope; decision (D) in the spec; one commit")],
   start="draft 1", lca="LCA", lca_sub=["spec", "ready"], back="back",
   legend=[("start", "draft 1: hypotheses marked [to verify]"), ("lco", "LCO milestone"),
           ("rev", "commitment review: every 5 turns, or 3 changes after LCA, the person confirms")],
@@ -35,7 +35,7 @@ T = {
           facts=["**Question** what must this change do?   **Proof** scenarios checked by the tests",
                  "**Writes** openspec/, product code   **Does not touch** scope, principles, decisions D"]),
   chain=["plan", "proposal", "specs", "design", "code", "archive"], each="for every change in the plan",
-   rows=[("Plan", "ordered list of changes in state.md: each one says which D and Q it covers; kept coherent at every review and before each proposal; the person confirms it"),
+   rows=[("Plan", "ordered list of changes in state.md: each one says which D, Q and success conditions it covers; kept coherent at every review and before each proposal; the person confirms it"),
          ("Proposal", "cites the D, P and Q it implements; does not reopen proven choices"),
          ("Specs", "requirements and scenarios a test can check"),
          ("Design", "takes the choices from the specification and the OUTCOME.md files, cited"),
@@ -79,9 +79,9 @@ T = {
           facts=["**Domanda** quale architettura regge?   **Prova** un prototipo usa e getta",
                  "**Scrive** specifica, diario, prototipi   **Non tocca** openspec/, codice del prodotto"]),
   steps=[("1 · Scegli", "la questione aperta (Q) più rischiosa del backlog: rischio RE = P × I"),
-         ("2 · Fissa il criterio", "ipotesi e soglia di successo, scritte prima di eseguire, mai cambiate dopo"),
+         ("2 · Fissa il criterio", "soglia scritta prima di eseguire, mai cambiata; rivista prima per un traguardo"),
          ("3 · Raccogli l'evidenza", "un prototipo minimo, fonti primarie o il confronto con il sistema da replicare"),
-         ("4 · Giudica e aggiorna", "punti sì o no, confermata solo se tutti sì; verifica indipendente quando pesa; decisione (D) nella specifica; un commit")],
+         ("4 · Giudica e aggiorna", "punti sì o no, confermata solo se tutti sì; verifica indipendente e sua portata; decisione (D) nella specifica; un commit")],
   start="bozza 1", lca="LCA", lca_sub=["specifica", "pronta"], back="ritorno",
   legend=[("start", "bozza 1: ipotesi marcate [da verificare]"), ("lco", "traguardo LCO"),
           ("rev", "revisione d'impegno: ogni 5 giri, o ogni 3 change dopo LCA, la persona conferma")],
@@ -89,7 +89,7 @@ T = {
           facts=["**Domanda** cosa deve fare questa change?   **Prova** scenari verificati dai test",
                  "**Scrive** openspec/, codice del prodotto   **Non tocca** scopo, principi, decisioni D"]),
   chain=["piano", "proposta", "specifiche", "design", "codice", "archivio"], each="per ogni change del piano",
-   rows=[("Piano", "elenco ordinato delle change in stato.md: ognuna dice quali D e Q copre; mantenuto coerente a ogni revisione e prima di ogni proposta; lo conferma la persona"),
+   rows=[("Piano", "elenco ordinato delle change in stato.md: ognuna dice quali D, Q e condizioni di successo copre; mantenuto coerente a ogni revisione e prima di ogni proposta; lo conferma la persona"),
         ("Proposta", "cita le D, i P e le Q che implementa; non riapre scelte già provate"),
         ("Specifiche", "requisiti e scenari che un test può verificare"),
         ("Design", "riprende le scelte dalla specifica e dagli ESITO.md, citandoli"),

@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.3, 2026-11-30.
+Method version 1.4, 2026-12-02.
 
 Each invocation runs **one complete iteration** and leaves the repository
 consistent, so the loop can be interrupted and resumed at any time. Do not ask
@@ -74,7 +74,8 @@ Recorded at the top of `state.md` and reassessed at every coherence review.
      `partial` if every failed point is an accepted risk; and at least one
      check on data not used for calibration, or a real-world run, or else an
      accepted risk; a run on a bench smaller than a success condition's is
-     an accepted risk;
+     an accepted risk; the verdict counts for the milestone only with full
+     scope (step 6): with a scope limit it counts as `partial`;
   5. the user has confirmed the latest commitment review.
 
 Every unmet criterion must have a backlog entry or a U question that closes
@@ -105,12 +106,15 @@ allows. The two sides meet in `state.md`:
 
 - **Change plan** (section "Implementation"): the ordered list of changes that
   build the architecture, each with the D and Q it covers. Every decision D is
-  in at least one change or is deferred with the reason. The plan is
+  in at least one change or is deferred with the reason; every success
+  condition sits in the change that measures it on the product (the plan
+  row cites its code, or the condition's measure names the change or one
+  of its Q entries), or is an accepted risk. The plan is
   **coherent** when every change uses only what it and the changes it depends
   on build, and every open entry Q sits in the change that writes the code it
   touches. It is checked when the plan is written, at every coherence review
   and before proposing each change (proposal rule in
-  `templates/openspec-config.yaml`). The mechanical part (D covered, cited Q
+  `templates/openspec-config.yaml`). The mechanical part (D and success conditions covered, cited Q
   entries exist, dependencies point to earlier changes with no cycles, no
   archived change depends on one still to do) is done by the check script
   named in `project.md`.
@@ -121,7 +125,18 @@ allows. The two sides meet in `state.md`:
   confirmation.
 - A change that meets a technical uncertainty opens an entry in "After LCA"
   that names the change and asks for one iteration (`/spirale <entry>`): the
-  usual steps, and the change's design cites the `OUTCOME.md`.
+  usual steps, and the change's design cites the `OUTCOME.md`. Even when
+  the measurement runs on the change's code, the iteration has its own
+  journal entry and its own commit, before the commit that archives the
+  change.
+- **The change of the run.** The change that carries the run of a milestone
+  (IOC, or the LCA of an increment) contains only the run: bench, criterion,
+  measures. Fixes to the product and leftovers of earlier changes go in a
+  consolidation change that comes before it. The criterion is written with
+  the product frozen, and `OUTCOME.md` records the commit; if the run
+  fails, the fix is another change and the run is repeated with new
+  validation data. The check script warns when a change not yet archived
+  gathers more than five open Q entries: split it.
 - **After LCA the counter keeps the pace**: "Changes archived since the last
   coherence review", at the top of `state.md`. The archiving event adds one
   to it; the coherence review resets it. At the third change the check
@@ -218,6 +233,24 @@ reading. A check on calibration data is "in-sample" and does not count for
 the milestones. A criterion taken from a success condition must first pass on
 the reference source and fail on a plainly wrong model; if not, U question.
 
+Calibration and validation are kept apart for the **cases** and for the
+**examiner** too. If the measurement uses the same tasks you calibrated on
+and only the data change, say so: the verdict holds for new data, not for
+new tasks. What judges (expected values, simulated person, judging script)
+stays the same between calibration and measurement; if you change it, at
+least one repetition of the measurement uses the original.
+
+**Criterion review.** The reviewer of step 6 arrives when the run is done,
+when a flaw in the criterion costs a repetition. When the run counts for a
+milestone (LCA 4, IOC, the measure of a success condition) or the entry has
+priority A or `I = 3`, before running launch a fresh subagent with
+`OUTCOME.md` up to the criterion and ask it what would make the criterion
+pass wrongly: a check that cannot fail, validation cases already used to
+calibrate, a changed examiner, a sample too small for the threshold. Fix
+the criterion before running, or write the limit in the "Scope" line of the
+verdict; record in `OUTCOME.md` what it found. After the first run the
+criterion is not touched again.
+
 ### 3. Studying the reference (if relevant)
 
 Read `reference.md` and **respect its limits**. In any case:
@@ -264,7 +297,9 @@ Decide with `criteria.md`.
   Prototypes and product tests read it, they do not copy it. If the bench is
   generated from a seed, the calibration seeds and the validation seeds are
   the ones declared in `project.md`, and a validation seed is never used to
-  calibrate.
+  calibrate. A validation seed whose measure you have read is spent: for
+  later runs it counts as calibration. The seed register of `project.md`
+  gives the use and the run of every seed, and you update it on closing.
 - **External services** in containers defined in the prototype folder. Nothing
   is left running at the end of the iteration.
 - **Time-boxed**: at most 3 different approaches. If none works the verdict is
@@ -297,11 +332,23 @@ priority A or moves a change in the plan; optional otherwise. First write in
 and give it `OUTCOME.md` up to and including "Results" with the result
 column empty, the code and the output, **not your verdict**. Ask it which
 verdict follows from the output and the flaw that would overturn it (a case
-not tested, a check that cannot fail). For `I = 3` the reviewer is a human
+not tested, a check that cannot fail), and what the verdict, even if right
+to the letter, does not prove. For `I = 3` the reviewer is a human
 or a model from a different family, if `project.md` names one. Record in
 `OUTCOME.md`, section "Independent check", the reviewer's verdict, the flaws
 found, what changed and how you resolved a disagreement. An unresolved
 disagreement turns the verdict into `partial`.
+
+**Scope of the verdict.** The flaws the reviewer finds are of two kinds. A
+**counting** flaw (a wrong number, a script that checks less than it
+claims) is fixed and recorded. A **scope** flaw says the run proves less
+than the question asks: same cases to calibrate and to validate, a changed
+examiner, fixes tested outside the product, a sample at the edge of the
+threshold. Either you repeat the measurement without it, or you write it
+in the "Scope" line of the verdict and open the Q entry that closes it. A
+reviewer in agreement is not enough: a verdict with a scope limit, for a
+milestone or for the measure of a success condition, counts as `partial`
+until the entry is closed or the user accepts the risk.
 
 ### 7. Updating the specification and closing
 
@@ -333,7 +380,7 @@ Then close:
    entries, the counters of iterations and of iterations without progress
    (reset it if the specification improved), milestones if they changed; if
    the iteration is a coherence review, reset the counter of archived
-   changes.
+   changes; the seed register of `project.md`, if the run used a seed.
 2. `journal.md`: one appended entry (template in `templates/journal.md`).
 3. The extra closing steps of `project.md`.
 4. `git status --short`: all expected files must be there, including the
@@ -368,8 +415,9 @@ At the cadence of step 1, instead of a question:
 5. **Commitment review**: write `reviews/R<NN>.md` (template in
    `templates/review.md`), one page for the user, with the measures (lines
    and bytes of the specification and of `state.md` against the previous
-   review; independent checks: how many in agreement, how many with flaws
-   found). In `state.md` the line
+   review; independent checks: how many in agreement, how many with
+   counting flaws, how many with scope limits; criterion reviews: how many
+   fixed the criterion before the run). In `state.md` the line
    "Last confirmed commitment review" is updated by the user, or by you when
    they confirm in this session.
 

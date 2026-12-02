@@ -44,7 +44,8 @@ Le prime 5 voci aperte per esposizione al rischio.
 |---|---|---|
 | Specifica: righe, byte | | |
 | `stato.md`: righe, byte | | |
-| Verifiche indipendenti: concordi, con difetti trovati | | |
+| Verifiche indipendenti: concordi, con difetti di conteggio, con limiti di portata | | |
+| Revisioni del criterio: fatte, con il criterio corretto prima di eseguire | | |
 | Condizioni di successo: misurate, con rischio accettato, scoperte | | |
 
 ## Proposta per il prossimo giro

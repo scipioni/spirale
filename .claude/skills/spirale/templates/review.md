@@ -43,7 +43,8 @@ The top 5 open entries by risk exposure.
 |---|---|---|
 | Specification: lines, bytes | | |
 | `state.md`: lines, bytes | | |
-| Independent checks: in agreement, with flaws found | | |
+| Independent checks: in agreement, with counting flaws, with scope limits | | |
+| Criterion reviews: done, with the criterion fixed before the run | | |
 | Success conditions: measured, with an accepted risk, uncovered | | |
 
 ## Proposal for the next turn

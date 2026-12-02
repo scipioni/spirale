@@ -23,6 +23,8 @@ rules:
     - "Prima di scrivere la proposta lo script di controllo non deve dare l'avviso «revisione di coerenza scaduta»: se lo dà, la prossima azione è la revisione di coerenza della skill spirale"
     - "Una voce Q di priorità B si chiude solo con un'evidenza (ESITO.md o fonte) o si rinvia con il motivo; una voce C può chiudersi nel design della change. Ogni voce chiusa per annotazione ha la sua riga nel diario"
     - Elencare le domande U che la change lascia aperte e le scelte provvisorie che adotta
+    - "Citare le condizioni di successo (CS-n) che la change misura sul prodotto; la riga del piano le riporta"
+    - "La change che porta la prova di un traguardo (IOC, LCA di un incremento) contiene solo la prova: banco, criterio, misure. Correzioni al prodotto e residui di altre change stanno in una change di consolidamento che la precede; il criterio si scrive a prodotto congelato. Se la riga del piano raccoglie più di cinque voci Q aperte, fermarsi e dividerla"
   specs:
     - Un requisito descrive un comportamento verificabile da un test, non sceglie l'architettura
   design:
@@ -39,6 +41,6 @@ operations:
   archive:
     guidance:
       - "Prima di archiviare: confrontare ogni D citata dalla change con il codice scritto e aggiornare la riga D dove differisce; piano delle change e voci Q aggiornati in stato.md, nuove D nel registro; ciò che entra nella specifica porta il marcatore ([da verificare] con una voce Q, o la fonte)"
-      - "Prima di archiviare: nessun task senza segno di completamento, o i task aperti passano come task a una change nominata, con la sua voce Q; le voci Q chiuse e le domande U decise passano in stato-archivio.md; la copertura del prodotto in parita.md si aggiorna, se c'è un riferimento"
+      - "Prima di archiviare: nessun task senza segno di completamento, o i task aperti passano come task a una change nominata, con la sua voce Q (la successiva che tocca lo stesso codice o una di consolidamento, non la change della prova di un traguardo); le voci Q chiuse e le domande U decise passano in stato-archivio.md; la copertura del prodotto in parita.md si aggiorna, se c'è un riferimento"
       - "Dopo l'archiviazione: una voce «evento» nel diario dell'affinamento, con «Tocca: …» e le scelte provvisorie implementate; il contatore «Change archiviate dall'ultima revisione di coerenza» in stato.md aumenta di uno"
       - "Alla terza change archiviata dall'ultima revisione di coerenza la prossima azione è la revisione di coerenza della skill spirale, prima di proporre altre change: dalla quarta lo script di controllo dà errore"

@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.3, 2026-11-30.
+Metodo versione 1.4, 2026-12-02.
 
 Ogni invocazione esegue **una sola iterazione** completa e lascia il repository
 coerente, così il ciclo si può interrompere e riprendere in qualunque momento.
@@ -76,7 +76,9 @@ Registrati in testa a `stato.md` e rivalutati a ogni revisione di coerenza.
      `confermata`, o `parziale` se ogni punto fallito è un rischio accettato;
      e almeno una verifica su dati non usati per tarare, o una prova reale,
      oppure un rischio accettato; una prova su un banco più piccolo di
-     quello di una condizione di successo è un rischio accettato;
+     quello di una condizione di successo è un rischio accettato; il
+     verdetto conta per il traguardo solo con la portata piena (passo 6):
+     con un limite di portata vale `parziale`;
   5. l'utente ha confermato l'ultima revisione d'impegno.
 
 Ogni criterio non soddisfatto deve avere una voce di backlog o una domanda U
@@ -107,12 +109,15 @@ OpenSpec (`openspec/`), fuori da questa skill, fin dove lo consente
 
 - **Piano delle change** (sezione «Implementazione»): elenco ordinato delle
   change che realizzano l'architettura, ognuna con le D e le Q che copre. Ogni
-  decisione D sta in almeno una change oppure è rinviata con il motivo. Il
+  decisione D sta in almeno una change oppure è rinviata con il motivo; ogni
+  condizione di successo sta nella change che la misura sul prodotto (la
+  riga del piano cita la sua sigla, o la misura della condizione nomina la
+  change o una sua voce Q), oppure è un rischio accettato. Il
   piano è **coerente** quando ogni change usa solo ciò che costruiscono lei e
   le change da cui dipende, e ogni voce Q aperta sta nella change che scrive
   il codice che tocca. Si controlla quando si scrive il piano, a ogni
   revisione di coerenza e prima di proporre ogni change (regola della
-  proposta in `modelli/openspec-config.yaml`). La parte meccanica (D
+  proposta in `modelli/openspec-config.yaml`). La parte meccanica (D e condizioni di successo
   coperte, voci Q citate esistenti, dipendenze verso change precedenti e
   senza cicli, nessuna change archiviata che dipende da una da fare) la fa
   lo script di controllo indicato in `progetto.md`.
@@ -123,7 +128,17 @@ OpenSpec (`openspec/`), fuori da questa skill, fin dove lo consente
   conferma dell'utente.
 - Una change che incontra un'incertezza tecnica apre una voce in «Dopo LCA»
   che nomina la change e chiede un'iterazione (`/spirale <voce>`): passi di
-  sempre, e il design della change cita l'`ESITO.md`.
+  sempre, e il design della change cita l'`ESITO.md`. Anche quando la
+  misura si fa sul codice della change, l'iterazione ha la sua voce nel
+  diario e il suo commit, prima del commit che archivia la change.
+- **La change della prova.** La change che porta la prova di un traguardo
+  (IOC, o il LCA di un incremento) contiene solo la prova: banco, criterio,
+  misure. Le correzioni al prodotto e i residui delle change precedenti
+  stanno in una change di consolidamento che la precede. Il criterio si
+  scrive a prodotto congelato, e l'`ESITO.md` annota il commit; se la prova
+  fallisce, la correzione è un'altra change e la prova si ripete con dati
+  di verifica nuovi. Lo script di controllo avvisa quando una change non
+  ancora archiviata raccoglie più di cinque voci Q aperte: si divide.
 - **Il ritmo dopo LCA lo tiene il contatore** «Change archiviate
   dall'ultima revisione di coerenza» in testa a `stato.md`: l'evento di
   archiviazione lo aumenta di uno, la revisione di coerenza lo azzera.
@@ -218,6 +233,24 @@ dati di taratura è «in campione» e non conta per i traguardi. Un criterio
 tratto da una condizione di successo deve prima passare sulla fonte di
 riferimento e fallire su un modello palesemente sbagliato; se no, domanda U.
 
+La separazione tra taratura e verifica vale anche per i **casi** e per
+l'**esaminatore**. Se la misura usa gli stessi compiti su cui hai tarato e
+cambia solo i dati, dichiaralo: il verdetto vale per dati nuovi, non per
+compiti nuovi. Ciò che giudica (golden, persona simulata, script di
+giudizio) resta lo stesso tra taratura e misura; se lo cambi, almeno una
+ripetizione della misura usa l'originale.
+
+**Revisione del criterio.** Il revisore del passo 6 arriva a prova fatta,
+quando un difetto del criterio costa una ripetizione. Quando la prova conta
+per un traguardo (LCA 4, IOC, la misura di una condizione di successo) o la
+voce è di priorità A o ha `I = 3`, prima di eseguire lancia un sottoagente
+nuovo con `ESITO.md` fino al criterio e chiedigli che cosa lo farebbe
+passare a torto: un controllo che non può fallire, casi di verifica già
+usati per tarare, un esaminatore cambiato, un campione troppo piccolo per la
+soglia. Correggi il criterio prima di eseguire, oppure scrivi il limite
+nella riga «Portata» del verdetto; annota in `ESITO.md` che cosa ha trovato.
+Dopo la prima esecuzione il criterio non si tocca più.
+
 ### 3. Studio del riferimento (se pertinente)
 
 Leggi `riferimento.md` e **rispetta i suoi limiti**. In ogni caso:
@@ -263,6 +296,9 @@ Decidi con `criteri.md`.
   Prototipi e test del prodotto lo leggono, non lo ricopiano. Se il banco è
   generato da un seme, i semi di taratura e di verifica sono quelli
   dichiarati in `progetto.md`, e un seme di verifica non serve mai a tarare.
+  Un seme di verifica di cui hai letto la misura è consumato: per le prove
+  successive vale come taratura. Il registro dei semi di `progetto.md` dice
+  per ogni seme l'uso e la prova, e lo aggiorni alla chiusura.
 - **Servizi esterni** in container definiti nella cartella del prototipo. A
   fine iterazione non resta nulla in esecuzione.
 - **Tempo limitato**: al massimo 3 approcci diversi. Se nessuno funziona il
@@ -295,12 +331,25 @@ facoltativa negli altri casi. Prima scrivi in `ESITO.md` il tuo «Verdetto prima
 Poi lancia un sottoagente nuovo dandogli `ESITO.md` fino a «Risultati»
 compreso con la colonna esito vuota, il codice e l'output, **non il tuo
 verdetto**. Chiedigli quale verdetto segue dall'output e il difetto che lo
-rovescerebbe (caso non provato, controllo che non può fallire). Per `I = 3`
+rovescerebbe (caso non provato, controllo che non può fallire), e che cosa
+il verdetto, anche se giusto alla lettera, non dimostra. Per `I = 3`
 il revisore è un umano o un modello di un'altra famiglia, se `progetto.md`
 ne indica uno. Annota in `ESITO.md`, sezione «Verifica indipendente», il
 verdetto del revisore, i difetti trovati, cosa è cambiato e come hai
 risolto un disaccordo. Un disaccordo non risolto porta il verdetto a
 `parziale`.
+
+**Portata del verdetto.** I difetti che il revisore trova sono di due
+specie. Un difetto di **conteggio** (un numero sbagliato, uno script che
+controlla meno di quanto dichiara) si corregge e si annota. Un difetto di
+**portata** dice che la prova dimostra meno di quanto chiede la domanda:
+stessi casi per tarare e per verificare, esaminatore cambiato, correzioni
+provate fuori dal prodotto, campione al limite della soglia. O ripeti la
+misura togliendolo, oppure lo scrivi nella riga «Portata» del verdetto e
+apri la voce Q che lo chiude. Un revisore concorde non basta: un verdetto
+con un limite di portata, per un traguardo o per la misura di una
+condizione di successo, vale `parziale` finché la voce non è chiusa o
+l'utente non accetta il rischio.
 
 ### 7. Aggiornamento della specifica e chiusura
 
@@ -330,7 +379,8 @@ Poi chiudi:
 1. `stato.md`: stato della voce (`chiusa`, `bloccata`, `non conclusa`), nuove
    voci, contatore delle iterazioni e di quelle senza progressi (azzeralo se
    la specifica è migliorata), traguardi se sono cambiati; se l'iterazione è
-   una revisione di coerenza, azzera il contatore delle change archiviate.
+   una revisione di coerenza, azzera il contatore delle change archiviate;
+   il registro dei semi di `progetto.md`, se la prova ne ha usato uno.
 2. `diario.md`: una voce in coda (modello in `modelli/diario.md`).
 3. Passi di chiusura aggiuntivi di `progetto.md`.
 4. `git status --short`: devono esserci tutti i file attesi, specifica
@@ -365,7 +415,9 @@ Alla cadenza del passo 1, al posto di una questione:
 5. **Revisione d'impegno**: scrivi `revisioni/R<NN>.md` (modello in
    `modelli/revisione.md`), una pagina per l'utente, con le misure (righe e
    byte della specifica e di `stato.md` rispetto alla revisione precedente;
-   verifiche indipendenti: quante concordi, quante con difetti trovati). In
+   verifiche indipendenti: quante concordi, quante con difetti di conteggio,
+   quante con limiti di portata; revisioni del criterio: quante l'hanno
+   corretto prima dell'esecuzione). In
    `stato.md` la riga
    «Ultima revisione d'impegno confermata» la aggiorna l'utente, o tu quando
    conferma in questa sessione.

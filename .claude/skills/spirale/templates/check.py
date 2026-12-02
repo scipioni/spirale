@@ -4,20 +4,23 @@
 Read-only and standard library only (Python 3.10+). Run it from the project root:
 
     python3 .claude/skills/spirale/templates/check.py [--root DIR] [--spec FILE]
-        [--spirale DIR] [--prototypes DIR] [--prototypes-from N]
+        [--spirale DIR] [--prototypes DIR] [--prototypes-from N] [--journal-from YYYY-MM-DD] [--project FILE]
 
 Errors (exit 1): iteration counter different from the iteration entries of the journal; "event" entry without
 "Touches:"; [to verify] without an open Q entry or an accepted risk nearby; cited D or Q that does not exist;
 D in the decision log with no recognizable backing; success condition CS-n without a measure nor an entry
-covering it; OUTCOME.md without criterion points, without the result of a point, without a verdict or, with the
-independent check, without "Verdict before the check"; accepted risk without a date or cited without the
+covering it or, with the change plan, without a change that measures it on the product nor an accepted risk;
+OUTCOME.md without criterion points, without the result of a point, without a verdict or, with the
+independent check, without "Verdict before the check" or without the "Scope" line; validation seed of an
+OUTCOME.md also used to calibrate, absent from the seed register of project.md or already used by an earlier
+run; accepted risk without a date or cited without the
 "Accepted risks" section; Q entry closed as an accepted risk but absent from that section; counter of archived
 changes different from the journal, or coherence review overdue (more than three changes archived since the
 last one); incoherent change plan (D neither covered nor deferred, D or Q that does not exist, dependency on a
 change that does not come earlier, archived change that depends on one not archived, open Q entry assigned
 only to archived changes, open entry whose gate is an archived or unknown change, folder of a change present
 but "to do" in the plan, unknown status).
-Warnings: what cannot be read, backlog rows over 200 characters and plan rows over 400, state.md over 40 KB or
+Warnings: what cannot be read, a change not yet archived with more than five open Q entries, state.md over 40 KB or
 with closed entries and decided questions to archive, journal entries that are neither iteration nor event,
 coherence review due at the third archived change or overdue by iteration count, open A entry without a gate,
 change "in progress" without its folder or archived with tasks to complete, more than one pending commitment
@@ -34,12 +37,11 @@ Q_STATUSES = ("unresolved", "in progress", "open", "closed", "blocked", "deferre
 Q_OPEN = ("open", "in progress", "blocked", "unresolved")
 Q_TRACKED = Q_OPEN + ("deferred",)  # an entry deferred with the reason keeps track of the uncertainty
 CHANGE_STATUSES = ("to do", "in progress", "archived", "deferred")
-MAX_ROW = 200
-MAX_PLAN_ROW = 400  # a plan row lists D and Q: it may be longer than a backlog row
 STATE_MAX = 40_000  # bytes of state.md beyond which closed entries and decided questions go to the archive
 CLOSED_MAX = 30  # closed Q rows that may stay in state.md
 DECIDED_MAX = 10  # decided U questions that may stay in state.md
 REVIEW_CHANGES = 3  # changes archived since the last coherence review that make it due
+ENTRIES_MAX = 5  # open Q entries a change not yet archived may gather before it is split
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -150,7 +152,7 @@ def change_refs(text: str) -> list[str]:
 # ---------------------------------------------------------------- checks
 
 
-def check_journal(state: str, journal: str) -> None:
+def check_journal(state: str, journal: str, start: str = "") -> None:
     m = re.search(r"Iterations run:\s*\**(\d+)", state)
     if not m:
         warnings.append('state.md: line "Iterations run: N" not found')
@@ -162,8 +164,8 @@ def check_journal(state: str, journal: str) -> None:
             iterations.append(int(it.group(1)))
         elif re.search(r"·\s*event\b", t):
             events += 1
-        else:
-            other.append(t[3:].strip())
+        elif (date := re.match(r"## (\d{4}-\d{2}-\d{2})", t)) is None or date.group(1) >= start:
+            other.append(t[3:].strip())  # entries before --journal-from keep the format of their time
     if m and int(m.group(1)) != len(iterations):
         errors.append(f"state.md counts {m.group(1)} iterations, the journal has {len(iterations)} entries")
     doubles = sorted({n for n in iterations if iterations.count(n) > 1})
@@ -237,11 +239,6 @@ def check_risks(state: str) -> set[str]:
 
 def check_backlog(state: str, archive: str | None) -> dict[str, str]:
     q = q_entries(state)
-    long_rows = [m.group(1) for line in state.splitlines()
-                 if (m := re.match(r"\|\s*\**(Q\d+)", line)) and len(line) > MAX_ROW]
-    if long_rows:
-        warnings.append(f"state.md: {len(long_rows)} backlog rows over {MAX_ROW} characters "
-                        f"({', '.join(long_rows[:12])}{', …' if len(long_rows) > 12 else ''})")
     kb = len(state.encode("utf-8")) / 1000
     if kb > STATE_MAX / 1000:
         warnings.append(f"state.md: {kb:.0f} KB over {STATE_MAX // 1000}: closed entries and decided questions "
@@ -348,7 +345,32 @@ def check_risk_entries(state: str, risks: set[str]) -> None:
             errors.append(f"{ident}: closed as an accepted risk but not cited in \"Accepted risks\"")
 
 
-def check_outcomes(proto_dir: Path, start: int) -> None:
+SEEDS = re.compile(r"\bseeds?\s*=?\s*(\d+(?:\s*(?:,|and)\s*\d+)*)", re.I)
+
+
+def seeds(text: str) -> set[str]:
+    return {n for group in SEEDS.findall(text) for n in re.findall(r"\d+", group)}
+
+
+def seed_register(project: str | None) -> list[tuple[str, str, set[int]]] | None:
+    """Rows of the "Seed register" of project.md: seed, use, numbers of the runs P-NNN."""
+    body = section(project or "", "Seed register")
+    if body is None:
+        return None
+    _, rows = table(body)
+    return [(s, clean(r[1]).lower(), {int(n) for n in re.findall(r"P-0*(\d+)", r[2])})
+            for r in rows if len(r) >= 3 for s in re.findall(r"\d+", clean(r[0]))]
+
+
+def list_item(body: str, start: str) -> str:
+    """Text of the list item that begins with the given label, up to the next item."""
+    for item in re.split(r"\n(?=\s*[-*] )", body):
+        if re.match(rf"\s*[-*]\s*\**{start}", item, re.I):
+            return item.split("\n\n")[0].split("\n|")[0]
+    return ""
+
+
+def check_outcomes(proto_dir: Path, start: int, register: list[tuple[str, str, set[int]]] | None = None) -> None:
     if not proto_dir.is_dir():
         warnings.append(f"prototypes: {proto_dir} not found")
         return
@@ -378,18 +400,30 @@ def check_outcomes(proto_dir: Path, start: int) -> None:
             m = re.search(r"Verdict before the check\**\s*:\s*(.*)", verdict or "")
             if not m or clean(m.group(1)) in ("", "—", "-") or m.group(1).lstrip().startswith("<"):
                 errors.append(f'{name}: independent check without "Verdict before the check"')
+            m = re.search(r"Scope\**\s*:\s*(.*)", verdict or "")
+            if not m or not clean(m.group(1)) or m.group(1).lstrip().startswith("<"):
+                errors.append(f'{name}: independent check without the "Scope" line of the verdict (full or limited)')
+        validation, calibration = seeds(list_item(crit, "Validation data")), seeds(list_item(crit, "Calibration data"))
+        for s in sorted(validation & calibration, key=int):
+            errors.append(f"{name}: seed {s} is both a calibration and a validation seed")
+        if register is not None:
+            n = num(p.parent.name[:4])
+            for s in sorted(validation, key=int):
+                earlier = sorted({x for seed, _, runs in register if seed == s for x in runs if x < n})
+                if earlier:
+                    errors.append(f"{name}: validation seed {s} was already used by P-{earlier[0]:03d}: for this "
+                                  f"run it counts as calibration")
+                elif not any(seed == s and "validation" in use and n in runs for seed, use, runs in register):
+                    errors.append(f"{name}: validation seed {s} is not in the seed register of project.md "
+                                  f"as validation of P-{n:03d}")
     info.append(f"OUTCOME.md checked: {len(outcomes)}")
 
 
-def check_plan(state: str, q: dict[str, str], d: dict[str, str], changes_dir: Path | None = None) -> None:
+def check_plan(state: str, q: dict[str, str], d: dict[str, str], changes_dir: Path | None = None,
+               spec: str | None = None) -> None:
     body = section(state, "Implementation")
     head, rows = table(body or "")
     rows = [r for r in rows if any(clean(c) for c in r)]
-    long_rows = [m.group(1) for line in (body or "").splitlines()
-                 if (m := re.match(r"\|\s*(\d+)\s*\|", line)) and len(line) > MAX_PLAN_ROW]
-    if long_rows:
-        warnings.append(f"plan: {len(long_rows)} rows over {MAX_PLAN_ROW} characters (changes {', '.join(long_rows)}): "
-                        f"the details of the Q entries stay in the entry tables")
     if not rows:
         info.append("change plan missing or empty (normal before LCA)")
         return
@@ -448,6 +482,25 @@ def check_plan(state: str, q: dict[str, str], d: dict[str, str], changes_dir: Pa
         if q.get(x) == "open" and all(plan[i]["status"] == "archived" for i in idx):
             errors.append(f"plan: {x} is open but assigned only to archived changes "
                           f"({', '.join(plan[i]['id'] for i in idx)})")
+    for c in plan:
+        if c["status"] in ("to do", "in progress"):
+            own = sorted((x for x in expand(c["covers"], "Q") if q.get(x) in Q_OPEN), key=num)
+            if len(own) > ENTRIES_MAX:
+                warnings.append(f"change {c['id']} {c['name']}: {len(own)} open Q entries ({', '.join(own)}), over "
+                                f"{ENTRIES_MAX}: split it, or move fixes and leftovers to a consolidation change")
+    # success conditions: each one sits in the change that measures it on the product, or is an accepted risk
+    risks = section(state, "Accepted risks") or ""
+    covers = " ".join(c["covers"] for c in plan)
+    names, ids = {c["name"].lower() for c in plan}, {c["id"] for c in plan}
+    for cs_id, cs in ((m.group(1), cells(line)) for line in (spec or "").splitlines()
+                      if (m := re.match(r"\|\s*\**(CS\d+)\**\s*\|", line))):
+        measure = " ".join(cs[3:]) if len(cs) > 3 else ""
+        named = {x.lower() for x in re.findall(r"\x60([^\x60]+)\x60", measure)} & names
+        numbered = set(re.findall(r"\bchange\s+(\d+)\b", measure, re.I)) & ids
+        if not (re.search(rf"\b{cs_id}\b", covers) or expand(measure, "Q") & expand(covers, "Q") or named
+                or numbered or re.search(rf"\b{cs_id}\b", risks)):
+            errors.append(f"{cs_id}: no change in the plan measures it on the product (its plan row does not cite it, "
+                          f"its measure names neither a change nor a Q entry of the plan) and it is not an accepted risk")
     without = sorted((x for x, s in q.items() if s in ("open", "blocked") and x not in citations), key=num)
     if without:
         info.append(f"open entries without a change: {', '.join(without)}")
@@ -507,6 +560,10 @@ def main() -> int:
     ap.add_argument("--prototypes", default="prototypes", help="prototypes folder")
     ap.add_argument("--prototypes-from", type=int, default=0, metavar="N",
                     help="check only the OUTCOME.md of prototypes from N on (those written with the new templates)")
+    ap.add_argument("--journal-from", default="", metavar="YYYY-MM-DD",
+                    help="do not report the format of journal entries dated before this day")
+    ap.add_argument("--project", default=str(Path(__file__).resolve().parent.parent / "project.md"),
+                    help="project.md of the skill, with the seed register (default: next to templates/)")
     ap.add_argument("--openspec", default="openspec/changes", help="OpenSpec changes folder, relative to the root")
     a = ap.parse_args()
     root = Path(a.root).resolve()
@@ -533,7 +590,7 @@ def main() -> int:
         risks = attempt("accepted risks", check_risks, state) or set()
         attempt("reviews", check_reviews, state, spir / "reviews")
         if journal is not None:
-            attempt("journal", check_journal, state, journal)
+            attempt("journal", check_journal, state, journal, a.journal_from)
     if spec is not None:
         d = attempt("decision log", decision_log, spec) or {}
         if not d:
@@ -542,11 +599,14 @@ def main() -> int:
         attempt("citations in the specification", check_citations, "specification", spec, q, d)
     if state is not None:
         attempt("citations in state.md", check_citations, "state.md", state, q, d)
-        attempt("change plan", check_plan, state, q, d, root / a.openspec)
+        attempt("change plan", check_plan, state, q, d, root / a.openspec, spec)
         attempt("accepted risks of the entries", check_risk_entries, state, risks)
     if spec is not None and state is not None:
         attempt("success conditions", check_conditions, spec, state, q)
-    attempt("OUTCOME.md", check_outcomes, root / a.prototypes, a.prototypes_from)
+    project_p = Path(a.project)
+    register = attempt("seed register", seed_register,
+                       project_p.read_text(encoding="utf-8", errors="replace") if project_p.is_file() else None)
+    attempt("OUTCOME.md", check_outcomes, root / a.prototypes, a.prototypes_from, register)
 
     for x in info:
         print("info:", x)

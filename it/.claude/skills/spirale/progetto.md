@@ -59,6 +59,18 @@ ed esecuzione in produzione». Dichiara anche:>
 <Un banco più piccolo di quello di una condizione di successo è un rischio
 accettato da registrare in stato.md.>
 
+## Registro dei semi
+
+<Solo se il banco è generato da un seme. Una riga per seme e per prova, che
+la skill aggiunge alla chiusura dell'iterazione. Un seme di verifica di cui
+si è letta la misura è consumato: per le prove successive vale come
+taratura. Lo script di controllo confronta questa tabella con i «Dati di
+verifica» di ogni ESITO.md.>
+
+| Seme | Uso | Prova |
+|---|---|---|
+| <1> | <taratura \| verifica> | <P-NNN> |
+
 ## Stakeholder per le condizioni di successo
 
 <Chi deve poter dire che il progetto è riuscito: chi lo usa, il cliente
@@ -96,9 +108,10 @@ del progetto, con i percorsi di questa pagina:
 
 `python3 .claude/skills/spirale/modelli/controlla.py`
 
-<Se i percorsi sono diversi: `--specifica`, `--affinamento`, `--prototipi`.
-Se il progetto è nato con modelli più vecchi: `--prototipi-da N`, con N il
-primo prototipo scritto con i modelli attuali.>
+<Se i percorsi sono diversi: `--specifica`, `--affinamento`, `--prototipi`,
+`--progetto`. Se il progetto è nato con modelli più vecchi: `--prototipi-da N`,
+con N il primo prototipo scritto con i modelli attuali, e `--diario-da
+AAAA-MM-GG`, con la data della prima voce del diario nel formato attuale.>
 
 ## Passi di chiusura aggiuntivi
 

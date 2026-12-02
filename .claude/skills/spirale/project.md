@@ -59,6 +59,18 @@ production". Also declare:>
 <A bench smaller than a success condition's is an accepted risk to record in
 state.md.>
 
+## Seed register
+
+<Only if the bench is generated from a seed. One row per seed and per run,
+which the skill adds when it closes the iteration. A validation seed whose
+measure has been read is spent: for later runs it counts as calibration. The
+check script compares this table with the "Validation data" of every
+OUTCOME.md.>
+
+| Seed | Use | Run |
+|---|---|---|
+| <1> | <calibration \| validation> | <P-NNN> |
+
 ## Stakeholders for the success conditions
 
 <Who must be able to say the project succeeded: who uses it, the end
@@ -95,9 +107,10 @@ root, with the paths of this page:
 
 `python3 .claude/skills/spirale/templates/check.py`
 
-<If the paths differ: `--spec`, `--spirale`, `--prototypes`. If the
-project started with older templates: `--prototypes-from N`, with N the
-first prototype written with the current templates.>
+<If the paths differ: `--spec`, `--spirale`, `--prototypes`, `--project`.
+If the project started with older templates: `--prototypes-from N`, with N
+the first prototype written with the current templates, and `--journal-from
+YYYY-MM-DD`, with the date of the first journal entry in the current format.>
 
 ## Extra closing steps
 

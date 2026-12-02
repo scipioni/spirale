@@ -19,7 +19,7 @@
 | LCA 1 | no open question of priority A (after LCA: none among the entries of the LCA perimeter; A entries born later have their gate) | — |
 | LCA 2 | no [to verify] in the architecture sections without an entry or an accepted risk | — |
 | LCA 3 | every decision D backed by a prototype, a source or a user decision; a D born in a change, by the tests of the archived change | — |
-| LCA 4 | end-to-end run with the production model, on the bench declared in `project.md` (cases, runs per model, admission threshold, data or seeds for calibration and validation; a smaller bench is an accepted risk), `confirmed` or `partial` with the failed points among the accepted risks; a check on data not used for calibration or a real-world run, or else an accepted risk | — |
+| LCA 4 | end-to-end run with the production model, on the bench declared in `project.md` (cases, runs per model, admission threshold, data or seeds for calibration and validation; a smaller bench is an accepted risk), `confirmed` with full scope, or `partial` with the failed points among the accepted risks; a check on data not used for calibration or a real-world run, or else an accepted risk | — |
 | LCA 5 | latest commitment review confirmed | — |
 | IOC | every change in the plan archived or deferred by the user; no open A entry or an accepted risk; end-to-end run repeated on the product with the same bench and the same threshold; every success condition (CS-n) measured on the product or an accepted risk; the user's confirmation | — |
 
@@ -30,8 +30,9 @@ Statuses: `open`, `in progress`, `closed`, `blocked`, `unresolved`.
 specification, both from 1 to 3). Priority: A if it blocks other entries or an
 LCA criterion, or `RE ≥ 6`; B if `RE` is 3–4; C if `RE ≤ 2`.
 Types: I inventory, R research, P prototype, D differential.
-A row stays under 200 characters (400 in the change plan): the details are in
-`OUTCOME.md`. At every coherence review, and after LCA at every archived
+A row gives the question, what it touches and its gate; on closing, the
+result is one sentence pointing to `OUTCOME.md`: the history of the entry
+stays in the journal. At every coherence review, and after LCA at every archived
 change, closed entries and decided questions move to `state-archive.md`, with
 the same tables.
 
@@ -42,9 +43,11 @@ the same tables.
 
 After LCA: the plan of OpenSpec changes (`openspec/changes/`), in dependency
 order. Every decision D is in at least one change or is deferred with the
-reason. Statuses: `to do`, `in progress`, `archived`, `deferred`.
+reason; every success condition sits in the change that measures it on the
+product, or is an accepted risk. The change that carries the run of a
+milestone contains only the run. Statuses: `to do`, `in progress`, `archived`, `deferred`.
 
-| # | Change | Covers (D, Q) | Depends on | Status |
+| # | Change | Covers (D, Q, CS) | Depends on | Status |
 |---|---|---|---|---|
 
 ## After LCA

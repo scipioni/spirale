@@ -17,7 +17,16 @@ in its strictest reading.>
 - Calibration data: <what is used to estimate; for a generated bench, the seed>
 - Validation data: <what is used to check; a check on calibration data is
   marked "in-sample" and does not count for the milestones; for a generated
-  bench, a seed never used to calibrate>
+  bench, a seed never used to calibrate nor already read as validation (seed
+  register of `project.md`)>
+- Cases and examiner: <the validation cases are tasks never used to
+  calibrate, or "same cases, new data"; what judges (expected values,
+  simulated person, judging script) is the same as in calibration, or what
+  changes and which repetition uses the original>
+- Criterion review: <for runs that count for a milestone or a success
+  condition and for entries of priority A or with I = 3, done before running
+  by a fresh subagent: what would make the criterion pass wrongly, what was
+  fixed; otherwise "not required">
 - Criterion test: <if it comes from a user success condition: result on the
   reference source (passes) and on a plainly wrong model (fails); otherwise
   "not required">
@@ -52,6 +61,7 @@ Environment: <OS, language, exact dependency versions, container images>
 - Verdict before the check: <written before launching the reviewer; "—" if the check is not required>
 - Criterion reinterpreted: no | yes, how <caps the verdict at `partial`>
 - Failed points: <for each, the Q entry or the risk accepted by the user>
+- Scope: `full` | limited: <what the verdict does not prove and the Q entry that closes it; for a milestone or a success condition the verdict counts as `partial`>
 - Verdict: `confirmed` (every point yes) | `refuted` | `partial` | `inconclusive` — <reason in one sentence>
 
 ## Independent check
@@ -62,7 +72,8 @@ A entry or move a change in the plan; otherwise "not required">
 
 - Reviewer: <subagent, model; for I = 3 a human or a model from a different family, if `project.md` names one>; received OUTCOME up to "Results" with the result column empty, code, output
 - Reviewer's verdict: <…> — agrees | disagrees
-- Flaws found (case not tested, check that cannot fail, calibration data used as validation) and what changed:
+- Counting flaws (a wrong number, a script that checks less than it claims) and what was fixed:
+- Scope flaws (case not tested, check that cannot fail, calibration data or cases used as validation, changed examiner): measurement repeated, or "Scope" line and Q entry:
 
 ## Impact on the specification
 

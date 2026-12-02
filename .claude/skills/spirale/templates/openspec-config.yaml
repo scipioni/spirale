@@ -23,6 +23,8 @@ rules:
     - "Before writing the proposal the check script must not give the warning \"coherence review overdue\": if it does, the next action is the coherence review of the spirale skill"
     - "A Q entry of priority B is closed only with evidence (OUTCOME.md or a source) or deferred with the reason; a C entry can be closed in the change's design. Every entry closed by a note has its line in the journal"
     - List the U questions the change leaves open and the provisional choices it adopts
+    - "Cite the success conditions (CS-n) the change measures on the product; its row in the plan carries them"
+    - "The change that carries the run of a milestone (IOC, LCA of an increment) contains only the run: bench, criterion, measures. Fixes to the product and leftovers of other changes go in a consolidation change that comes before it; the criterion is written with the product frozen. If the plan row gathers more than five open Q entries, stop and split it"
   specs:
     - A requirement describes a behavior a test can check, it does not choose the architecture
   design:
@@ -39,6 +41,6 @@ operations:
   archive:
     guidance:
       - "Before archiving: compare every D cited by the change with the code written and update the D row where it differs; change plan and Q entries updated in state.md, new D in the decision log; what enters the specification carries its marker ([to verify] with a Q entry, or the source)"
-      - "Before archiving: no task without its completion mark, or the open tasks are handed over as tasks to a named change, with their Q entry; closed Q entries and decided U questions move to state-archive.md; the product coverage in parity.md is updated, if there is a reference"
+      - "Before archiving: no task without its completion mark, or the open tasks are handed over as tasks to a named change, with their Q entry (the next one that touches the same code or a consolidation change, not the change of a milestone run); closed Q entries and decided U questions move to state-archive.md; the product coverage in parity.md is updated, if there is a reference"
       - "After archiving: an \"event\" entry in the spirale journal, with \"Touches: …\" and the provisional choices implemented; the counter \"Changes archived since the last coherence review\" in state.md adds one"
       - "At the third change archived since the last coherence review the next action is the coherence review of the spirale skill, before proposing other changes: from the fourth on the check script gives an error"

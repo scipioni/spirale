@@ -5,10 +5,11 @@ render() for each language."""
 import html, json, math, os, pathlib, re, subprocess
 
 PW, PH = 1587, 1122            # A3 landscape at 96 dpi
-PAD_X, PAD_Y = 34, 18
+PAD_X, PAD_Y = 34, 16
 CW = PW - 2 * PAD_X            # content width
-P1W, P2X, BAND = 664, 760, 394  # phase panels: width of the first, left edge of the second, height
+P1W, P2X, BAND = 664, 760, 390  # phase panels: width of the first, left edge of the second, height
 COLUMNS = [[0, 1], [3, 5], [4, 2], [6, 7, 8]]   # the cards of each column, by their index in T[lang]["cards"]
+REPO = "github.com/scipioni/spirale"
 INK, MUTE, RULE = "#111827", "#6b7280", "#e5e7eb"
 VIOLET, AMBER, TEAL = "#6d28d9", "#b45309", "#0f766e"
 
@@ -50,8 +51,8 @@ T = {
     "A counter in `state.md` counts the changes archived since the last coherence review: at the third the script warns, from the fourth it gives an error. Work outside a turn (decisions, confirmations, archived changes) leaves an **event** entry in the journal."),
   ],
   miles=[
-   ("LCO", "Life Cycle Objectives", "Objectives agreed", "p",
-    "Scope, principles, out of scope and **success conditions** confirmed by the person. Success conditions are numbered (CS1, CS2…) and carry their measure: at LCA each one has a test, a bench or a run P-NNN, or else an accepted risk. If the product has an interface, at least one is about its use."),
+   ("LCO", "Life Cycle Objectives", "", "p",
+    "Objectives agreed: scope, principles, out of scope and **success conditions** confirmed by the person. Success conditions are numbered (CS1, CS2…) and carry their measure: at LCA each one has a test, a bench or a run P-NNN, or else an accepted risk. If the product has an interface, at least one is about its use."),
    ("LCA", "Life Cycle Architecture", "Ready for code, when all hold", "ol",
     ["no open question of priority A",
      "no architectural `[to verify]` without a Q entry or an accepted risk",
@@ -65,7 +66,7 @@ T = {
      "every success condition measured on the product, or an accepted risk",
      "the person's confirmation"]),
    ("+", "After LCA", "Entries, accepted risks, increments", "ul",
-    ["**New entry**: it states which P, D or P-NNN it touches. If it contradicts none it goes in “After LCA” and does not block; A and B entries name the change before which they must close. If it contradicts one: priority A and LCA reopened, or an increment.",
+    ["**New entry**: it states which P, D or P-NNN it touches. If it contradicts none it goes in “After LCA” and does not block; A and B entries name the change before which they must close. If it contradicts one: LCA reopened, or an increment.",
      "**Increment**: a feature that changes principles or proven decisions, with its own LCO and LCA, same five criteria, same loop.",
      "**Accepted risk**: a row in `state.md`, written only after the person has answered."]),
   ],
@@ -80,7 +81,7 @@ T = {
      "**Technical autonomy, human decisions.**",
      "**A negative result is a result**: it changes the specification too.",
      "**There is a finish line**: the loop declares the specification ready.",
-     "**Confidentiality**: no real data in the repository; on real systems only reads, metadata and counts."]),
+     "**Confidentiality**: no real data in git; on real systems only reads."]),
    ("Risk decides the work", VIOLET, "Every question Q carries **RE = P × I**, revised at every coherence review", "run",
     [("P, chance the hypothesis is false", "**1** sources agree, or already proven · **2** hints, no proof on the case · **3** no evidence"),
      ("I, impact on the specification", "**1** a line · **2** a section · **3** architecture, principles or several decisions"),
@@ -88,7 +89,7 @@ T = {
      ("Priority B", "RE 3–4: research, a prototype if sources are not enough; closed only with evidence, or deferred with the reason"),
      ("Priority C", "RE ≤ 2: research or a note, no prototype")]),
    ("Types of turn", VIOLET, None, "run",
-    [("Inventory", "what the reference does in an area: rows in `parity.md`, gaps become Q entries"),
+    [("Inventory", "what the reference does: rows in `parity.md`, gaps as Q entries"),
      ("Research", "a choice between technologies: primary sources, dated; always the simplest alternative too"),
      ("Prototype", "a technical hypothesis: minimal code on synthetic data, real measurements"),
      ("Differential", "same input on the reference and on the prototype, outputs compared cell by cell"),
@@ -112,13 +113,13 @@ T = {
      ("[verified: P-NNN]", "proven by prototype NNN, with measurements"),
      ("[documented: source]", "checked on primary sources only"),
      ("[provisional]", "awaits a decision of the person"),
-     ("D<n>", "decision log: decision, why, prototype")]),
+     ("D<n>", "decision log, with the reason")]),
    ("Who decides", AMBER, "The agent asks nothing during a turn", "run",
     [("Agent", "libraries, versions, formats, protocols; structure of components and files; risk and order of entries; verdicts"),
      ("Person", "scope, principles, out of scope, success conditions; any spending and credentials; reviews, accepted risks, merge and push"),
      ("In between", "product choices: a U question with a recommendation and a provisional choice adopted meanwhile")]),
    ("Commitment review", AMBER, "One page for the person at every coherence review", "ul",
-    ["what changed · the five main risks left · the pending questions · the state of milestones and accepted risks · the measures · the proposal for the next turn",
+    ["what changed · the five main risks left · the pending questions · the state of milestones and accepted risks · the measures · the proposal",
      "at most one review pending: the next one replaces it once only, then the loop stops. Silence confirms nothing: the choices stay provisional"]),
    ("The check script", TEAL, "`check.py` before every commit: exits with 1 on errors", "ul",
     ["turn counter and journal · every `[to verify]` with its entry · cited D and Q exist, every D covered · complete `OUTCOME.md` · size of `state.md`",
@@ -128,18 +129,20 @@ T = {
   codes=["Codes", [("Q", "open question"), ("D", "decision"), ("P", "principle"), ("U", "question for the person"), ("CS", "success condition"),
                    ("P-NNN", "prototype"), ("R<NN>", "commitment review"), ("RE", "risk exposure")]],
   arts=[("docs/architecture.md", "the specification: principles, decisions D", 1),
-        ("state.md", "milestones, backlog, U questions, risks, plan", 1),
-        ("state-archive.md", "closed entries: the state stays light", 1),
-        ("journal.md", "one entry per turn or event, append-only", 1),
-        ("reviews/R<NN>.md", "commitment reviews, confirmed by the person", 1),
-        ("reference.md · parity.md", "the system to replicate and its inventory", 1),
-        ("prototypes/NNN-slug/", "code, OUTCOME.md, one command to rerun", 1),
-        ("prototypes/bench.csv", "shared data: calibration or validation rows", 1),
-        ("openspec/", "after LCA: changes and archived behavior specs", 2),
-        (".claude/skills/spirale/", "SKILL.md, project.md, criteria.md, templates/", 0),
-        ("templates/check.py", "the mechanical check, before every commit", 0),
-        ("HANDOFF.md", "where work stopped, between sessions", 0)],
-  foot="Boehm's spiral, run by an agent  ·  /loop /spirale  ·  github.com/scipioni/spirale"),
+        ("state.md · state-archive.md", "milestones, backlog, plan; closed entries", 1),
+        ("journal.md · reviews/R<NN>.md", "entry per turn or event; reviews", 1),
+        ("prototypes/NNN-slug/ · bench.csv", "code, OUTCOME.md; shared data", 1),
+        ("reference.md · parity.md", "the system to replicate, its inventory", 1),
+        ("openspec/", "after LCA: changes, archived specs", 2),
+        ("skills/spirale/ · HANDOFF.md", "the skill, check.py; where work stopped", 0)],
+  example=dict(label="EXAMPLE: THE PROMPTS", title="A new project, from draft 1 to code", sub="Agenda, booking for a medical practice",
+   steps=[("1 · Draft 1", "reread scope and principles yourself: the loop optimizes only what it finds written", "Write draft 1 of the Agenda specification: scope, principles, out of scope, success conditions; every hypothesis `[to verify]`", 1),
+          ("2 · Project", "once only; then `git switch -c spirale`", "Fill in `project.md`: paths, prototype environment, models, end-to-end run", 1),
+          ("3 · First turn", "creates state and journal, and the backlog from every `[to verify]`", "`/spirale`", 1),
+          ("4 · Loop", "one turn, one commit, until it stops. One entry: `/spirale Q7`", "`/loop /spirale`", 1),
+          ("5 · Review", "every 5 turns, read `reviews/R02.md` and answer", "R02 confirmed. U3: I choose B. I accept the risk on Q12.", 1),
+          ("6 · LCA, then code", "`openspec init`; `/spirale` writes the plan; then change by change, up to IOC", "Plan confirmed: propose the first change with OpenSpec.", 2)]),
+  foot="Boehm's spiral, run by an agent"),
  "it": dict(
   out="it/docs/spirale-a3", title="Spirale", tag="progettare per evidenze",
   sub="Prima di scrivere il codice, un agente verifica le scelte tecniche una alla volta, con le prove. Quando la specifica è pronta, il codice si scrive una change alla volta con OpenSpec. Il prodotto della spirale è **la specifica**: i prototipi sono usa e getta e servono solo a decidere.",
@@ -177,8 +180,8 @@ T = {
     "Un contatore in `stato.md` conta le change archiviate dall'ultima revisione di coerenza: alla terza lo script avvisa, dalla quarta dà errore. Il lavoro fuori da un giro (decisioni, conferme, archiviazioni) lascia nel diario una voce **evento**."),
   ],
   miles=[
-   ("LCO", "Life Cycle Objectives", "Obiettivi concordati", "p",
-    "Scopo, principi, fuori ambito e **condizioni di successo** confermati dalla persona. Le condizioni di successo sono numerate (CS1, CS2…) e portano la loro misura: a LCA ognuna ha un test, un banco o una prova P-NNN, oppure un rischio accettato. Se il prodotto ha un'interfaccia, almeno una riguarda l'uso."),
+   ("LCO", "Life Cycle Objectives", "", "p",
+    "Obiettivi concordati: scopo, principi, fuori ambito e **condizioni di successo** confermati dalla persona. Le condizioni di successo sono numerate (CS1, CS2…) e portano la loro misura: a LCA ognuna ha un test, un banco o una prova P-NNN, oppure un rischio accettato. Se il prodotto ha un'interfaccia, almeno una riguarda l'uso."),
    ("LCA", "Life Cycle Architecture", "Pronta per il codice, se valgono tutte", "ol",
     ["nessuna voce aperta di priorità A",
      "nessun `[da verificare]` architetturale senza una voce Q o un rischio accettato",
@@ -189,10 +192,10 @@ T = {
     ["ogni change del piano archiviata, o rinviata dalla persona",
      "nessuna voce aperta di priorità A, o un rischio accettato",
      "la prova dall'inizio alla fine di LCA 4 ripetuta sul prodotto, stesso banco e stessa soglia",
-     "ogni condizione di successo misurata sul prodotto, o un rischio accettato",
+     "ogni condizione di successo misurata sul prodotto, o rischio accettato",
      "la conferma della persona"]),
    ("+", "Dopo LCA", "Voci, rischi accettati, incrementi", "ul",
-    ["**Voce nuova**: dichiara quali P, D o P-NNN tocca. Se non ne contraddice nessuna va in «Dopo LCA» e non blocca; le voci A e B dicono prima di quale change vanno chiuse. Se ne contraddice una: priorità A e LCA riaperto, o un incremento.",
+    ["**Voce nuova**: dichiara quali P, D o P-NNN tocca. Se non ne contraddice nessuna va in «Dopo LCA» e non blocca; le voci A e B dicono prima di quale change vanno chiuse. Se ne contraddice una: LCA riaperto, o un incremento.",
      "**Incremento**: una funzione che cambia principi o decisioni provate, con il suo LCO e il suo LCA, stessi cinque criteri, stesso ciclo.",
      "**Rischio accettato**: una riga in `stato.md`, scritta dopo la risposta della persona."]),
   ],
@@ -207,7 +210,7 @@ T = {
      "**Autonomia tecnica, decisioni umane.**",
      "**Un esito negativo è un risultato**: cambia anch'esso la specifica.",
      "**C'è un traguardo**: il ciclo dichiara pronta la specifica.",
-     "**Riservatezza**: nessun dato reale nel repository; sui sistemi reali solo letture, metadati e conteggi."]),
+     "**Riservatezza**: nessun dato reale in git; sui sistemi reali solo letture."]),
    ("Il rischio decide il lavoro", VIOLET, "Ogni questione Q porta **RE = P × I**, rivisto a ogni revisione di coerenza", "run",
     [("P, probabilità che l'ipotesi sia falsa", "**1** fonti concordi, o già provato · **2** indizi, nessuna prova sul caso · **3** nessuna evidenza"),
      ("I, impatto sulla specifica", "**1** una riga · **2** una sezione · **3** architettura, principi o più decisioni"),
@@ -215,8 +218,8 @@ T = {
      ("Priorità B", "RE 3–4: ricerca, prototipo se le fonti non bastano; si chiude solo con un'evidenza, o si rinvia con il motivo"),
      ("Priorità C", "RE ≤ 2: ricerca o annotazione, nessun prototipo")]),
    ("Tipi di giro", VIOLET, None, "run",
-    [("Inventario", "cosa fa il riferimento in un'area: righe in `parita.md`, le lacune diventano voci Q"),
-     ("Ricerca", "una scelta tra tecnologie: fonti primarie, datate; sempre anche l'alternativa più semplice"),
+    [("Inventario", "cosa fa il riferimento: righe in `parita.md`, lacune come voci Q"),
+     ("Ricerca", "scelta tra tecnologie: fonti primarie datate; sempre anche l'alternativa semplice"),
      ("Prototipo", "un'ipotesi tecnica: codice minimo su dati sintetici, misure reali"),
      ("Differenziale", "stesso input sul riferimento e sul prototipo, output confrontati cella per cella"),
      ("Revisione di coerenza", "ogni 5 giri: rilegge l'intera specifica, rischi e traguardi, semplifica, scrive la revisione d'impegno")]),
@@ -239,13 +242,13 @@ T = {
      ("[verificato: P-NNN]", "provata dal prototipo NNN, con misure"),
      ("[documentato: fonte]", "controllata solo su fonti primarie"),
      ("[provvisorio]", "attende una decisione della persona"),
-     ("D<n>", "registro delle decisioni: decisione, perché, prototipo")]),
+     ("D<n>", "registro delle decisioni, con il perché")]),
    ("Chi decide", AMBER, "L'agente non fa domande durante un giro", "run",
     [("Agente", "librerie, versioni, formati, protocolli; struttura di componenti e file; rischio e ordine delle voci; verdetti"),
      ("Persona", "scopo, principi, fuori ambito, condizioni di successo; ogni spesa e le credenziali; revisioni, rischi accettati, merge e push"),
      ("In mezzo", "scelte di prodotto: domanda U con una raccomandazione e una scelta provvisoria adottata nel frattempo")]),
    ("Revisione d'impegno", AMBER, "Una pagina per la persona a ogni revisione di coerenza", "ul",
-    ["cosa è cambiato · i cinque rischi principali rimasti · le domande in attesa · lo stato dei traguardi e dei rischi accettati · le misure · la proposta per il giro successivo",
+    ["cosa è cambiato · i cinque rischi principali rimasti · le domande in attesa · lo stato dei traguardi e dei rischi accettati · le misure · la proposta",
      "al più una revisione in attesa: la successiva la sostituisce una volta sola, poi il ciclo si ferma. Il silenzio non conferma nulla: le scelte restano provvisorie"]),
    ("Lo script di controllo", TEAL, "`controlla.py` prima di ogni commit: esce con 1 sugli errori", "ul",
     ["contatore dei giri e diario · ogni `[da verificare]` con la sua voce · D e Q citate esistenti, ogni D coperta · `ESITO.md` completi · dimensione di `stato.md`",
@@ -254,19 +257,21 @@ T = {
   art_title="Tutto vive in file versionati",
   codes=["Sigle", [("Q", "questione aperta"), ("D", "decisione"), ("P", "principio"), ("U", "domanda per la persona"), ("CS", "condizione di successo"),
                    ("P-NNN", "prototipo"), ("R<NN>", "revisione d'impegno"), ("RE", "esposizione al rischio")]],
-  arts=[("docs/architettura.md", "la specifica: principi, decisioni D, questioni", 1),
-        ("stato.md", "traguardi, backlog, domande U, rischi, piano", 1),
-        ("stato-archivio.md", "voci chiuse: lo stato resta leggero", 1),
-        ("diario.md", "una voce per giro o evento, solo in coda", 1),
-        ("revisioni/R<NN>.md", "revisioni d'impegno, confermate dalla persona", 1),
-        ("riferimento.md · parita.md", "il sistema da replicare e il suo inventario", 1),
-        ("prototipi/NNN-slug/", "codice, ESITO.md, un comando per rieseguire", 1),
-        ("prototipi/banco.csv", "dati condivisi: righe di taratura o di verifica", 1),
-        ("openspec/", "dopo LCA: change e specifiche archiviate", 2),
-        (".claude/skills/spirale/", "SKILL.md, progetto.md, criteri.md, modelli/", 0),
-        ("modelli/controlla.py", "il controllo meccanico, prima di ogni commit", 0),
-        ("HANDOFF.md", "dove ci si è fermati, tra le sessioni", 0)],
-  foot="La spirale di Boehm, eseguita da un agente  ·  /loop /spirale  ·  github.com/scipioni/spirale"),
+  arts=[("docs/architettura.md", "la specifica: principi, decisioni D", 1),
+        ("stato.md · stato-archivio.md", "traguardi, backlog, piano; voci chiuse", 1),
+        ("diario.md · revisioni/R<NN>.md", "voce per giro o evento; revisioni", 1),
+        ("prototipi/NNN-slug/ · banco.csv", "codice, ESITO.md; dati condivisi", 1),
+        ("riferimento.md · parita.md", "il sistema da replicare, il suo inventario", 1),
+        ("openspec/", "dopo LCA: change, specifiche archiviate", 2),
+        ("skills/spirale/ · HANDOFF.md", "skill e controlla.py; nota di passaggio", 0)],
+  example=dict(label="ESEMPIO: I PROMPT", title="Un progetto nuovo, dalla bozza 1 al codice", sub="Agenda, prenotazioni per uno studio medico",
+   steps=[("1 · Bozza 1", "rileggi tu scopo e principi: il ciclo ottimizza solo ciò che trova scritto", "Scrivi la bozza 1 della specifica di Agenda: scopo, principi, fuori ambito, condizioni di successo; ipotesi `[da verificare]`", 1),
+          ("2 · Progetto", "una volta sola; poi `git switch -c affinamento`", "Compila `progetto.md`: percorsi, ambiente dei prototipi, modelli, prova completa", 1),
+          ("3 · Primo giro", "crea stato e diario; il backlog da ogni `[da verificare]`", "`/spirale`", 1),
+          ("4 · Ciclo", "un giro, un commit; si ferma da solo. Una voce sola: `/spirale Q7`", "`/loop /spirale`", 1),
+          ("5 · Revisione", "ogni 5 giri, leggi `revisioni/R02.md` e rispondi", "R02 confermata. U3: scelgo la B. Accetto il rischio su Q12.", 1),
+          ("6 · LCA, poi codice", "`openspec init`; `/spirale` scrive il piano, poi una change alla volta fino a IOC", "Piano confermato: proponi la prima change con OpenSpec.", 2)]),
+  foot="La spirale di Boehm, eseguita da un agente"),
 }
 
 CSS = """
@@ -283,7 +288,7 @@ p, ol, ul, dl, dd, h1, h2, h3 { margin: 0; padding: 0 }
 .page > * { flex: none }
 .run + .run { margin-top: 2px } .run b { color: var(--c) }
 .mute { color: #6b7280 }
-header { display: grid; grid-template-columns: auto 1fr 410px auto; column-gap: 26px; align-items: center;
+header { display: grid; grid-template-columns: auto 1fr 400px auto; column-gap: 22px; align-items: center;
          padding-bottom: 9px; border-bottom: 1px solid #e5e7eb }
 header h1 { font-size: 38px; line-height: 1; letter-spacing: -0.4px }
 header h1 span { font-size: 19px; font-weight: 600; color: #6d28d9; margin-left: 14px; letter-spacing: 0 }
@@ -292,14 +297,15 @@ header .sub b { color: #111827 }
 header .when { font-size: 9.8px; line-height: 1.34; color: #6b7280 }
 header .when b { color: #111827 }
 header .when p + p { margin-top: 3px }
-header .ver { text-align: right; font-size: 10.5px; color: #6b7280 }
+header .ver { text-align: right; font-size: 9.5px; line-height: 1.3; color: #6b7280 }
 header .ver b { display: block; font-size: 16px; color: #111827; line-height: 1.15 }
 .phases { position: relative; height: BANDpx }
 .panel { position: absolute; top: 0; height: BANDpx; border-radius: 14px; padding: 12px 18px 11px;
          display: flex; flex-direction: column }
 .p1 { left: 0; width: P1Wpx; background: #faf5ff; border: 1px solid #ddd6fe }
 .p2 { left: P2Xpx; right: 0; background: #f0fdfa; border: 1px solid #99f6e4 }
-.panel .label { font-size: 9.5px; font-weight: 700; letter-spacing: 0.8px }
+.panel .label { font-size: 9.5px; font-weight: 700; letter-spacing: 0.8px; display: flex; justify-content: space-between }
+.panel .label span { font-weight: 400; letter-spacing: 0; color: #6b7280 }
 .p1 .label, .p1 h3 { color: #6d28d9 } .p2 .label, .p2 h3 { color: #0f766e }
 .panel h2 { font-size: 15.5px; line-height: 1.3; margin-bottom: 1px }
 .facts { color: #6b7280; white-space: pre-wrap } .facts b { color: #111827 }
@@ -356,11 +362,20 @@ table.risk td:first-child, table.risk th:first-child { padding-left: 0; width: 2
 .files .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px }
 .files .top b.t { font-size: 12px }
 .files .top span { color: #6b7280 } .files .top span b { color: #111827 }
-.arts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px 6px }
+.arts { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px 6px }
 .art { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 7px; padding: 3px 8px 4px; font-size: 9.5px;
        color: #6b7280; line-height: 1.28; white-space: nowrap }
 .art code { display: block; font-size: 9.5px; color: var(--c) }
-footer { text-align: center; color: #6b7280; font-size: 10.5px }
+.ex { display: grid; grid-template-columns: 176px 1.6fr 1.15fr 0.95fr 1fr 1fr 1.3fr; column-gap: 12px; border: 1px solid #e5e7eb;
+      border-radius: 10px; background: #f9fafb; padding: 5px 12px 6px }
+.ex .lab small { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.8px; color: #b45309 }
+.ex .lab b { display: block; font-size: 12px; line-height: 1.22 }
+.ex .lab span { display: block; color: #6b7280; font-size: 9px; line-height: 1.25; margin-top: 2px }
+.step { display: flex; flex-direction: column; justify-content: space-between; gap: 3px }
+.step p b { color: var(--c) } .step p code { white-space: nowrap }
+.say { background: #fff; border: 1px solid #d1d5db; border-radius: 7px 7px 7px 0; padding: 2px 8px 3px; font-style: italic; font-size: 9.2px }
+.say code { font-style: normal }
+.say::before { content: '›'; color: var(--c); font-weight: 700; font-style: normal; margin-right: 5px }
 """
 
 def f(s):
@@ -426,8 +441,8 @@ def body(kind, data, color=MUTE):
                 + body("kv:62", data["prio"]))
     raise ValueError(kind)
 
-def panel_head(d):
-    return (f"<div class='label'>{f(d['label'])}</div><h2>{f(d['title'])}</h2>"
+def panel_head(d, note=""):
+    return (f"<div class='label'>{f(d['label'])}<span>{f(note)}</span></div><h2>{f(d['title'])}</h2>"
             + "".join(f"<div class='facts'>{f(x)}</div>" for x in d["facts"]))
 
 def build(lang, version, stamp):
@@ -438,13 +453,13 @@ def build(lang, version, stamp):
     o = [f"<!doctype html><html lang='{lang}'><head><meta charset='utf-8'><title>{t['title']}: {t['tag']}, v{version}</title><style>{css}</style></head><body><div class='page'>"]
     o.append(f"<header><h1>{t['title']}<span>{f(t['tag'])}</span></h1><p class='sub'>{f(t['sub'])}</p>"
              f"<div class='when'><p><b>{f(t['use'][0])}</b> {f(t['use'][1])}</p><p><b>{f(t['nouse'][0])}</b> {f(t['nouse'][1])}</p></div>"
-             f"<div class='ver'><b>v{version}</b>{stamp}</div></header>")
+             f"<div class='ver'><b>v{version}</b>{stamp}<br>{REPO}</div></header>")
     # the two phases
     steps = "".join(f"<h3>{f(a)}</h3><p>{f(b)}</p>" for a, b in t["steps"])
     legend = (f"<span><svg width='13' height='13'><circle cx='6.5' cy='6.5' r='5' fill='#fff' stroke='{VIOLET}' stroke-width='2'/></svg>{f(lg['start'])}</span>"
               f"<span><svg width='13' height='13'><rect x='2.5' y='2.5' width='8' height='8' transform='rotate(45 6.5 6.5)' fill='{INK}'/></svg>{f(lg['lco'])}</span>"
               f"<span><svg width='14' height='14'><circle cx='7' cy='7' r='6.5' fill='{AMBER}'/><text x='7' y='9.8' font-size='7.8' font-weight='700' fill='#fff' text-anchor='middle' font-family='Noto Sans'>R</text></svg>{f(lg['rev'])}</span>")
-    o.append(f"<section class='phases'><div class='panel p1'>{panel_head(t['p1'])}<div class='steps'>{steps}</div>"
+    o.append(f"<section class='phases'><div class='panel p1'>{panel_head(t['p1'], t['foot'])}<div class='steps'>{steps}</div>"
              f"<div class='foot1'><div class='legend'>{legend}</div><p><b style='color:{VIOLET}'>{f(t['stop'][0])}</b> {f(t['stop'][1])}</p></div></div>")
     chips = t["chain"]
     inner = "<i></i>".join(f"<span class='chip'>{f(c)}</span>" for c in chips[1:])
@@ -473,13 +488,17 @@ def build(lang, version, stamp):
     codes = f"<b>{f(name)}</b>&nbsp;&nbsp; " + " &nbsp;·&nbsp; ".join(f"<b>{f(k)}</b> {f(v)}" for k, v in items)
     arts = "".join(f"<div class='art' style='--c:{(MUTE, VIOLET, TEAL)[ph]}'><code>{f(n)}</code>{f(d)}</div>" for n, d, ph in t["arts"])
     o.append(f"<section class='files'><div class='top'><b class='t'>{f(t['art_title'])}</b><span>{codes}</span></div><div class='arts'>{arts}</div></section>")
-    o.append(f"<footer>{f(t['foot'])}</footer></div></body></html>")
+    # an example: the prompts of a new project, in order
+    ex = t["example"]
+    o.append(f"<section class='ex'><div class='lab'><small>{f(ex['label'])}</small><b>{f(ex['title'])}</b><span>{f(ex['sub'])}</span></div>" + "".join(
+        f"<div class='step' style='--c:{(MUTE, VIOLET, TEAL)[ph]}'><p><b>{f(a)}</b> {f(b)}</p><div class='say'>{f(c)}</div></div>" for a, b, c, ph in ex["steps"]) + "</section>")
+    o.append("</div></body></html>")
     return "".join(o)
 
 # Run in the page by chromium: what does not fit, and the height left free.
 CHECK = """<script>addEventListener('load', () => {
   const page = document.querySelector('.page'), over = [];
-  for (const el of document.querySelectorAll('.page, .panel, .mile, .card, .art, header'))
+  for (const el of document.querySelectorAll('.page, .panel, .mile, .card, .art, .ex, .say, header'))
     if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)
       over.push(el.className + ': ' + el.textContent.slice(0, 40));
   const used = [...page.children].reduce((s, c) => s + c.getBoundingClientRect().height, 0);
@@ -487,7 +506,9 @@ CHECK = """<script>addEventListener('load', () => {
   const pre = document.createElement('pre'); pre.id = 'chk';
   const dl = document.querySelector('.p2 dl').getBoundingClientRect(), bl = document.querySelector('.blocks').getBoundingClientRect();
   pre.textContent = JSON.stringify({over, p2: Math.round(bl.top - dl.bottom), free: Math.round(page.clientHeight - 2 * PAD_Y - used), steps: Math.round(ft.top - st.bottom),
-                                    cards: Math.round(document.querySelector('.cards').getBoundingClientRect().height)});
+                                    cards: Math.round(document.querySelector('.cards').getBoundingClientRect().height),
+                                    cols: [...document.querySelectorAll('.col')].map(c => Math.round(c.lastElementChild.lastElementChild.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 8)),
+                                    bands: [...page.children].map(c => Math.round(c.getBoundingClientRect().height))});
   document.body.append(pre);
 });</script>""".replace("PAD_Y", str(PAD_Y))
 

@@ -13,7 +13,10 @@ covering it or, with the change plan, without a change that measures it on the p
 OUTCOME.md without criterion points, without the result of a point, without a verdict or, with the
 independent check, without "Verdict before the check" or without the "Scope" line; validation seed of an
 OUTCOME.md also used to calibrate, absent from the seed register of project.md or already used by an earlier
-run; accepted risk without a date or cited without the
+run; OUTCOME.md that declares "Status: in progress" (criterion written, run not finished: results, verdict,
+check and seed register are checked on closing) but already has the result of a point or a verdict, or with
+its seed in the register with a use other than "validation (in progress)"; finished OUTCOME.md with its seed
+still "validation (in progress)"; accepted risk without a date or cited without the
 "Accepted risks" section; Q entry closed as an accepted risk but absent from that section; counter of archived
 changes different from the journal, or coherence review overdue (more than three changes archived since the
 last one); incoherent change plan (D neither covered nor deferred, D or Q that does not exist, dependency on a
@@ -384,6 +387,8 @@ def check_outcomes(proto_dir: Path, start: int, register: list[tuple[str, str, s
         if text is None:
             continue
         crit = section(text, "Hypothesis and success criterion") or ""
+        # "in progress" declared in the header: criterion written (and frozen), run not finished
+        in_progress = bool(re.search(r"^\s*-\s*\*\*Status\*\*\s*:\s*in progress\b", text.split("\n## ", 1)[0], re.M | re.I))
         head, rows = table(crit)
         if not (head and head[0].startswith("point")):
             errors.append(f'{name}: the criterion table "Point | Threshold | Result" is missing')
@@ -391,15 +396,23 @@ def check_outcomes(proto_dir: Path, start: int, register: list[tuple[str, str, s
             col = next((i for i, h in enumerate(head) if h.startswith("result")), len(head) - 1)
             for r in rows:
                 e = clean(r[col]).lower() if col < len(r) else ""
-                if not re.match(r"(yes|no)\b", e):
+                if in_progress and e:
+                    errors.append(f'{name}: "Status: in progress" but point {clean(r[0])} already has a result: close the status')
+                elif not in_progress and not re.match(r"(yes|no)\b", e):
                     errors.append(f"{name}: point {clean(r[0])} without a yes or no result")
         verdict = section(text, "Verdict")
         own = "\n".join(l for l in (verdict or "").splitlines()  # the other lines of the section name the verdicts
                         if not re.match(r"\W*(Verdict before|Criterion reinterpreted|Failed points)", l))
-        if verdict is None or not re.search(r"confirmed|refuted|partial|inconclusive", own, re.I):
+        has_verdict = verdict is not None and re.search(r"confirmed|refuted|partial|inconclusive", own, re.I)
+        if in_progress:
+            warnings.append(f"{name}: in progress, checks on results, verdict, independent check and seed register "
+                            f"postponed to its closing")
+            if has_verdict:
+                errors.append(f'{name}: "Status: in progress" but with a verdict: close the status')
+        elif not has_verdict:
             errors.append(f"{name}: verdict missing or not one of confirmed, refuted, partial, inconclusive")
         chk = section(text, "Independent check")
-        if chk is not None and chk.strip() and not re.search(r"not required", chk.split("\n- ")[0], re.I):
+        if not in_progress and chk is not None and chk.strip() and not re.search(r"not required", chk.split("\n- ")[0], re.I):
             m = re.search(r"Verdict before the check\**\s*:\s*(.*)", verdict or "")
             if not m or clean(m.group(1)) in ("", "—", "-") or m.group(1).lstrip().startswith("<"):
                 errors.append(f'{name}: independent check without "Verdict before the check"')
@@ -413,9 +426,17 @@ def check_outcomes(proto_dir: Path, start: int, register: list[tuple[str, str, s
             n = num(p.parent.name[:4])
             for s in sorted(validation, key=int):
                 earlier = sorted({x for seed, _, runs in register if seed == s for x in runs if x < n})
+                uses = [use for seed, use, runs in register if seed == s and n in runs]
                 if earlier:
                     errors.append(f"{name}: validation seed {s} was already used by P-{earlier[0]:03d}: for this "
                                   f"run it counts as calibration")
+                elif in_progress:
+                    if any(use != "validation (in progress)" for use in uses):
+                        errors.append(f'{name}: "Status: in progress" but seed {s} is in the register as "{uses[0]}": '
+                                      f'expected "validation (in progress)" or no row')
+                elif any("in progress" in use for use in uses):
+                    errors.append(f'{name}: run finished but seed {s} is still "validation (in progress)" in the seed '
+                                  f'register: update the row to "validation"')
                 elif not any(seed == s and "validation" in use and n in runs for seed, use, runs in register):
                     errors.append(f"{name}: validation seed {s} is not in the seed register of project.md "
                                   f"as validation of P-{n:03d}")

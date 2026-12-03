@@ -51,7 +51,11 @@ OpenSpec (`openspec/`), fuori da questa skill, fin dove lo consente
   (IOC, o il LCA di un incremento) contiene solo la prova: banco, criterio,
   misure. Le correzioni al prodotto e i residui delle change precedenti
   stanno in una change di consolidamento che la precede. Il criterio si
-  scrive a prodotto congelato, e l'`ESITO.md` annota il commit; se la prova
+  scrive a prodotto congelato, e l'`ESITO.md` annota il commit. Finché la
+  prova non è eseguita l'`ESITO.md` dichiara in testa «Stato: in corso» e il
+  suo seme sta nel registro come «verifica (in corso)»: lo script di
+  controllo avvisa e rinvia esiti, verdetto e verifica alla chiusura, quando
+  la riga si toglie e il seme diventa «verifica»; se la prova
   fallisce, la correzione è un'altra change e la prova si ripete con dati
   di verifica nuovi. Lo script di controllo avvisa quando una change non
   ancora archiviata raccoglie più di cinque voci Q aperte: si divide.

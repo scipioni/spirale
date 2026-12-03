@@ -64,12 +64,13 @@ accettato da registrare in stato.md.>
 <Solo se il banco è generato da un seme. Una riga per seme e per prova, che
 la skill aggiunge alla chiusura dell'iterazione. Un seme di verifica di cui
 si è letta la misura è consumato: per le prove successive vale come
-taratura. Lo script di controllo confronta questa tabella con i «Dati di
-verifica» di ogni ESITO.md.>
+taratura. Finché una prova è «in corso» il suo seme è «verifica (in corso)»;
+alla chiusura diventa «verifica». Lo script di controllo confronta questa
+tabella con i «Dati di verifica» di ogni ESITO.md.>
 
 | Seme | Uso | Prova |
 |---|---|---|
-| <1> | <taratura \| verifica> | <P-NNN> |
+| <1> | <taratura \| verifica \| verifica (in corso)> | <P-NNN> |
 
 ## Stakeholder per le condizioni di successo
 

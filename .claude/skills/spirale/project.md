@@ -63,13 +63,14 @@ state.md.>
 
 <Only if the bench is generated from a seed. One row per seed and per run,
 which the skill adds when it closes the iteration. A validation seed whose
-measure has been read is spent: for later runs it counts as calibration. The
-check script compares this table with the "Validation data" of every
-OUTCOME.md.>
+measure has been read is spent: for later runs it counts as calibration.
+While a run is "in progress" its seed is "validation (in progress)"; on
+closing it becomes "validation". The check script compares this table with
+the "Validation data" of every OUTCOME.md.>
 
 | Seed | Use | Run |
 |---|---|---|
-| <1> | <calibration \| validation> | <P-NNN> |
+| <1> | <calibration \| validation \| validation (in progress)> | <P-NNN> |
 
 ## Stakeholders for the success conditions
 

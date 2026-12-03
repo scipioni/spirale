@@ -2,6 +2,7 @@
 
 - **Data**: AAAA-MM-GG
 - **Tipo**: inventario | ricerca | prototipo | differenziale
+- **Stato**: <solo se il criterio si committa prima dell'esecuzione (la change della prova): «in corso», e lo script di controllo rinvia esiti, verdetto e verifica alla chiusura; alla chiusura la riga si toglie>
 - **Voce di backlog / sezione della specifica**: <rimando>
 
 ## Domanda

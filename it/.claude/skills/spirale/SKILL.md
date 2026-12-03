@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.6, 2026-12-03.
+Metodo versione 1.7, 2026-12-03.
 
 Ogni invocazione esegue **una sola iterazione** completa e lascia il repository
 coerente, così il ciclo si può interrompere e riprendere in qualunque momento.

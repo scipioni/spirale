@@ -52,7 +52,11 @@ allows. The two sides meet in `state.md`:
   (IOC, or the LCA of an increment) contains only the run: bench, criterion,
   measures. Fixes to the product and leftovers of earlier changes go in a
   consolidation change that comes before it. The criterion is written with
-  the product frozen, and `OUTCOME.md` records the commit; if the run
+  the product frozen, and `OUTCOME.md` records the commit. Until the run
+  is made `OUTCOME.md` declares "Status: in progress" in its header and its
+  seed is in the register as "validation (in progress)": the check script
+  warns and postpones results, verdict and check to the closing, when the
+  line is removed and the seed becomes "validation"; if the run
   fails, the fix is another change and the run is repeated with new
   validation data. The check script warns when a change not yet archived
   gathers more than five open Q entries: split it.

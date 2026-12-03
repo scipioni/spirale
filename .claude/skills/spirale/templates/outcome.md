@@ -2,6 +2,7 @@
 
 - **Date**: YYYY-MM-DD
 - **Type**: inventory | research | prototype | differential
+- **Status**: <only if the criterion is committed before the run (the change of the run): "in progress", and the check script postpones results, verdict and check to the closing; on closing the line is removed>
 - **Backlog entry / section of the specification**: <pointer>
 
 ## Question

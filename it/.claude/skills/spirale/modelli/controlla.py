@@ -12,7 +12,10 @@ D del registro senza copertura riconoscibile; condizione di successo CS-n senza 
 con il piano delle change, senza una change che la misuri sul prodotto né un rischio accettato;
 ESITO.md senza punti del criterio, senza esito di un punto, senza verdetto o, con la verifica indipendente,
 senza «Verdetto prima della verifica» o senza la riga «Portata»; seme di verifica di un ESITO.md usato anche
-per tarare, assente dal registro dei semi di progetto.md o già usato da una prova precedente; rischio accettato senza data o citato senza la sezione «Rischi
+per tarare, assente dal registro dei semi di progetto.md o già usato da una prova precedente; ESITO.md che
+dichiara «Stato: in corso» (criterio scritto, esecuzione non conclusa: esiti, verdetto, verifica e registro
+dei semi si controllano alla chiusura) ma ha già un esito di un punto o un verdetto, o con il seme nel registro
+con un uso diverso da «verifica (in corso)»; ESITO.md concluso con il seme ancora «verifica (in corso)»; rischio accettato senza data o citato senza la sezione «Rischi
 accettati»; voce Q chiusa come rischio accettato ma assente da quella sezione; contatore delle change
 archiviate diverso dal diario, oppure revisione di coerenza scaduta (più di tre change archiviate dall'ultima);
 piano delle change incoerente (D non coperta né rinviata, D o Q inesistente, dipendenza verso una change che
@@ -383,6 +386,8 @@ def controlla_esiti(dir_p: Path, da: int, registro: list[tuple[str, str, set[int
         if testo is None:
             continue
         crit = sezione(testo, "Ipotesi e criterio") or ""
+        # stato «in corso» dichiarato nella testata: criterio scritto (e congelato), esecuzione non conclusa
+        in_corso = bool(re.search(r"^\s*-\s*\*\*Stato\*\*\s*:\s*in corso\b", testo.split("\n## ", 1)[0], re.M | re.I))
         testa, righe = tabella(crit)
         if not (testa and testa[0].startswith("punto")):
             errori.append(f"{nome}: manca la tabella «Punto | Soglia | Esito» del criterio")
@@ -390,15 +395,23 @@ def controlla_esiti(dir_p: Path, da: int, registro: list[tuple[str, str, set[int
             col = next((i for i, h in enumerate(testa) if h.startswith("esito")), len(testa) - 1)
             for r in righe:
                 e = pulisci(r[col]).lower() if col < len(r) else ""
-                if not re.match(r"(sì|si|no)\b", e):
+                if in_corso and e:
+                    errori.append(f"{nome}: «Stato: in corso» ma il punto {pulisci(r[0])} ha già un esito: chiudere lo stato")
+                elif not in_corso and not re.match(r"(sì|si|no)\b", e):
                     errori.append(f"{nome}: punto {pulisci(r[0])} senza esito sì o no")
         verd = sezione(testo, "Verdetto")
         solo = "\n".join(l for l in (verd or "").splitlines()  # le altre righe della sezione nominano i verdetti
                          if not re.match(r"\W*(Verdetto prima|Criterio reinterpretato|Punti falliti)", l))
-        if verd is None or not re.search(r"confermata|smentita|parziale|non concluso", solo, re.I):
+        verdetto = verd is not None and re.search(r"confermata|smentita|parziale|non concluso", solo, re.I)
+        if in_corso:
+            avvisi.append(f"{nome}: in corso, controlli su esiti, verdetto, verifica indipendente e registro dei "
+                          f"semi rinviati alla chiusura")
+            if verdetto:
+                errori.append(f"{nome}: «Stato: in corso» ma con un verdetto: chiudere lo stato")
+        elif not verdetto:
             errori.append(f"{nome}: verdetto mancante o non tra confermata, smentita, parziale, non concluso")
         ver = sezione(testo, "Verifica indipendente")
-        if ver is not None and ver.strip() and not re.search(r"non richiesta", ver.split("\n- ")[0], re.I):
+        if not in_corso and ver is not None and ver.strip() and not re.search(r"non richiesta", ver.split("\n- ")[0], re.I):
             m = re.search(r"Verdetto prima della verifica\**\s*:\s*(.*)", verd or "")
             if not m or pulisci(m.group(1)) in ("", "—", "-") or m.group(1).lstrip().startswith("<"):
                 errori.append(f"{nome}: verifica indipendente senza «Verdetto prima della verifica»")
@@ -412,9 +425,17 @@ def controlla_esiti(dir_p: Path, da: int, registro: list[tuple[str, str, set[int
             n = num(p.parent.name[:4])
             for s in sorted(di_verifica, key=int):
                 prima = sorted({x for seme, _, prove in registro if seme == s for x in prove if x < n})
+                usi = [uso for seme, uso, prove in registro if seme == s and n in prove]
                 if prima:
                     errori.append(f"{nome}: il seme di verifica {s} era già usato da P-{prima[0]:03d}: per questa "
                                   f"prova vale come taratura")
+                elif in_corso:
+                    if any(uso != "verifica (in corso)" for uso in usi):
+                        errori.append(f"{nome}: «Stato: in corso» ma il seme {s} è nel registro come «{usi[0]}»: "
+                                      f"atteso «verifica (in corso)» o nessuna riga")
+                elif any("in corso" in uso for uso in usi):
+                    errori.append(f"{nome}: prova conclusa ma il seme {s} è ancora «verifica (in corso)» nel registro "
+                                  f"dei semi: aggiornare la riga a «verifica»")
                 elif not any(seme == s and "verifica" in uso and n in prove for seme, uso, prove in registro):
                     errori.append(f"{nome}: il seme di verifica {s} non è nel registro dei semi di progetto.md "
                                   f"come verifica di P-{n:03d}")

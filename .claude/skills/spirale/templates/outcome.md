@@ -48,6 +48,8 @@ Sources (URL, accessed YYYY-MM-DD):
 
 Run: `<single command>`
 
+Written and run by: main agent | subagent, <model>
+
 Environment: <OS, language, exact dependency versions, container images>
 
 ## Results

@@ -154,6 +154,8 @@ Evidence counts only if the success criterion was written before collecting it.
 
 **Scope of the verdict.** The flaws the reviewer finds are of two kinds. A counting flaw (a wrong number, a script that checks less than it claims) is fixed. A scope flaw says the run proves less than the question asks: same cases to calibrate and to validate, a changed examiner, fixes tested outside the product, a sample at the edge of the threshold. Either the measurement is repeated without it, or it goes in the "Scope" line of the verdict, with the Q entry that closes it. A reviewer in agreement is not enough: for a milestone or for the measure of a success condition, a verdict with a scope limit counts as "partial" until the entry is closed or the person accepts the risk. The commitment reviews count the checks by kind: how many in agreement, how many with counting flaws, how many with scope limits, and how many criterion reviews fixed the criterion before the run.
 
+**Delegation and model tiers.** Judgement stays with the session's model; long, well-bounded work can go to a subagent on a cheaper model. `project.md` maps three tiers (cheap, middle, main) to models and tasks to tiers. Reading the reference, web research and, once the criterion is written, writing and running the prototype may go to a lower tier. The choice of the question, the criterion, the verdict, the update of the specification and the reviews stay with the main agent, and the criterion review and the independent check never use a weaker model: a weaker reviewer agrees more easily. A subagent starts with no context, so only long work is delegated, and what the check script can do is not given to a model. Before using a delegated result the agent spot-checks it (a few `file:line`, the source that decides the choice, the prototype's command rerun). The journal records every delegation as used, corrected or redone, and the commitment reviews count them per task: two corrected or redone since the previous review move that task one tier up. Introduced in 1.5 without measurements from a project: these counts are there to gather them.
+
 Sections of `OUTCOME.md`: question; hypothesis and success criterion in points; research (sources with URL and date); prototype (command, environment); results; verdict, with the verdict before the check, the failed points and the scope; independent check; impact on the specification; new questions.
 
 ## Updating the specification
@@ -276,7 +278,7 @@ Almost all the human work is at the beginning.
 
 - [ ] Write the initial specification: scope, principles, glossary, rough architecture, out of scope; every technical hypothesis marked `[to verify]`.
 - [ ] Write down **all** the principles that matter, even the ones that seem obvious, and the success conditions: the loop optimizes only what it finds written.
-- [ ] Copy the `.claude/skills/spirale/` folder of this repository into your project and fill in `project.md`: paths, sections of the specification, branch, confidentiality, prototype environment, authorized models (including a reviewer from a different family, if there is one), definition of the end-to-end run (bench, cases, runs per model, admission threshold, data or seeds for calibration and validation, seed register), autonomy after LCA.
+- [ ] Copy the `.claude/skills/spirale/` folder of this repository into your project and fill in `project.md`: paths, sections of the specification, branch, confidentiality, prototype environment, authorized models (including a reviewer from a different family, if there is one), models per task for delegated work, definition of the end-to-end run (bench, cases, runs per model, admission threshold, data or seeds for calibration and validation, seed register), autonomy after LCA.
 - [ ] If there is a system to replicate, fill in `reference.md`: where sources and instances are, how to access them read-only, what is forbidden, which anonymous names to use for them.
 - [ ] Create the working branch.
 - [ ] Launch a single iteration: it initializes milestones, backlog and journal.
@@ -313,7 +315,7 @@ Copy the three files along with the skill. If your project already has a `.claud
 
 ## Feeding lessons back
 
-The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.4), so every project knows which version of the method it was run with.
+The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.5), so every project knows which version of the method it was run with.
 
 ## Experience on the first projects
 

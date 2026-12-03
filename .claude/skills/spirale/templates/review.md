@@ -45,6 +45,7 @@ The top 5 open entries by risk exposure.
 | `state.md`: lines, bytes | | |
 | Independent checks: in agreement, with counting flaws, with scope limits | | |
 | Criterion reviews: done, with the criterion fixed before the run | | |
+| Delegations, per task and tier: used, corrected, redone | | |
 | Success conditions: measured, with an accepted risk, uncovered | | |
 
 ## Proposal for the next turn

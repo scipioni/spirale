@@ -7,6 +7,7 @@ rewritten. An event does not increment the iteration counter.
 ## YYYY-MM-DD · iteration N · P-NNN <question>
 - Type / verdict:
 - Specification: <section → change>, one line each
+- Delegations: <task → tier: used | corrected | redone>, if any
 - Suggested next entry:
 
 Event (user decision, confirmation of a review, archiving of a change,

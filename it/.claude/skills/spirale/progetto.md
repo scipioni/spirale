@@ -94,6 +94,26 @@ Le autorizzazioni valgono come registrate in `stato.md`; qui c'è il modo d'uso.
 - **Locale**: <modello ed endpoint>. Utile anche come revisore di un'altra
   famiglia nella verifica indipendente.
 
+## Modelli per compito
+
+<Facoltativa. Quale modello fa i lavori che la skill può delegare («Deleghe e
+livelli di modello»). Senza questa sezione ogni sottoagente usa il modello
+della sessione. Si parte prudenti e si abbassa un livello quando le revisioni
+d'impegno mostrano che le deleghe reggono.>
+
+| Livello | Modello (parametro `model` dello strumento Agent) |
+|---|---|
+| economico | <haiku> |
+| intermedio | <sonnet> |
+| principale | quello della sessione: nessun parametro |
+
+| Compito | Livello |
+|---|---|
+| Inventario: lettura del riferimento | <economico> |
+| Ricerca su internet | <intermedio> |
+| Prototipo: scrittura ed esecuzione, a criterio scritto | <intermedio> |
+| Revisione del criterio, verifica indipendente | principale; mai inferiore |
+
 ## Autonomia dopo LCA
 
 <Fin dove arriva l'agente senza chiedere, una volta raggiunto LCA: solo il

@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.4, 2026-12-02.
+Method version 1.5, 2026-12-03.
 
 Each invocation runs **one complete iteration** and leaves the repository
 consistent, so the loop can be interrupted and resumed at any time. Do not ask
@@ -28,7 +28,7 @@ the project already uses.
 This skill is the general procedure. **Everything specific to the project
 lives in `project.md`** next to this skill: paths, sections of the
 specification, branch, confidentiality rules, environment, spending
-authorizations, extra closing steps. Read it at the start of every iteration;
+authorizations, models per task, extra closing steps. Read it at the start of every iteration;
 where it says something different from this file, `project.md` wins.
 
 | File | Role |
@@ -245,7 +245,8 @@ when a flaw in the criterion costs a repetition. When the run counts for a
 milestone (LCA 4, IOC, the measure of a success condition) or the entry has
 priority A or `I = 3`, before running launch a fresh subagent with
 `OUTCOME.md` up to the criterion and ask it what would make the criterion
-pass wrongly: a check that cannot fail, validation cases already used to
+pass wrongly (on a model no lower than yours, see "Delegation and model
+tiers"): a check that cannot fail, validation cases already used to
 calibrate, a changed examiner, a sample too small for the threshold. Fix
 the criterion before running, or write the limit in the "Scope" line of the
 verdict; record in `OUTCOME.md` what it found. After the first run the
@@ -263,7 +264,8 @@ Read `reference.md` and **respect its limits**. In any case:
   `project.md`;
 - for a large codebase delegate the reading to an `Explore` agent with precise
   questions ("how does it compute X, which tables does it touch, which edge
-  cases does it handle") and note `file:line` in the conclusions;
+  cases does it handle") and note `file:line` in the conclusions; the model
+  tier is in "Delegation and model tiers";
 - describe the **behaviour** (what it does, by which rules), not the
   implementation: you replicate the function, not the code.
 
@@ -271,7 +273,8 @@ Read `reference.md` and **respect its limits**. In any case:
 
 Load `WebSearch` and `WebFetch` with ToolSearch if they are deferred. For
 broad research delegate to a `general-purpose` agent asking for a comparison
-table with sources, so only the conclusion stays in your context.
+table with sources, so only the conclusion stays in your context (model
+tier in "Delegation and model tiers").
 
 - Primary sources first: official documentation, release notes, changelogs,
   the project's issues. Blogs and comparisons only as hints.
@@ -313,6 +316,9 @@ Decide with `criteria.md`.
   synthetic data goes to any model. Log every tool input (SQL included):
   without it a model error cannot be explained. The actual cost goes in the
   outcome.
+- **Delegation**: once the criterion is written, writing and running a long
+  prototype can go to a lower-tier subagent ("Delegation and model tiers").
+  It returns the single command and the real output; the verdict is yours.
 
 ### 6. Verdict
 
@@ -328,8 +334,8 @@ judges it: verdicts that matter need a second reading. It is mandatory when
 the entry has `I = 3`, when the verdict revises an existing decision D, when
 it touches a principle, when it is `refuted` and when it opens an entry of
 priority A or moves a change in the plan; optional otherwise. First write in
-`OUTCOME.md` your "Verdict before the check". Then launch a fresh subagent
-and give it `OUTCOME.md` up to and including "Results" with the result
+`OUTCOME.md` your "Verdict before the check". Then launch a fresh subagent,
+on a model no lower than yours, and give it `OUTCOME.md` up to and including "Results" with the result
 column empty, the code and the output, **not your verdict**. Ask it which
 verdict follows from the output and the flaw that would overturn it (a case
 not tested, a check that cannot fail), and what the verdict, even if right
@@ -381,7 +387,8 @@ Then close:
    (reset it if the specification improved), milestones if they changed; if
    the iteration is a coherence review, reset the counter of archived
    changes; the seed register of `project.md`, if the run used a seed.
-2. `journal.md`: one appended entry (template in `templates/journal.md`).
+2. `journal.md`: one appended entry (template in `templates/journal.md`),
+   with the "Delegations" line if you delegated.
 3. The extra closing steps of `project.md`.
 4. `git status --short`: all expected files must be there, including the
    specification if the journal says it changed. Run the check script of
@@ -417,7 +424,8 @@ At the cadence of step 1, instead of a question:
    and bytes of the specification and of `state.md` against the previous
    review; independent checks: how many in agreement, how many with
    counting flaws, how many with scope limits; criterion reviews: how many
-   fixed the criterion before the run). In `state.md` the line
+   fixed the criterion before the run; delegations per task and tier: how
+   many used, corrected, redone). In `state.md` the line
    "Last confirmed commitment review" is updated by the user, or by you when
    they confirm in this session.
 
@@ -433,6 +441,43 @@ A commitment review speaks of the state it was written in. If the user
 confirms it after changes were archived or decisions or questions appeared
 in the meantime, first add "Updated on <date>" at the top of the page with
 the list of what changed: the confirmation holds for the updated page.
+
+## Delegation and model tiers
+
+Judgement stays with the session's model; long, well-bounded work can go to a
+subagent on a cheaper model. `project.md`, section "Models per task", says
+which model each tier is (`cheap`, `middle`, `main`) and which tier each
+task uses; the model is passed in the `model` parameter of the Agent tool.
+If the section is missing, every subagent uses the session's model.
+
+- **May go to a lower tier**: reading the reference (step 3), web research
+  (step 4), writing and running the prototype (step 5), only after the
+  criterion is written in `OUTCOME.md`.
+- **Stay with you**: the choice of the question, `P` and `I`, the criterion,
+  the verdict, the update of the specification, the coherence and commitment
+  reviews. The criterion review and the independent check use a model no
+  lower than the session's: a weaker reviewer agrees more easily.
+- **Delegate only long work.** A subagent starts with no context: a C entry,
+  research on a few sources, a one-script prototype you do yourself. What
+  the check script can do, a model does not do.
+- **Brief.** The subagent has not read this skill: in the request put the
+  question, the paths, the limits that hold for that step (read-only
+  reference, confidentiality, spending cap, nothing left running) and what
+  it must return: for the inventory `file:line`, for research the URL and
+  date of every source, for the prototype the single command and the real
+  output, not summarized. For the prototype it gets `OUTCOME.md` up to the
+  criterion, which it does not change, and it does not assign the verdict.
+- **Spot check** before using the result: open two or three `file:line`,
+  the source of the version or licence that decides the choice, and rerun
+  the prototype's single command (if the run spends, read the raw output
+  and the logs instead of repeating it).
+- **Record.** In the journal the "Delegations" line gives task, tier and
+  result of each one: `used` (the result held at the spot check),
+  `corrected` (you fixed part of it), `redone` (discarded and redone by you
+  or by a higher tier). The commitment review counts them per task. If
+  since the previous review a task has two delegations `corrected` or
+  `redone`, from then on use the next tier up for that task and propose the
+  change to `project.md` in the review.
 
 ## Multiple sessions
 

@@ -154,6 +154,8 @@ Un'evidenza vale solo se il criterio di successo è stato scritto prima di racco
 
 **Portata del verdetto.** I difetti che il revisore trova sono di due specie. Un difetto di conteggio (un numero sbagliato, uno script che controlla meno di quanto dichiara) si corregge. Un difetto di portata dice che la prova dimostra meno di quanto chiede la domanda: stessi casi per tarare e verificare, esaminatore cambiato, correzioni provate fuori dal prodotto, campione al limite della soglia. O si ripete la misura togliendolo, oppure va nella riga «Portata» del verdetto, con la voce Q che lo chiude. Un revisore concorde non basta: per un traguardo o per la misura di una condizione di successo, un verdetto con un limite di portata vale «parziale» finché la voce non è chiusa o la persona non accetta il rischio. Le revisioni d'impegno contano le verifiche per specie: quante concordi, quante con difetti di conteggio, quante con limiti di portata, e quante revisioni del criterio l'hanno corretto prima dell'esecuzione.
 
+**Deleghe e livelli di modello.** Il giudizio resta al modello della sessione; il lavoro lungo e ben delimitato può andare a un sottoagente con un modello più economico. `progetto.md` associa tre livelli (economico, intermedio, principale) ai modelli e i compiti ai livelli. La lettura del riferimento, la ricerca su internet e, a criterio scritto, la scrittura e l'esecuzione del prototipo possono scendere di livello. La scelta della questione, il criterio, il verdetto, l'aggiornamento della specifica e le revisioni restano all'agente principale, e la revisione del criterio e la verifica indipendente non usano mai un modello più debole: un revisore più debole concorda più facilmente. Un sottoagente riparte senza contesto, quindi si delega solo il lavoro lungo, e ciò che può fare lo script di controllo non si dà a un modello. Prima di usare un risultato delegato l'agente lo controlla a campione (alcuni `file:riga`, la fonte che decide la scelta, il comando del prototipo rieseguito). Il diario registra ogni delega come usata, corretta o rifatta, e le revisioni d'impegno le contano per compito: due corrette o rifatte dalla revisione precedente portano quel compito al livello superiore. Introdotte nella 1.5 senza misure da un progetto: questi conteggi servono a raccoglierle.
+
 Sezioni di `ESITO.md`: domanda; ipotesi e criterio di successo a punti; ricerca (fonti con URL e data); prototipo (comando, ambiente); risultati; verdetto, con il verdetto prima della verifica, i punti falliti e la portata; verifica indipendente; impatto sulla specifica; nuove questioni.
 
 ## Aggiornare la specifica
@@ -276,7 +278,7 @@ Il lavoro umano sta quasi tutto all'inizio.
 
 - [ ] Scrivere la specifica iniziale: scopo, principi, glossario, architettura di massima, fuori ambito; ogni ipotesi tecnica marcata `[da verificare]`.
 - [ ] Scrivere **tutti** i principi che contano, anche quelli che sembrano ovvi, e le condizioni di successo: il ciclo ottimizza solo ciò che trova scritto.
-- [ ] Copiare la cartella `it/.claude/skills/spirale/` di questo repository nel proprio progetto e compilare `progetto.md`: percorsi, sezioni della specifica, ramo, riservatezza, ambiente dei prototipi, modelli autorizzati (anche un revisore di un'altra famiglia, se c'è), definizione della prova dall'inizio alla fine (banco, casi, ripetizioni per modello, soglia di ammissione, dati o semi di taratura e di verifica, registro dei semi), autonomia dopo LCA.
+- [ ] Copiare la cartella `it/.claude/skills/spirale/` di questo repository nel proprio progetto e compilare `progetto.md`: percorsi, sezioni della specifica, ramo, riservatezza, ambiente dei prototipi, modelli autorizzati (anche un revisore di un'altra famiglia, se c'è), modelli per compito per il lavoro delegato, definizione della prova dall'inizio alla fine (banco, casi, ripetizioni per modello, soglia di ammissione, dati o semi di taratura e di verifica, registro dei semi), autonomia dopo LCA.
 - [ ] Se c'è un sistema da replicare, compilare `riferimento.md`: dove sono sorgenti e istanze, come si accede in sola lettura, che cosa è vietato, con quali nomi anonimi citarle.
 - [ ] Creare il ramo di lavoro.
 - [ ] Lanciare una sola iterazione: inizializza traguardi, backlog e diario.
@@ -311,7 +313,7 @@ Si copiano i tre file insieme alla skill (in questo repository la versione itali
 
 ## Riportare le lezioni
 
-Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.4), così ogni progetto sa con quale versione del metodo è stato condotto.
+Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.5), così ogni progetto sa con quale versione del metodo è stato condotto.
 
 ## Esperienza sui primi progetti
 

@@ -7,6 +7,7 @@ precedenti. Un evento non incrementa il contatore delle iterazioni.
 ## AAAA-MM-GG · iterazione N · P-NNN <questione>
 - Tipo / verdetto:
 - Specifica: <sezione → modifica>, una riga ciascuna
+- Deleghe: <compito → livello: usata | corretta | rifatta>, se ce ne sono
 - Prossima voce consigliata:
 
 Evento (decisione dell'utente, conferma di una revisione, archiviazione di

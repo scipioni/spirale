@@ -48,6 +48,8 @@ Fonti (URL, consultato il AAAA-MM-GG):
 
 Esecuzione: `<comando unico>`
 
+Scritto ed eseguito da: agente principale | sottoagente, <modello>
+
 Ambiente: <SO, Python, versioni esatte delle dipendenze, immagini dei container>
 
 ## Risultati

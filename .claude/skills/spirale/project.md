@@ -93,6 +93,26 @@ Authorizations are valid as recorded in `state.md`; this is how to use them.
 - **Local**: <model and endpoint>. Also useful as a reviewer from a different
   model family in the independent check.
 
+## Models per task
+
+<Optional. Which model does the work the skill may delegate ("Delegation and
+model tiers"). Without this section every subagent uses the session's model.
+Start cautious and lower a tier when the commitment reviews show that the
+delegations hold.>
+
+| Tier | Model (`model` parameter of the Agent tool) |
+|---|---|
+| cheap | <haiku> |
+| middle | <sonnet> |
+| main | the session's: no parameter |
+
+| Task | Tier |
+|---|---|
+| Inventory: reading the reference | <cheap> |
+| Web research | <middle> |
+| Prototype: writing and running, once the criterion is written | <middle> |
+| Criterion review, independent check | main; never lower |
+
 ## Autonomy after LCA
 
 <How far the agent goes without asking, once LCA is reached: only the change

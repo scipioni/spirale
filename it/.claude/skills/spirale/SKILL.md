@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.4, 2026-12-02.
+Metodo versione 1.5, 2026-12-03.
 
 Ogni invocazione esegue **una sola iterazione** completa e lascia il repository
 coerente, così il ciclo si può interrompere e riprendere in qualunque momento.
@@ -29,7 +29,7 @@ progetto usa già.
 Questa skill è la procedura generale. **Tutto ciò che è specifico del progetto
 sta in `progetto.md`** accanto a questa skill: percorsi, sezioni della
 specifica, ramo, regole di riservatezza, ambiente, autorizzazioni di spesa,
-passi aggiuntivi di chiusura. Leggilo all'avvio di ogni iterazione; dove dice
+modelli per compito, passi aggiuntivi di chiusura. Leggilo all'avvio di ogni iterazione; dove dice
 qualcosa di diverso da qui, vale `progetto.md`.
 
 | File | Ruolo |
@@ -245,7 +245,8 @@ quando un difetto del criterio costa una ripetizione. Quando la prova conta
 per un traguardo (LCA 4, IOC, la misura di una condizione di successo) o la
 voce è di priorità A o ha `I = 3`, prima di eseguire lancia un sottoagente
 nuovo con `ESITO.md` fino al criterio e chiedigli che cosa lo farebbe
-passare a torto: un controllo che non può fallire, casi di verifica già
+passare a torto (con un modello non inferiore al tuo, vedi «Deleghe e
+livelli di modello»): un controllo che non può fallire, casi di verifica già
 usati per tarare, un esaminatore cambiato, un campione troppo piccolo per la
 soglia. Correggi il criterio prima di eseguire, oppure scrivi il limite
 nella riga «Portata» del verdetto; annota in `ESITO.md` che cosa ha trovato.
@@ -262,7 +263,8 @@ Leggi `riferimento.md` e **rispetta i suoi limiti**. In ogni caso:
   esempi sintetici; clienti e istanze solo con i nomi anonimi di `progetto.md`;
 - per una base di codice estesa delega la lettura a un agente `Explore` con
   domande precise («come calcola X, quali tabelle tocca, quali casi limite
-  gestisce») e annota `file:riga` nelle conclusioni;
+  gestisce») e annota `file:riga` nelle conclusioni; il livello di modello
+  è in «Deleghe e livelli di modello»;
 - descrivi il **comportamento** (cosa fa, con quali regole), non
   l'implementazione: si replica la funzione, non il codice.
 
@@ -270,7 +272,8 @@ Leggi `riferimento.md` e **rispetta i suoi limiti**. In ogni caso:
 
 Carica `WebSearch` e `WebFetch` con ToolSearch se sono differiti. Per ricerche
 ampie delega a un agente `general-purpose` chiedendo una tabella di confronto
-con fonti, così nel tuo contesto resta solo la conclusione.
+con fonti, così nel tuo contesto resta solo la conclusione (livello di
+modello in «Deleghe e livelli di modello»).
 
 - Fonti primarie prima di tutto: documentazione ufficiale, note di rilascio,
   changelog, issue del progetto. Blog e confronti solo come indizi.
@@ -312,6 +315,10 @@ Decidi con `criteri.md`.
   Verso qualunque modello solo dati sintetici. Registra ogni input degli
   strumenti (SQL compreso): senza, un errore del modello non si può spiegare.
   Il costo effettivo va nell'esito.
+- **Delega**: a criterio scritto, scrittura ed esecuzione di un prototipo
+  lungo possono andare a un sottoagente di livello inferiore («Deleghe e
+  livelli di modello»). Restituisce comando unico e output reale; il
+  verdetto lo dai tu.
 
 ### 6. Verdetto
 
@@ -328,7 +335,7 @@ obbligatoria quando la voce ha `I = 3`, quando il verdetto rivede una
 decisione D esistente, quando tocca un principio, quando è `smentita` e
 quando apre una voce di priorità A o sposta una change nel piano; è
 facoltativa negli altri casi. Prima scrivi in `ESITO.md` il tuo «Verdetto prima della verifica».
-Poi lancia un sottoagente nuovo dandogli `ESITO.md` fino a «Risultati»
+Poi lancia un sottoagente nuovo, con un modello non inferiore al tuo, dandogli `ESITO.md` fino a «Risultati»
 compreso con la colonna esito vuota, il codice e l'output, **non il tuo
 verdetto**. Chiedigli quale verdetto segue dall'output e il difetto che lo
 rovescerebbe (caso non provato, controllo che non può fallire), e che cosa
@@ -381,7 +388,8 @@ Poi chiudi:
    la specifica è migliorata), traguardi se sono cambiati; se l'iterazione è
    una revisione di coerenza, azzera il contatore delle change archiviate;
    il registro dei semi di `progetto.md`, se la prova ne ha usato uno.
-2. `diario.md`: una voce in coda (modello in `modelli/diario.md`).
+2. `diario.md`: una voce in coda (modello in `modelli/diario.md`), con la
+   riga «Deleghe» se hai delegato.
 3. Passi di chiusura aggiuntivi di `progetto.md`.
 4. `git status --short`: devono esserci tutti i file attesi, specifica
    compresa se il diario dice di averla cambiata. Lancia lo script di
@@ -417,7 +425,8 @@ Alla cadenza del passo 1, al posto di una questione:
    byte della specifica e di `stato.md` rispetto alla revisione precedente;
    verifiche indipendenti: quante concordi, quante con difetti di conteggio,
    quante con limiti di portata; revisioni del criterio: quante l'hanno
-   corretto prima dell'esecuzione). In
+   corretto prima dell'esecuzione; deleghe per compito e livello: quante
+   usate, corrette, rifatte). In
    `stato.md` la riga
    «Ultima revisione d'impegno confermata» la aggiorna l'utente, o tu quando
    conferma in questa sessione.
@@ -435,6 +444,45 @@ l'utente la conferma dopo che nel frattempo sono state archiviate change o
 sono nate decisioni o domande, prima aggiungi in testa alla pagina
 «Aggiornata al <data>» con l'elenco di ciò che è cambiato: la conferma vale
 sulla pagina aggiornata.
+
+## Deleghe e livelli di modello
+
+Il giudizio resta al modello della sessione; il lavoro lungo e ben delimitato
+può andare a un sottoagente con un modello più economico. `progetto.md`,
+sezione «Modelli per compito», dice quale modello corrisponde a ogni livello
+(`economico`, `intermedio`, `principale`) e quale livello usa ogni compito;
+il modello si passa nel parametro `model` dello strumento Agent. Se la
+sezione manca, ogni sottoagente usa il modello della sessione.
+
+- **Si possono delegare a un livello inferiore**: la lettura del riferimento
+  (passo 3), la ricerca su internet (passo 4), la scrittura e l'esecuzione
+  del prototipo (passo 5), solo dopo che il criterio è scritto in `ESITO.md`.
+- **Restano a te**: la scelta della questione, `P` e `I`, il criterio, il
+  verdetto, l'aggiornamento della specifica, le revisioni di coerenza e
+  d'impegno. La revisione del criterio e la verifica indipendente usano un
+  modello non inferiore a quello della sessione: un revisore più debole
+  concorda più facilmente.
+- **Delega solo il lavoro lungo.** Un sottoagente riparte senza contesto: una
+  voce C, una ricerca su poche fonti, un prototipo di un solo script li fai
+  tu. Ciò che può fare lo script di controllo non lo fa un modello.
+- **Consegna.** Il sottoagente non ha letto questa skill: nella richiesta
+  metti la domanda, i percorsi, i limiti che valgono per quel passo
+  (riferimento in sola lettura, riservatezza, tetto di spesa, nulla lasciato
+  in esecuzione) e che cosa deve restituire: per l'inventario `file:riga`,
+  per la ricerca URL e data di ogni fonte, per il prototipo il comando unico
+  e l'output reale, non riassunto. Per il prototipo riceve `ESITO.md` fino al
+  criterio, che non modifica, e non assegna il verdetto.
+- **Controllo a campione** prima di usare il risultato: apri due o tre
+  `file:riga`, la fonte della versione o della licenza che decide la scelta,
+  e riesegui il comando unico del prototipo (se la prova spende, leggi
+  l'output grezzo e i log invece di ripeterla).
+- **Registro.** Nel diario la riga «Deleghe» dice per ogni delega compito,
+  livello ed esito: `usata` (il risultato ha retto al controllo), `corretta`
+  (ne hai corretto una parte), `rifatta` (scartato e rifatto da te o da un
+  livello superiore). La revisione d'impegno le conta per compito. Se dalla
+  revisione precedente un compito ha due deleghe `corretta` o `rifatta`, da
+  lì in poi usa per quel compito il livello superiore e proponi nella
+  revisione la modifica di `progetto.md`.
 
 ## Più sessioni
 

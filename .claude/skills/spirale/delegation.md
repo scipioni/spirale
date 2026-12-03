@@ -1,0 +1,38 @@
+# Spirale: delegation and model tiers
+
+Part of the procedure of `SKILL.md`. Read it before launching a subagent.
+
+Judgement stays with the session's model; long, well-bounded work can go to a
+subagent on a cheaper model. `project.md`, section "Models per task", says
+which model each tier is (`cheap`, `middle`, `main`) and which tier each
+task uses; the model is passed in the `model` parameter of the Agent tool.
+If the section is missing, every subagent uses the session's model.
+
+- **May go to a lower tier**: reading the reference (step 3), web research
+  (step 4), writing and running the prototype (step 5), only after the
+  criterion is written in `OUTCOME.md`.
+- **Stay with you**: the choice of the question, `P` and `I`, the criterion,
+  the verdict, the update of the specification, the coherence and commitment
+  reviews. The criterion review and the independent check use a model no
+  lower than the session's: a weaker reviewer agrees more easily.
+- **Delegate only long work.** A subagent starts with no context: a C entry,
+  research on a few sources, a one-script prototype you do yourself. What
+  the check script can do, a model does not do.
+- **Brief.** The subagent has not read this skill: in the request put the
+  question, the paths, the limits that hold for that step (read-only
+  reference, confidentiality, spending cap, nothing left running) and what
+  it must return: for the inventory `file:line`, for research the URL and
+  date of every source, for the prototype the single command and the real
+  output, not summarized. For the prototype it gets `OUTCOME.md` up to the
+  criterion, which it does not change, and it does not assign the verdict.
+- **Spot check** before using the result: open two or three `file:line`,
+  the source of the version or licence that decides the choice, and rerun
+  the prototype's single command (if the run spends, read the raw output
+  and the logs instead of repeating it).
+- **Record.** In the journal the "Delegations" line gives task, tier and
+  result of each one: `used` (the result held at the spot check),
+  `corrected` (you fixed part of it), `redone` (discarded and redone by you
+  or by a higher tier). The commitment review counts them per task. If
+  since the previous review a task has two delegations `corrected` or
+  `redone`, from then on use the next tier up for that task and propose the
+  change to `project.md` in the review.

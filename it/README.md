@@ -77,10 +77,10 @@ Tutto lo stato del metodo vive in file versionati nel repository: nessuna memori
 | `prototipi/NNN-slug/` | codice del prototipo, `ESITO.md`, un comando unico per rieseguire | l'agente |
 | `prototipi/banco.csv` | se c'è: il banco di riferimento, cioè i dati usati da più prototipi in un solo file versionato (CSV o JSON), con una colonna che dice se la riga è di taratura o di verifica; prototipi e test del prodotto lo leggono, non lo ricopiano | l'agente |
 | `openspec/` | dopo LCA: le change (proposta, specifiche, design, task) e le specifiche di comportamento archiviate | l'agente, fuori dal ciclo; la persona conferma |
-| `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` (con `controlla.py`, lo script di controllo) | la persona; evolve con le lezioni |
+| `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti) con le sue tre parti lette solo quando servono (`dopo-lca.md`, `revisioni.md`, `deleghe.md`), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` (con `controlla.py`, lo script di controllo) | la persona; evolve con le lezioni |
 | `HANDOFF.md` | nota di passaggio tra sessioni; per traguardi, backlog e domande rimanda a `stato.md` | l'agente, quando il ciclo si ferma |
 
-Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, righe di backlog troppo lunghe, `stato.md` che cresce e, dopo LCA, il piano delle change, le change archiviate dall'ultima revisione di coerenza e i cancelli delle voci aperte. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza.
+Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, righe di backlog troppo lunghe, `stato.md` che cresce e, dopo LCA, il piano delle change, le change archiviate dall'ultima revisione di coerenza e i cancelli delle voci aperte. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza. In questo repository lo script ha i suoi test (`python3 tests/test_check.py`): un progetto minimo su cui deve passare e varianti rotte su cui deve fallire, in entrambe le lingue; una regola nuova nello script arriva con il suo caso.
 
 ## Il ciclo di un'iterazione
 
@@ -313,7 +313,7 @@ Si copiano i tre file insieme alla skill (in questo repository la versione itali
 
 ## Riportare le lezioni
 
-Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.5), così ogni progetto sa con quale versione del metodo è stato condotto.
+Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.6), così ogni progetto sa con quale versione del metodo è stato condotto.
 
 ## Esperienza sui primi progetti
 

@@ -145,8 +145,8 @@ def priority(cs: list[str]) -> str:
 
 
 def change_refs(text: str) -> list[str]:
-    """Numbers and backticked names in a text: "17", "`prova-completa`", "12 and 13"."""
-    return [m.group(1) or m.group(0) for m in re.finditer(r"\d+|`([^\x60]+)`", text)]
+    """Numbers (also with a leading letter) and backticked names in a text: "17", "C8", "`prova-completa`", "12 and 13"."""
+    return [m.group(1) or m.group(0) for m in re.finditer(r"[A-Za-z]?\d+|`([^\x60]+)`", text)]
 
 
 # ---------------------------------------------------------------- checks
@@ -182,8 +182,11 @@ def check_journal(state: str, journal: str, start: str = "") -> None:
         if re.search(r"·\s*event\b", heading) and not re.search(r"Touches\s*:", body):
             errors.append(f'journal: event without "Touches: …": "{heading[:80]}"')
     last = max((i for i, t in enumerate(headings) if "coherence review" in t.lower()), default=-1)
-    # "event · change N `name` archived" (template since 1.2) or the earlier form "change N `name` archived"
-    archived = sum(1 for t in headings[last + 1:] if "archived" in t.lower() and re.search(r"change\s+\d+", t, re.I))
+    # "event · change N `name` archived" (template since 1.2) or the earlier form "change N `name` archived";
+    # N may have a leading letter ("change C8"); "not archived" does not count
+    archived = sum(1 for t in headings[last + 1:]
+                   if "archived" in t.lower() and not re.search(r"\bnot\s+archived", t, re.I)
+                   and re.search(r"change\s+[A-Za-z]?\d+", t, re.I))
     counter = re.search(r"Changes archived since the last coherence review:\s*\**(\d+)", state)
     if counter and int(counter.group(1)) != archived:
         errors.append(f"state.md counts {counter.group(1)} changes archived since the last coherence review, "
@@ -496,7 +499,8 @@ def check_plan(state: str, q: dict[str, str], d: dict[str, str], changes_dir: Pa
                       if (m := re.match(r"\|\s*\**(CS\d+)\**\s*\|", line))):
         measure = " ".join(cs[3:]) if len(cs) > 3 else ""
         named = {x.lower() for x in re.findall(r"\x60([^\x60]+)\x60", measure)} & names
-        numbered = set(re.findall(r"\bchange\s+(\d+)\b", measure, re.I)) & ids
+        numbered = ({num(x) for x in re.findall(r"\bchange\s+([A-Za-z]?\d+)\b", measure, re.I)}
+                    & {num(x) for x in ids})
         if not (re.search(rf"\b{cs_id}\b", covers) or expand(measure, "Q") & expand(covers, "Q") or named
                 or numbered or re.search(rf"\b{cs_id}\b", risks)):
             errors.append(f"{cs_id}: no change in the plan measures it on the product (its plan row does not cite it, "
@@ -510,14 +514,15 @@ def check_plan(state: str, q: dict[str, str], d: dict[str, str], changes_dir: Pa
     # gates: every A or B entry in "After LCA" says before which change it must close
     by_id = {c["id"]: c for c in plan}
     by_name = {c["name"].lower(): c for c in plan}
+    by_num = {num(c["id"]): c for c in plan}  # "change 8" finds the plan row "C8"
     for ident, cs in q_rows(section(state, "After LCA") or ""):
         if q_status(cs) not in Q_OPEN:
             continue
         gates = []
         for m in re.finditer(r"\bbefore\b[^.;|\n]{0,40}?\bchanges?\s+"
-                             r"((?:\d+|`[^\x60]+`)(?:\s*(?:,|and)\s*(?:\d+|`[^\x60]+`))*)", " ".join(cs), re.I):
+                             r"((?:[A-Za-z]?\d+|`[^\x60]+`)(?:\s*(?:,|and)\s*(?:[A-Za-z]?\d+|`[^\x60]+`))*)", " ".join(cs), re.I):
             for x in change_refs(m.group(1)):
-                c = by_id.get(x) or by_name.get(x.lower())
+                c = by_id.get(x) or by_name.get(x.lower()) or (by_num.get(num(x)) if x[-1].isdigit() else None)
                 if c is None:
                     errors.append(f"{ident}: the gate names change \"{x}\", which is not in the plan")
                 else:

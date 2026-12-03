@@ -77,10 +77,10 @@ All the state of the method lives in versioned files in the repository: no memor
 | `prototypes/NNN-slug/` | prototype code, `OUTCOME.md`, a single command to rerun | the agent |
 | `prototypes/bench.csv` | if any: the reference bench, that is the data used by several prototypes in a single versioned file (CSV or JSON), with a column that says whether the row is for calibration or validation; prototypes and product tests read it, they do not copy it | the agent |
 | `openspec/` | after LCA: the changes (proposal, specs, design, tasks) and the archived behavior specs | the agent, outside the loop; the person confirms |
-| `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` (with `check.py`, the check script) | the person; it evolves with the lessons |
+| `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project) with its three parts read only when needed (`after-lca.md`, `reviews.md`, `delegation.md`), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` (with `check.py`, the check script) | the person; it evolves with the lessons |
 | `HANDOFF.md` | handoff note between sessions; for milestones, backlog and questions it points to `state.md` | the agent, when the loop stops |
 
-The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, backlog rows that are too long, a `state.md` that keeps growing and, after LCA, the change plan, the changes archived since the last coherence review and the gates of open entries. It exits with 1 on errors. The agent runs it before every commit and at every coherence review.
+The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, backlog rows that are too long, a `state.md` that keeps growing and, after LCA, the change plan, the changes archived since the last coherence review and the gates of open entries. It exits with 1 on errors. The agent runs it before every commit and at every coherence review. In this repository the script has its own tests (`python3 tests/test_check.py`): a minimal project on which it must pass and broken variants on which it must fail, in both languages; a new rule in the script comes with its case.
 
 ## The loop of one iteration
 
@@ -315,7 +315,7 @@ Copy the three files along with the skill. If your project already has a `.claud
 
 ## Feeding lessons back
 
-The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.5), so every project knows which version of the method it was run with.
+The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.6), so every project knows which version of the method it was run with.
 
 ## Experience on the first projects
 

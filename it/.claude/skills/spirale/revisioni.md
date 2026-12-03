@@ -1,0 +1,46 @@
+# Spirale: revisione di coerenza e revisione d'impegno
+
+Parte della procedura di `SKILL.md`. Si legge quando l'iterazione è una
+revisione di coerenza e quando l'utente conferma una revisione d'impegno.
+
+Alla cadenza del passo 1 di `SKILL.md`, al posto di una questione:
+
+1. **Coerenza**: rileggi l'intera specifica, togli i componenti che le evidenze
+   hanno reso superflui, riconcilia le contraddizioni, riallinea decisioni e
+   questioni aperte, con lo script di controllo. Semplificare vale quanto
+   aggiungere. Dopo LCA la specifica resta architettura: ciò che le
+   specifiche di comportamento archiviate (`openspec/specs/`) già definiscono
+   esce dalla specifica, a meno che non sia una decisione o un vincolo tra
+   change; resta il rimando alla spec.
+2. **Piano delle change** (dopo LCA): ricontrolla che il piano sia coerente
+   (`dopo-lca.md`);
+   correggi dipendenze e assegnazioni delle voci Q e annota nel diario cosa è
+   cambiato.
+3. **Rischio**: rivedi `P`, `I` e le priorità delle voci aperte. Sposta voci
+   chiuse e domande decise in `stato-archivio.md`.
+4. **Traguardi**: rivaluta LCO e i criteri LCA; ogni criterio non soddisfatto
+   ha una voce o una domanda U.
+5. **Revisione d'impegno**: scrivi `revisioni/R<NN>.md` (modello in
+   `modelli/revisione.md`), una pagina per l'utente, con le misure (righe e
+   byte della specifica e di `stato.md` rispetto alla revisione precedente;
+   verifiche indipendenti: quante concordi, quante con difetti di conteggio,
+   quante con limiti di portata; revisioni del criterio: quante l'hanno
+   corretto prima dell'esecuzione; deleghe per compito e livello: quante
+   usate, corrette, rifatte). In
+   `stato.md` la riga
+   «Ultima revisione d'impegno confermata» la aggiorna l'utente, o tu quando
+   conferma in questa sessione.
+
+Al più una revisione d'impegno resta in attesa. Se arriva il momento di
+scriverne una nuova e la precedente non è confermata: se quella ha domande U
+aperte, è la «proposta LCA» o propone un cambio di rotta, **non scriverla**,
+ferma il ciclo e chiedi la conferma; altrimenti la nuova la **sostituisce** e
+ne riporta i cambiamenti, una volta sola (se anche la sostituta è in attesa,
+ferma il ciclo). Il silenzio non conferma nulla: le scelte restano
+provvisorie. Una revisione in attesa non ferma le iterazioni normali.
+
+Una revisione d'impegno parla dello stato in cui è stata scritta. Se
+l'utente la conferma dopo che nel frattempo sono state archiviate change o
+sono nate decisioni o domande, prima aggiungi in testa alla pagina
+«Aggiornata al <data>» con l'elenco di ciò che è cambiato: la conferma vale
+sulla pagina aggiornata.

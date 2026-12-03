@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.5, 2026-12-03.
+Method version 1.6, 2026-12-03.
 
 Each invocation runs **one complete iteration** and leaves the repository
 consistent, so the loop can be interrupted and resumed at any time. Do not ask
@@ -42,6 +42,15 @@ where it says something different from this file, `project.md` wins.
 | `reviews/R<NN>.md` | commitment reviews for the user |
 | `prototypes/NNN-slug/` | prototype code and `OUTCOME.md` |
 | `openspec/` | after LCA: changes and behavior specs of the product; the skill reads them, it does not write them |
+
+Three parts of the procedure live in files next to this one and are read only
+when needed; their rules count as much as these:
+
+| File | When to read it |
+|---|---|
+| `after-lca.md` | LCA confirmed: at every iteration and at every event |
+| `reviews.md` | the iteration is a coherence review; the user confirms a commitment review |
+| `delegation.md` | before launching a subagent |
 
 File templates are in `templates/` (including one for `reference.md` and one
 for an initial specification); the criteria for technology choices are in
@@ -85,63 +94,12 @@ citing it in a review is not enough. When criteria 1–4 hold, write the
 commitment review "LCA proposal" and stop the loop. After LCA, new questions
 go in the "After LCA" section of `state.md` and do not block implementation.
 
-**Entry after LCA.** Every new entry states in its text which P, D or
-evidence it touches ("Touches: …"). If it contradicts none of them it goes in
-"After LCA". If it contradicts one (for a user decision see "Events outside
-an iteration"), it does not go in "After LCA": either it
-becomes priority A and reopens LCA, or it joins an **increment** with its own
-milestones (LCO and LCA with the same criteria, limited to the increment's
-entries), recorded at the top of `state.md`. An increment with no technical
-uncertainty says so ("no A or B entry") and the user confirms it: no
-milestone is "yes" without its criteria. An increment is refined after
-the implementation of the previous milestone; the milestone already reached
-stays valid for what it covers. Every A or B entry in "After LCA" says in
-its text before which change it must close ("Before change N"): if that
-change is archived with the entry still open, the check script gives an
-error.
-
-**After LCA: implementation.** Implementation proceeds by changes with
-OpenSpec (`openspec/`), outside this skill, as far as `project.md`
-allows. The two sides meet in `state.md`:
-
-- **Change plan** (section "Implementation"): the ordered list of changes that
-  build the architecture, each with the D and Q it covers. Every decision D is
-  in at least one change or is deferred with the reason; every success
-  condition sits in the change that measures it on the product (the plan
-  row cites its code, or the condition's measure names the change or one
-  of its Q entries), or is an accepted risk. The plan is
-  **coherent** when every change uses only what it and the changes it depends
-  on build, and every open entry Q sits in the change that writes the code it
-  touches. It is checked when the plan is written, at every coherence review
-  and before proposing each change (proposal rule in
-  `templates/openspec-config.yaml`). The mechanical part (D and success conditions covered, cited Q
-  entries exist, dependencies point to earlier changes with no cycles, no
-  archived change depends on one still to do) is done by the check script
-  named in `project.md`.
-- **IOC**: every change in the plan archived or deferred by the user; no
-  open entry of priority A, or an accepted risk; the end-to-end run repeated
-  on the product with the same bench and the same threshold; every success
-  condition measured on the product, or an accepted risk; the user's
-  confirmation.
-- A change that meets a technical uncertainty opens an entry in "After LCA"
-  that names the change and asks for one iteration (`/spirale <entry>`): the
-  usual steps, and the change's design cites the `OUTCOME.md`. Even when
-  the measurement runs on the change's code, the iteration has its own
-  journal entry and its own commit, before the commit that archives the
-  change.
-- **The change of the run.** The change that carries the run of a milestone
-  (IOC, or the LCA of an increment) contains only the run: bench, criterion,
-  measures. Fixes to the product and leftovers of earlier changes go in a
-  consolidation change that comes before it. The criterion is written with
-  the product frozen, and `OUTCOME.md` records the commit; if the run
-  fails, the fix is another change and the run is repeated with new
-  validation data. The check script warns when a change not yet archived
-  gathers more than five open Q entries: split it.
-- **After LCA the counter keeps the pace**: "Changes archived since the last
-  coherence review", at the top of `state.md`. The archiving event adds one
-  to it; the coherence review resets it. At the third change the check
-  script warns: the next action is the review, before proposing other
-  changes; from the fourth on it gives an error.
+**After LCA.** Implementation proceeds by changes with OpenSpec
+(`openspec/`), outside this skill, as far as `project.md` allows. The rules
+of that stretch (entry of new questions, increments, change plan, IOC, the
+change of the run, gates of the entries, counter of archived changes) are in
+`after-lca.md`: once LCA is confirmed, read it at every iteration and at
+every event.
 
 **Events outside an iteration.** A user decision, the confirmation of a
 review, the archiving of a change, a correction of the plan: an "event"
@@ -163,7 +121,7 @@ same footing as the reference.
 
 ### 0. Start
 
-1. Read `project.md`.
+1. Read `project.md`; if LCA is confirmed, `after-lca.md` too.
 2. If `state.md` does not exist, **initialize**: create `state.md`,
    `parity.md` and `journal.md` from the templates; put in the backlog every
    **[to verify]** point and every open question of the specification, with
@@ -184,7 +142,7 @@ same footing as the reference.
 If this is the fifth iteration since the last review, or after LCA the counter
 "Changes archived since the last coherence review" has reached three, or the
 argument asks for it (`/spirale coherence review`), do a **coherence review**
-(below) instead of a question. A targeted iteration (`/spirale <entry>`)
+(read `reviews.md`) instead of a question. A targeted iteration (`/spirale <entry>`)
 postpones by one iteration only the review counted on iterations; the one
 counted on changes is never postponed.
 
@@ -245,8 +203,7 @@ when a flaw in the criterion costs a repetition. When the run counts for a
 milestone (LCA 4, IOC, the measure of a success condition) or the entry has
 priority A or `I = 3`, before running launch a fresh subagent with
 `OUTCOME.md` up to the criterion and ask it what would make the criterion
-pass wrongly (on a model no lower than yours, see "Delegation and model
-tiers"): a check that cannot fail, validation cases already used to
+pass wrongly (on a model no lower than yours, see `delegation.md`): a check that cannot fail, validation cases already used to
 calibrate, a changed examiner, a sample too small for the threshold. Fix
 the criterion before running, or write the limit in the "Scope" line of the
 verdict; record in `OUTCOME.md` what it found. After the first run the
@@ -265,7 +222,7 @@ Read `reference.md` and **respect its limits**. In any case:
 - for a large codebase delegate the reading to an `Explore` agent with precise
   questions ("how does it compute X, which tables does it touch, which edge
   cases does it handle") and note `file:line` in the conclusions; the model
-  tier is in "Delegation and model tiers";
+  tier is in `delegation.md`;
 - describe the **behaviour** (what it does, by which rules), not the
   implementation: you replicate the function, not the code.
 
@@ -274,7 +231,7 @@ Read `reference.md` and **respect its limits**. In any case:
 Load `WebSearch` and `WebFetch` with ToolSearch if they are deferred. For
 broad research delegate to a `general-purpose` agent asking for a comparison
 table with sources, so only the conclusion stays in your context (model
-tier in "Delegation and model tiers").
+tier in `delegation.md`).
 
 - Primary sources first: official documentation, release notes, changelogs,
   the project's issues. Blogs and comparisons only as hints.
@@ -317,7 +274,7 @@ Decide with `criteria.md`.
   without it a model error cannot be explained. The actual cost goes in the
   outcome.
 - **Delegation**: once the criterion is written, writing and running a long
-  prototype can go to a lower-tier subagent ("Delegation and model tiers").
+  prototype can go to a lower-tier subagent (`delegation.md`).
   It returns the single command and the real output; the verdict is yours.
 
 ### 6. Verdict
@@ -400,84 +357,13 @@ Then close:
 6. Reply in 3–5 lines: question, verdict, what changes in the specification,
    next entry.
 
-## Coherence review and commitment review
+## Delegation
 
-At the cadence of step 1, instead of a question:
-
-1. **Coherence**: reread the whole specification, remove components the
-   evidence made unnecessary, reconcile contradictions, realign decisions and
-    open questions, with the check script. Simplifying is worth as much as
-    adding. After LCA the specification stays architecture: what the
-    archived behavior specs (`openspec/specs/`) already define leaves the
-    specification, unless it is a decision or a constraint between changes;
-    the pointer to the spec stays.
-2. **Change plan** (after LCA): check again that the plan is coherent
-   ("After LCA: implementation");
-   fix dependencies and entry assignments and note in the journal what
-   changed.
-3. **Risk**: revise `P`, `I` and the priorities of open entries. Move
-   closed entries and decided questions to `state-archive.md`.
-4. **Milestones**: reassess LCO and the LCA criteria; every unmet criterion
-   has an entry or a U question.
-5. **Commitment review**: write `reviews/R<NN>.md` (template in
-   `templates/review.md`), one page for the user, with the measures (lines
-   and bytes of the specification and of `state.md` against the previous
-   review; independent checks: how many in agreement, how many with
-   counting flaws, how many with scope limits; criterion reviews: how many
-   fixed the criterion before the run; delegations per task and tier: how
-   many used, corrected, redone). In `state.md` the line
-   "Last confirmed commitment review" is updated by the user, or by you when
-   they confirm in this session.
-
-At most one commitment review stays pending. If it is time to write a new one
-and the previous one is not confirmed: if that one has open U questions, is
-the "LCA proposal" or proposes a change of course, **do not write it**, stop
-the loop and ask for confirmation; otherwise the new one **replaces** it and
-carries over its changes, only once (if the replacement is pending too, stop
-the loop). Silence confirms nothing: the choices stay provisional. A pending
-review does not stop normal iterations.
-
-A commitment review speaks of the state it was written in. If the user
-confirms it after changes were archived or decisions or questions appeared
-in the meantime, first add "Updated on <date>" at the top of the page with
-the list of what changed: the confirmation holds for the updated page.
-
-## Delegation and model tiers
-
-Judgement stays with the session's model; long, well-bounded work can go to a
-subagent on a cheaper model. `project.md`, section "Models per task", says
-which model each tier is (`cheap`, `middle`, `main`) and which tier each
-task uses; the model is passed in the `model` parameter of the Agent tool.
-If the section is missing, every subagent uses the session's model.
-
-- **May go to a lower tier**: reading the reference (step 3), web research
-  (step 4), writing and running the prototype (step 5), only after the
-  criterion is written in `OUTCOME.md`.
-- **Stay with you**: the choice of the question, `P` and `I`, the criterion,
-  the verdict, the update of the specification, the coherence and commitment
-  reviews. The criterion review and the independent check use a model no
-  lower than the session's: a weaker reviewer agrees more easily.
-- **Delegate only long work.** A subagent starts with no context: a C entry,
-  research on a few sources, a one-script prototype you do yourself. What
-  the check script can do, a model does not do.
-- **Brief.** The subagent has not read this skill: in the request put the
-  question, the paths, the limits that hold for that step (read-only
-  reference, confidentiality, spending cap, nothing left running) and what
-  it must return: for the inventory `file:line`, for research the URL and
-  date of every source, for the prototype the single command and the real
-  output, not summarized. For the prototype it gets `OUTCOME.md` up to the
-  criterion, which it does not change, and it does not assign the verdict.
-- **Spot check** before using the result: open two or three `file:line`,
-  the source of the version or licence that decides the choice, and rerun
-  the prototype's single command (if the run spends, read the raw output
-  and the logs instead of repeating it).
-- **Record.** In the journal the "Delegations" line gives task, tier and
-  result of each one: `used` (the result held at the spot check),
-  `corrected` (you fixed part of it), `redone` (discarded and redone by you
-  or by a higher tier). The commitment review counts them per task. If
-  since the previous review a task has two delegations `corrected` or
-  `redone`, from then on use the next tier up for that task and propose the
-  change to `project.md` in the review.
+Long, well-bounded work (reading the reference, research, a prototype once
+the criterion is written) can go to a subagent on a cheaper model; judgement
+stays with you, and reviewers never use a model lower than yours. Before
+launching a subagent read `delegation.md`: tiers, brief, spot check, record
+in the journal.
 
 ## Multiple sessions
 

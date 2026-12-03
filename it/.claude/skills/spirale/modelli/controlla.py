@@ -144,8 +144,8 @@ def priorita(cs: list[str]) -> str:
 
 
 def riferimenti_change(testo: str) -> list[str]:
-    """Numeri e nomi tra apici inversi in un testo: «17», «`prova-completa`», «12 e 13»."""
-    return [m.group(1) or m.group(0) for m in re.finditer(r"\d+|`([^\x60]+)`", testo)]
+    """Numeri (anche con una lettera davanti) e nomi tra apici inversi in un testo: «17», «C8», «`prova-completa`», «12 e 13»."""
+    return [m.group(1) or m.group(0) for m in re.finditer(r"[A-Za-z]?\d+|`([^\x60]+)`", testo)]
 
 
 # ---------------------------------------------------------------- controlli
@@ -181,8 +181,11 @@ def controlla_diario(stato: str, diario: str, da: str = "") -> None:
         if re.search(r"·\s*evento\b", titolo) and not re.search(r"Tocca\s*:", corpo):
             errori.append(f"diario: evento senza «Tocca: …»: «{titolo[:80]}»")
     ultima = max((i for i, t in enumerate(titoli) if "revisione di coerenza" in t.lower()), default=-1)
-    # «evento · change N `nome` archiviata» (modello dal 1.2) oppure il formato precedente «change N `nome` archiviata»
-    archiviate = sum(1 for t in titoli[ultima + 1:] if "archiviat" in t.lower() and re.search(r"change\s+\d+", t, re.I))
+    # «evento · change N `nome` archiviata» (modello dal 1.2) oppure il formato precedente «change N `nome` archiviata»;
+    # N può avere una lettera davanti («change C8»); «non archiviata» non conta
+    archiviate = sum(1 for t in titoli[ultima + 1:]
+                     if "archiviat" in t.lower() and not re.search(r"\bnon\s+archiviat", t, re.I)
+                     and re.search(r"change\s+[A-Za-z]?\d+", t, re.I))
     contatore = re.search(r"Change archiviate dall'ultima revisione di coerenza:\s*\**(\d+)", stato)
     if contatore and int(contatore.group(1)) != archiviate:
         errori.append(f"stato.md conta {contatore.group(1)} change archiviate dall'ultima revisione di coerenza, "
@@ -495,7 +498,8 @@ def controlla_piano(stato: str, q: dict[str, str], d: dict[str, str], dir_change
                       if (m := re.match(r"\|\s*\**(CS\d+)\**\s*\|", riga))):
         misura = " ".join(cs[3:]) if len(cs) > 3 else ""
         nominate = {x.lower() for x in re.findall(r"\x60([^\x60]+)\x60", misura)} & nomi
-        numerate = set(re.findall(r"\bchange\s+(\d+)\b", misura, re.I)) & ident
+        numerate = ({num(x) for x in re.findall(r"\bchange\s+([A-Za-z]?\d+)\b", misura, re.I)}
+                    & {num(x) for x in ident})
         if not (re.search(rf"\b{cs_id}\b", copre) or espandi(misura, "Q") & espandi(copre, "Q") or nominate
                 or numerate or re.search(rf"\b{cs_id}\b", rischi)):
             errori.append(f"{cs_id}: nessuna change del piano la misura sul prodotto (la riga del piano non la cita, "
@@ -509,14 +513,15 @@ def controlla_piano(stato: str, q: dict[str, str], d: dict[str, str], dir_change
     # cancelli: ogni voce A o B di «Dopo LCA» dice prima di quale change va chiusa
     per_id = {c["id"]: c for c in piano}
     per_nome = {c["nome"].lower(): c for c in piano}
+    per_num = {num(c["id"]): c for c in piano}  # «change 8» trova la riga «C8» del piano
     for ident, cs in righe_q(sezione(stato, "Dopo LCA") or ""):
         if stato_q(cs) not in Q_APERTE:
             continue
         bersagli = []
         for m in re.finditer(r"\bprima\s+(?:di|dell[a]\b|del(?:le|i)?\b|entro\b)[^.;|\n]{0,40}?\bchanges?\s+"
-                             r"((?:\d+|`[^\x60]+`)(?:\s*(?:,|e)\s*(?:\d+|`[^\x60]+`))*)", " ".join(cs), re.I):
+                             r"((?:[A-Za-z]?\d+|`[^\x60]+`)(?:\s*(?:,|e)\s*(?:[A-Za-z]?\d+|`[^\x60]+`))*)", " ".join(cs), re.I):
             for x in riferimenti_change(m.group(1)):
-                c = per_id.get(x) or per_nome.get(x.lower())
+                c = per_id.get(x) or per_nome.get(x.lower()) or (per_num.get(num(x)) if x[-1].isdigit() else None)
                 if c is None:
                     errori.append(f"{ident}: il cancello nomina la change «{x}», che non è nel piano")
                 else:

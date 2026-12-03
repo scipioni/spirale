@@ -1,0 +1,44 @@
+# Spirale: coherence review and commitment review
+
+Part of the procedure of `SKILL.md`. Read it when the iteration is a
+coherence review and when the user confirms a commitment review.
+
+At the cadence of step 1 of `SKILL.md`, instead of a question:
+
+1. **Coherence**: reread the whole specification, remove components the
+   evidence made unnecessary, reconcile contradictions, realign decisions and
+    open questions, with the check script. Simplifying is worth as much as
+    adding. After LCA the specification stays architecture: what the
+    archived behavior specs (`openspec/specs/`) already define leaves the
+    specification, unless it is a decision or a constraint between changes;
+    the pointer to the spec stays.
+2. **Change plan** (after LCA): check again that the plan is coherent
+   (`after-lca.md`);
+   fix dependencies and entry assignments and note in the journal what
+   changed.
+3. **Risk**: revise `P`, `I` and the priorities of open entries. Move
+   closed entries and decided questions to `state-archive.md`.
+4. **Milestones**: reassess LCO and the LCA criteria; every unmet criterion
+   has an entry or a U question.
+5. **Commitment review**: write `reviews/R<NN>.md` (template in
+   `templates/review.md`), one page for the user, with the measures (lines
+   and bytes of the specification and of `state.md` against the previous
+   review; independent checks: how many in agreement, how many with
+   counting flaws, how many with scope limits; criterion reviews: how many
+   fixed the criterion before the run; delegations per task and tier: how
+   many used, corrected, redone). In `state.md` the line
+   "Last confirmed commitment review" is updated by the user, or by you when
+   they confirm in this session.
+
+At most one commitment review stays pending. If it is time to write a new one
+and the previous one is not confirmed: if that one has open U questions, is
+the "LCA proposal" or proposes a change of course, **do not write it**, stop
+the loop and ask for confirmation; otherwise the new one **replaces** it and
+carries over its changes, only once (if the replacement is pending too, stop
+the loop). Silence confirms nothing: the choices stay provisional. A pending
+review does not stop normal iterations.
+
+A commitment review speaks of the state it was written in. If the user
+confirms it after changes were archived or decisions or questions appeared
+in the meantime, first add "Updated on <date>" at the top of the page with
+the list of what changed: the confirmation holds for the updated page.

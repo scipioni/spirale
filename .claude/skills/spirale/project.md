@@ -55,6 +55,10 @@ production". Also declare:>
   generated, serve to estimate and which to check; a validation seed is never
   used to calibrate. Also say which real-world run takes the place of
   validation, if there is one.>
+- <Product guarantees the bench triggers (checks, contracts, permissions)
+  and those it does not: one not triggered is a scope limit.>
+- <Stock of validation cases: where it is, how many unused cases are left,
+  when it is refilled.>
 
 <A bench smaller than a success condition's is an accepted risk to record in
 state.md.>
@@ -113,6 +117,18 @@ delegations hold.>
 | Web research | <middle> |
 | Prototype: writing and running, once the criterion is written | <middle> |
 | Criterion review, independent check | main; never lower |
+
+## Ways of working
+
+<Optional. If the project uses the two modes (`two-modes.md`): the areas of
+the heavy mode and of the light one, the living list of defects, the
+instance the person tries. Remove the section if all work follows the heavy
+mode.>
+
+- Heavy mode: <areas, for example guarantees, numbers, data, security>
+- Light mode: <areas, for example interface, user experience, agent>
+- Living list of defects: <`docs/experience.md`>
+- Instance for the person: <where it is, how it is regenerated>
 
 ## Autonomy after LCA
 

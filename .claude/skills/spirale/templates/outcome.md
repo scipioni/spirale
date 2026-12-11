@@ -24,6 +24,11 @@ in its strictest reading.>
   calibrate, or "same cases, new data"; what judges (expected values,
   simulated person, judging script) is the same as in calibration, or what
   changes and which repetition uses the original>
+- Repetitions: <for a non-deterministic measure: runs per variant and the
+  spread with the code unchanged, and how the trace shows a fix fired;
+  otherwise "one, deterministic measure">
+- Guarantees on the bench: <those of the product the measurement touches
+  and the bench triggers; those not triggered go in the "Scope" line>
 - Criterion review: <for runs that count for a milestone or a success
   condition and for entries of priority A or with I = 3, done before running
   by a fresh subagent: what would make the criterion pass wrongly, what was

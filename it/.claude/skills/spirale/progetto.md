@@ -55,6 +55,10 @@ ed esecuzione in produzione». Dichiara anche:>
 - <Taratura e verifica: quali dati, o quali semi se il banco è generato,
   servono a stimare e quali a controllare; un seme di verifica non serve mai
   a tarare. Indica anche quale prova reale fa le veci della verifica, se c'è.>
+- <Garanzie del prodotto che il banco attiva (controlli, contratti,
+  permessi) e quelle che non attiva: una non attivata è un limite di portata.>
+- <Scorta dei casi di verifica: dove sta, quanti casi mai usati restano,
+  quando si reintegra.>
 
 <Un banco più piccolo di quello di una condizione di successo è un rischio
 accettato da registrare in stato.md.>
@@ -114,6 +118,17 @@ d'impegno mostrano che le deleghe reggono.>
 | Ricerca su internet | <intermedio> |
 | Prototipo: scrittura ed esecuzione, a criterio scritto | <intermedio> |
 | Revisione del criterio, verifica indipendente | principale; mai inferiore |
+
+## Modi di lavoro
+
+<Facoltativa. Se il progetto usa i due modi (`due-modi.md`): le aree del modo
+pesante e di quello leggero, l'elenco vivo dei difetti, l'istanza su cui la
+persona prova. Togli la sezione se tutto il lavoro segue il modo pesante.>
+
+- Modo pesante: <aree, per esempio garanzie, numeri, dati, sicurezza>
+- Modo leggero: <aree, per esempio interfaccia, esperienza d'uso, agente>
+- Elenco vivo dei difetti: <`docs/esperienza.md`>
+- Istanza per la persona: <dove sta, come si rigenera>
 
 ## Autonomia dopo LCA
 

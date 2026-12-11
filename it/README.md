@@ -58,7 +58,7 @@ Il prodotto è **la specifica**, non il codice: i prototipi sono usa e getta e s
 6. **Semplificare vale quanto aggiungere.** Revisioni periodiche tolgono ciò che le evidenze hanno reso superfluo.
 7. **Autonomia tecnica, decisioni umane.** Scopo, principi, requisiti, spese e credenziali restano alla persona.
 8. **Un esito negativo è un risultato.** «Smentita» e «non concluso» cambiano la specifica quanto «confermata».
-9. **C'è un traguardo.** Il ciclo non affina all'infinito: dichiara quando la specifica è pronta e si ferma.
+9. **C'è un traguardo.** Il ciclo non affina all'infinito: dichiara quando la specifica è pronta e si ferma. Anche un ciclo di miglioramento fuori dalla spirale parte con il suo criterio di fine.
 10. **Riservatezza.** Nessun dato reale nel repository; sui sistemi reali solo letture, metadati e conteggi; ricerche web con soli termini tecnologici generici.
 
 ## Gli artefatti
@@ -77,7 +77,7 @@ Tutto lo stato del metodo vive in file versionati nel repository: nessuna memori
 | `prototipi/NNN-slug/` | codice del prototipo, `ESITO.md`, un comando unico per rieseguire | l'agente |
 | `prototipi/banco.csv` | se c'è: il banco di riferimento, cioè i dati usati da più prototipi in un solo file versionato (CSV o JSON), con una colonna che dice se la riga è di taratura o di verifica; prototipi e test del prodotto lo leggono, non lo ricopiano | l'agente |
 | `openspec/` | dopo LCA: le change (proposta, specifiche, design, task) e le specifiche di comportamento archiviate | l'agente, fuori dal ciclo; la persona conferma |
-| `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti) con le sue tre parti lette solo quando servono (`dopo-lca.md`, `revisioni.md`, `deleghe.md`), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` (con `controlla.py`, lo script di controllo) | la persona; evolve con le lezioni |
+| `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti) con le sue quattro parti lette solo quando servono (`dopo-lca.md`, `revisioni.md`, `deleghe.md`, `due-modi.md`), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` (con `controlla.py`, lo script di controllo) | la persona; evolve con le lezioni |
 | `HANDOFF.md` | nota di passaggio tra sessioni; per traguardi, backlog e domande rimanda a `stato.md` | l'agente, quando il ciclo si ferma |
 
 Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, righe di backlog troppo lunghe, `stato.md` che cresce e, dopo LCA, il piano delle change, le change archiviate dall'ultima revisione di coerenza e i cancelli delle voci aperte. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza. In questo repository lo script ha i suoi test (`python3 tests/test_check.py`): un progetto minimo su cui deve passare e varianti rotte su cui deve fallire, in entrambe le lingue; una regola nuova nello script arriva con il suo caso.
@@ -139,6 +139,8 @@ Un'evidenza vale solo se il criterio di successo è stato scritto prima di racco
 - **Lettura più severa**: un punto ambiguo vale nella lettura più severa. Un criterio reinterpretato dopo aver visto i dati si dichiara in `ESITO.md` e porta il verdetto al più a «parziale».
 - **Taratura e verifica separate**: un controllo fatto sui dati usati per tarare è «in campione» e non conta per i traguardi. I dati di riferimento usati da più prototipi stanno nel banco versionato, una riga per dato, marcata di taratura o di verifica. Se il banco è generato da un seme, i semi di taratura e quelli di verifica sono dichiarati in `progetto.md`, e un seme di verifica non serve mai a tarare. Un seme di verifica di cui si è letta la misura è consumato: per le prove successive vale come taratura, e il registro dei semi di `progetto.md` lo dice.
 - **Anche casi ed esaminatore**: la separazione vale per i compiti e per chi giudica, non solo per i dati. Se la misura usa gli stessi casi su cui si è tarato, con dati nuovi, il verdetto vale per dati nuovi e non per compiti nuovi. Ciò che giudica (valori attesi, persona simulata, script) resta lo stesso tra taratura e misura; se cambia, almeno una ripetizione usa l'originale.
+- **Banco fedele al prodotto**: il banco fa scattare le garanzie del prodotto che la misura tocca (controlli, contratti, permessi), con gli strumenti di una persona vera. `progetto.md` dice quali attiva e quali no; una garanzia non attivata è un limite di portata.
+- **Scorta di casi di verifica**: i casi si consumano come i semi. Ogni banco ha una scorta di casi mai usati; quando non basta più per una prova, scriverne di nuovi viene prima della prova.
 - **Revisione del criterio**: quando la prova conta per un traguardo o per una condizione di successo, o la voce è di priorità A o di impatto 3, prima di eseguire un sottoagente nuovo legge il criterio e cerca che cosa lo farebbe passare a torto (un controllo che non può fallire, casi già usati per tarare, un esaminatore cambiato, un campione troppo piccolo per la soglia). Un difetto del criterio trovato prima costa una correzione; trovato dopo, una ripetizione.
 - **Il criterio passa il proprio test**: se viene da una condizione di successo della persona, prima del prototipo lo si applica alla fonte di riferimento (deve passare) e a un modello palesemente sbagliato (deve fallire); se non accade, diventa una domanda U.
 - **Minimo**: una sola cosa dimostrata. Niente struttura definitiva, astrazioni o test oltre alla verifica stessa.
@@ -147,6 +149,7 @@ Un'evidenza vale solo se il criterio di successo è stato scritto prima di racco
 - **Tempo limitato**: al massimo tre approcci. Se nessuno funziona il verdetto è «non concluso», con il motivo.
 - **Output reale** nell'esito: comandi e risultati accorciati, mai riscritti.
 - **Un LLM nella prova**: tetto di spesa imposto dal codice, chiavi mai stampate né salvate, solo dati sintetici verso il modello, ogni input degli strumenti registrato.
+- **Misure non deterministiche** (un agente LLM, un sistema sotto carico): prima di correggere si misura la variabilità a codice fermo, con almeno due esecuzioni; si strumenta prima di correggere; una correzione è attribuibile solo se la traccia mostra che è scattata, e un miglioramento dentro la forbice non conta.
 
 **Verdetto.** Ogni punto del criterio riceve sì o no. «Confermata» solo se tutti i punti sono sì; «parziale» elenca i punti falliti, e ognuno diventa una voce Q o un rischio accettato dalla persona; gli altri verdetti sono «smentita» e «non concluso».
 
@@ -237,6 +240,10 @@ Così «evidenze prima delle opinioni» vale anche durante l'implementazione: un
 
 **IOC, capacità operativa.** Il terzo traguardo chiude l'implementazione come LCA chiude la specifica: ogni change del piano archiviata o rinviata dalla persona; nessuna voce di priorità A aperta, o un rischio accettato; la prova dall'inizio alla fine del criterio LCA 4 ripetuta sul prodotto invece che sui prototipi, con lo stesso banco e la stessa soglia; ogni condizione di successo misurata sul prodotto, o un rischio accettato; conferma della persona. Un incremento non aspetta IOC: dichiara su quali change archiviate si appoggia e si affina quando ci sono. Per l'incremento `openspec/specs/` è ciò che il riferimento è stato per il primo giro: il comportamento esistente da cui partire.
 
+**Prova d'uso.** Se il prodotto ha un'interfaccia, IOC chiede anche che una persona dello stakeholder d'uso svolga i compiti principali sul prodotto e lo dica usabile. La prova non aspetta IOC: appena una pagina si può usare, la persona la prova. Tutti i traguardi verificano specifica e numeri; nessuno, senza questa prova, verifica che il prodotto si possa usare.
+
+**Due modi.** Il modo pesante (change, prove con criterio scritto prima, revisioni) protegge garanzie, numeri, dati e sicurezza. Per interfaccia, esperienza d'uso e comportamento di un agente il progetto può dichiarare in `progetto.md` un modo leggero: modifiche dirette con i test che servono, un'istanza sempre accesa per la persona, ciclo breve con lei e un solo elenco vivo dei difetti. Un ciclo di miglioramento in modo leggero parte con un criterio di fine confermato dalla persona (misure, soglie, ripetizioni consecutive, ciò che non deve peggiorare, un tetto) e si ferma se tre giri di correzione non spostano la misura. Le regole sono in `due-modi.md`.
+
 La configurazione di OpenSpec che porta queste regole dentro ogni artefatto è in `modelli/openspec-config.yaml`.
 
 ## Confini dell'autonomia
@@ -278,7 +285,7 @@ Il lavoro umano sta quasi tutto all'inizio.
 
 - [ ] Scrivere la specifica iniziale: scopo, principi, glossario, architettura di massima, fuori ambito; ogni ipotesi tecnica marcata `[da verificare]`.
 - [ ] Scrivere **tutti** i principi che contano, anche quelli che sembrano ovvi, e le condizioni di successo: il ciclo ottimizza solo ciò che trova scritto.
-- [ ] Copiare la cartella `it/.claude/skills/spirale/` di questo repository nel proprio progetto e compilare `progetto.md`: percorsi, sezioni della specifica, ramo, riservatezza, ambiente dei prototipi, modelli autorizzati (anche un revisore di un'altra famiglia, se c'è), modelli per compito per il lavoro delegato, definizione della prova dall'inizio alla fine (banco, casi, ripetizioni per modello, soglia di ammissione, dati o semi di taratura e di verifica, registro dei semi), autonomia dopo LCA.
+- [ ] Copiare la cartella `it/.claude/skills/spirale/` di questo repository nel proprio progetto e compilare `progetto.md`: percorsi, sezioni della specifica, ramo, riservatezza, ambiente dei prototipi, modelli autorizzati (anche un revisore di un'altra famiglia, se c'è), modelli per compito per il lavoro delegato, definizione della prova dall'inizio alla fine (banco, casi, ripetizioni per modello, soglia di ammissione, dati o semi di taratura e di verifica, registro dei semi, garanzie attivate dal banco, scorta dei casi di verifica), modi di lavoro, autonomia dopo LCA.
 - [ ] Se c'è un sistema da replicare, compilare `riferimento.md`: dove sono sorgenti e istanze, come si accede in sola lettura, che cosa è vietato, con quali nomi anonimi citarle.
 - [ ] Creare il ramo di lavoro.
 - [ ] Lanciare una sola iterazione: inizializza traguardi, backlog e diario.
@@ -313,7 +320,7 @@ Si copiano i tre file insieme alla skill (in questo repository la versione itali
 
 ## Riportare le lezioni
 
-Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.7), così ogni progetto sa con quale versione del metodo è stato condotto.
+Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.8), così ogni progetto sa con quale versione del metodo è stato condotto.
 
 ## Esperienza sui primi progetti
 
@@ -400,6 +407,27 @@ Da qui i correttivi della versione 1.3: revisione agganciata al conteggio delle 
 - **Un avviso che non si può togliere si ignora.** Le soglie di lunghezza delle righe non hanno mai retto, perché la definizione della questione non ha un altro posto dove stare.
 
 Da qui i correttivi della versione 1.4: revisione del criterio prima di eseguire, portata del verdetto distinta dall'accordo del revisore, taratura e verifica separate anche per casi ed esaminatore, registro dei semi controllato dallo script, la change della prova che contiene solo la prova, le condizioni di successo nel piano delle change, soglie di lunghezza tolte e formato vecchio del diario escluso con `--diario-da`.
+
+**Il primo progetto, dopo IOC** (3–11 dicembre 2026, metodo 1.7). IOC è stata raggiunta con tutti i criteri soddisfatti. Il giorno dopo, la prima prova d'uso della persona ha smentito il prodotto sul lato dell'interfaccia: acerba, senza riscontri, lenta. La persona ha deciso di tenere il metodo pesante solo per garanzie, numeri, dati e sicurezza, e di lavorare in modo leggero su interfaccia, esperienza d'uso e comportamento dell'agente. Il lavoro successivo è stato un ciclo di rafforzamento dell'agente su un banco, con un modello a pagamento e modelli locali più piccoli:
+
+| Misura | Valore |
+| --- | --- |
+| Traguardi superati prima della prima prova d'uso | LCO, LCA, IOC |
+| Correzioni dell'agente in cinque giorni, misurate a gruppi prima e dopo | 32 |
+| Stesso codice, stesso banco, tre esecuzioni con un modello locale | 3, 4 e 6 casi su 6 |
+| Correzioni non scattate nel giro che sembrava averle confermate | almeno 3 |
+| Garanzie del prodotto mai attivate sul banco (la persona simulata non scriveva i file protetti) | 1; attivata, ha fermato 2 errori in 12 sessioni |
+| Insiemi di verifica del banco consumati dalle correzioni | 4 su 4 |
+
+- **I traguardi non vedono l'uso.** LCO, LCA e IOC verificavano specifica, numeri e garanzie; nessuno chiedeva a una persona di usare il prodotto.
+- **Il metodo pesante non va bene per tutto.** Change, revisioni e diario per ogni ritocco dell'interfaccia rallentavano senza proteggere nulla; la persona ha separato due modi.
+- **Una misura non basta con un modello non deterministico.** Lo stesso codice dava da 3 a 6 casi su 6: un giro migliore dopo una correzione non dice che la correzione funziona.
+- **Una correzione si conferma nella traccia.** Più di una volta il giro era migliorato ma la correzione non era mai scattata; e finché i rifiuti non erano tracciati, un fallimento non si poteva spiegare.
+- **Un ciclo di miglioramento non sa quando fermarsi.** Fuori dalla spirale non c'era un traguardo: il criterio di fine è stato scritto solo quando la persona ha chiesto quanto mancava.
+- **Il banco può aggirare il prodotto.** Una garanzia del prodotto non scattava mai sul banco, perché la persona simulata non faceva un passo che la persona vera fa.
+- **I casi di verifica finiscono.** Ogni insieme guardato per correggere diventava di taratura; in cinque giorni sono finiti tutti.
+
+Da qui i correttivi della versione 1.8: la prova d'uso per IOC e prima, i due modi dichiarati in `progetto.md` con le loro regole in `due-modi.md`, il criterio di fine per i cicli di miglioramento, le misure non deterministiche (variabilità a codice fermo, traccia prima di correggere, attribuzione solo con la correzione scattata), il banco fedele al prodotto e la scorta dei casi di verifica.
 
 ## Origini e parentele
 

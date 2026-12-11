@@ -41,7 +41,11 @@ OpenSpec (`openspec/`), fuori da questa skill, fin dove lo consente
   voce di priorità A aperta, o un rischio accettato; la prova dall'inizio
   alla fine ripetuta sul prodotto con lo stesso banco e la stessa soglia;
   ogni condizione di successo misurata sul prodotto, o un rischio accettato;
-  conferma dell'utente.
+  se il prodotto ha un'interfaccia, una **prova d'uso**: una persona dello
+  stakeholder d'uso svolge i compiti principali sul prodotto e lo dice
+  usabile; conferma dell'utente. La prova d'uso non aspetta IOC: appena una
+  pagina si può usare la persona la prova, e i difetti trovati seguono il
+  modo leggero (`due-modi.md`).
 - Una change che incontra un'incertezza tecnica apre una voce in «Dopo LCA»
   che nomina la change e chiede un'iterazione (`/spirale <voce>`): passi di
   sempre, e il design della change cita l'`ESITO.md`. Anche quando la

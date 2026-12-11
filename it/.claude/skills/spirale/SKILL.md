@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.7, 2026-12-03.
+Metodo versione 1.8, 2026-12-11.
 
 Ogni invocazione esegue **una sola iterazione** completa e lascia il repository
 coerente, così il ciclo si può interrompere e riprendere in qualunque momento.
@@ -44,7 +44,7 @@ qualcosa di diverso da qui, vale `progetto.md`.
 | `prototipi/NNN-slug/` | codice del prototipo ed `ESITO.md` |
 | `openspec/` | dopo LCA: change e specifiche di comportamento del prodotto; la skill le legge, non le scrive |
 
-Tre parti della procedura stanno in file accanto a questo e si leggono solo
+Quattro parti della procedura stanno in file accanto a questo e si leggono solo
 quando servono; le loro regole valgono quanto queste:
 
 | File | Quando leggerlo |
@@ -52,6 +52,7 @@ quando servono; le loro regole valgono quanto queste:
 | `dopo-lca.md` | LCA confermato: a ogni iterazione e a ogni evento |
 | `revisioni.md` | l'iterazione è una revisione di coerenza; l'utente conferma una revisione d'impegno |
 | `deleghe.md` | prima di lanciare un sottoagente |
+| `due-modi.md` | `progetto.md` dichiara i modi di lavoro; prima di aprire un ciclo di miglioramento |
 
 I modelli dei file sono in `modelli/` (anche per `riferimento.md` e per una
 specifica iniziale); i criteri per le scelte tecnologiche in
@@ -200,6 +201,13 @@ compiti nuovi. Ciò che giudica (golden, persona simulata, script di
 giudizio) resta lo stesso tra taratura e misura; se lo cambi, almeno una
 ripetizione della misura usa l'originale.
 
+**Banco fedele al prodotto.** Il banco fa scattare le garanzie del prodotto
+che la misura tocca (controlli, contratti, permessi, approvazioni) con gli
+stessi strumenti che usa una persona vera: un banco che le aggira misura un
+prodotto che non esiste. `progetto.md` elenca le garanzie che il banco
+attiva e quelle che non attiva; una garanzia non attivata che la misura
+tocca è un limite di portata del verdetto.
+
 **Revisione del criterio.** Il revisore del passo 6 arriva a prova fatta,
 quando un difetto del criterio costa una ripetizione. Quando la prova conta
 per un traguardo (LCA 4, IOC, la misura di una condizione di successo) o la
@@ -260,7 +268,10 @@ Decidi con `criteri.md`.
   dichiarati in `progetto.md`, e un seme di verifica non serve mai a tarare.
   Un seme di verifica di cui hai letto la misura è consumato: per le prove
   successive vale come taratura. Il registro dei semi di `progetto.md` dice
-  per ogni seme l'uso e la prova, e lo aggiorni alla chiusura.
+  per ogni seme l'uso e la prova, e lo aggiorni alla chiusura. Anche i
+  casi di verifica si consumano: `progetto.md` tiene per ogni banco una
+  scorta di casi mai usati, e quando non basta più per una prova scriverne
+  di nuovi è una voce del backlog, prima della prossima prova che conta.
 - **Servizi esterni** in container definiti nella cartella del prototipo. A
   fine iterazione non resta nulla in esecuzione.
 - **Tempo limitato**: al massimo 3 approcci diversi. Se nessuno funziona il
@@ -274,6 +285,13 @@ Decidi con `criteri.md`.
   Verso qualunque modello solo dati sintetici. Registra ogni input degli
   strumenti (SQL compreso): senza, un errore del modello non si può spiegare.
   Il costo effettivo va nell'esito.
+- **Misure non deterministiche** (un agente LLM, un sistema sotto carico):
+  una sola esecuzione per variante non basta. Prima di correggere misura la
+  variabilità a codice fermo (almeno due esecuzioni) e scrivi la forbice
+  nell'esito. Strumenta prima di correggere: un fallimento che la traccia
+  non spiega non si corregge. Una correzione è attribuibile solo se la
+  traccia mostra che è scattata nelle esecuzioni migliorate; un
+  miglioramento dentro la forbice non è un miglioramento.
 - **Delega**: a criterio scritto, scrittura ed esecuzione di un prototipo
   lungo possono andare a un sottoagente di livello inferiore (`deleghe.md`). Restituisce comando unico e output reale; il
   verdetto lo dai tu.

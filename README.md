@@ -58,7 +58,7 @@ The product is **the specification**, not the code: prototypes are throwaway and
 6. **Simplifying is worth as much as adding.** Periodic reviews remove what the evidence made unnecessary.
 7. **Technical autonomy, human decisions.** Scope, principles, requirements, spending and credentials stay with the person.
 8. **A negative result is a result.** "Refuted" and "inconclusive" change the specification as much as "confirmed".
-9. **There is a finish line.** The loop does not refine forever: it declares when the specification is ready and stops.
+9. **There is a finish line.** The loop does not refine forever: it declares when the specification is ready and stops. An improvement cycle outside the spiral also starts with its exit criterion.
 10. **Confidentiality.** No real data in the repository; on real systems only reads, metadata and counts; web searches with generic technology terms only.
 
 ## The artifacts
@@ -77,7 +77,7 @@ All the state of the method lives in versioned files in the repository: no memor
 | `prototypes/NNN-slug/` | prototype code, `OUTCOME.md`, a single command to rerun | the agent |
 | `prototypes/bench.csv` | if any: the reference bench, that is the data used by several prototypes in a single versioned file (CSV or JSON), with a column that says whether the row is for calibration or validation; prototypes and product tests read it, they do not copy it | the agent |
 | `openspec/` | after LCA: the changes (proposal, specs, design, tasks) and the archived behavior specs | the agent, outside the loop; the person confirms |
-| `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project) with its three parts read only when needed (`after-lca.md`, `reviews.md`, `delegation.md`), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` (with `check.py`, the check script) | the person; it evolves with the lessons |
+| `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project) with its four parts read only when needed (`after-lca.md`, `reviews.md`, `delegation.md`, `two-modes.md`), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` (with `check.py`, the check script) | the person; it evolves with the lessons |
 | `HANDOFF.md` | handoff note between sessions; for milestones, backlog and questions it points to `state.md` | the agent, when the loop stops |
 
 The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, backlog rows that are too long, a `state.md` that keeps growing and, after LCA, the change plan, the changes archived since the last coherence review and the gates of open entries. It exits with 1 on errors. The agent runs it before every commit and at every coherence review. In this repository the script has its own tests (`python3 tests/test_check.py`): a minimal project on which it must pass and broken variants on which it must fail, in both languages; a new rule in the script comes with its case.
@@ -139,6 +139,8 @@ Evidence counts only if the success criterion was written before collecting it.
 - **Strictest reading**: an ambiguous point counts in its strictest reading. A criterion reinterpreted after seeing the data is declared in `OUTCOME.md` and caps the verdict at "partial".
 - **Calibration and validation kept apart**: a check on the data used for calibration is "in-sample" and does not count for the milestones. Reference data used by several prototypes live in the versioned bench, one row per datum, marked for calibration or validation. If the bench is generated from a seed, the calibration seeds and the validation seeds are declared in `project.md`, and a validation seed is never used to calibrate. A validation seed whose measure has been read is spent: for later runs it counts as calibration, and the seed register of `project.md` says so.
 - **Cases and examiner too**: the separation holds for the tasks and for whoever judges, not only for the data. If the measurement uses the same cases it was calibrated on, with new data, the verdict holds for new data and not for new tasks. What judges (expected values, simulated person, script) stays the same between calibration and measurement; if it changes, at least one repetition uses the original.
+- **A bench faithful to the product**: the bench triggers the product's guarantees that the measurement touches (checks, contracts, permissions), with the tools of a real person. `project.md` says which it triggers and which not; a guarantee not triggered is a scope limit.
+- **A stock of validation cases**: cases get spent like seeds. Every bench has a stock of cases never used; when it no longer suffices for a run, writing new ones comes before the run.
 - **Criterion review**: when the run counts for a milestone or a success condition, or the entry has priority A or impact 3, before running a fresh subagent reads the criterion and looks for what would make it pass wrongly (a check that cannot fail, cases already used to calibrate, a changed examiner, a sample too small for the threshold). A flaw in the criterion found before costs a fix; found after, a repetition.
 - **The criterion passes its own test**: if it comes from a success condition of the person, before the prototype it is applied to the reference source (it must pass) and to a plainly wrong model (it must fail); if that does not happen, it becomes a U question.
 - **Minimal**: one thing proven. No final structure, abstractions or tests beyond the verification itself.
@@ -147,6 +149,7 @@ Evidence counts only if the success criterion was written before collecting it.
 - **Time-boxed**: at most three approaches. If none works the verdict is "inconclusive", with the reason.
 - **Real output** in the outcome: commands and results shortened, never rewritten.
 - **An LLM in the test**: spending cap enforced by code, keys never printed or saved, only synthetic data sent to the model, every tool input logged.
+- **Non-deterministic measures** (an LLM agent, a system under load): before fixing, measure the spread with the code unchanged, with at least two runs; instrument before fixing; a fix is credited only if the trace shows it fired, and an improvement within the spread does not count.
 
 **Verdict.** Every point of the criterion gets a yes or a no. "Confirmed" only if every point is yes; "partial" lists the failed points, and each one becomes a Q entry or a risk accepted by the person; the other verdicts are "refuted" and "inconclusive".
 
@@ -237,6 +240,10 @@ This way "evidence before opinions" also holds during implementation: a risk is 
 
 **IOC, operational capability.** The third milestone closes implementation the way LCA closes the specification: every change in the plan archived or deferred by the person; no open priority A entry, or an accepted risk; the end-to-end run of LCA criterion 4 repeated on the product instead of on prototypes, with the same bench and the same threshold; every success condition measured on the product, or an accepted risk; the person's confirmation. An increment does not wait for IOC: it states which archived changes it builds on and is refined once they exist. For the increment, `openspec/specs/` is what the reference was for the first turn: the existing behavior to start from.
 
+**Usage test.** If the product has an interface, IOC also requires a person of the usage stakeholder to carry out the main tasks on the product and call it usable. The test does not wait for IOC: as soon as a page can be used, the person tries it. Every milestone checks the specification and the numbers; without this test none checks that the product can be used.
+
+**Two modes.** The heavy mode (changes, runs with the criterion written first, reviews) protects guarantees, numbers, data and security. For the interface, the user experience and an agent's behavior the project can declare a light mode in `project.md`: direct changes with the tests they need, an always-on instance for the person, a short loop with them and a single living list of defects. An improvement cycle in light mode starts with an exit criterion the person confirms (measures, thresholds, consecutive runs, what must not get worse, a cap) and stops if three rounds of fixes do not move the measure. The rules are in `two-modes.md`.
+
 The OpenSpec configuration that carries these rules into every artifact is in `templates/openspec-config.yaml`.
 
 ## Limits of autonomy
@@ -278,7 +285,7 @@ Almost all the human work is at the beginning.
 
 - [ ] Write the initial specification: scope, principles, glossary, rough architecture, out of scope; every technical hypothesis marked `[to verify]`.
 - [ ] Write down **all** the principles that matter, even the ones that seem obvious, and the success conditions: the loop optimizes only what it finds written.
-- [ ] Copy the `.claude/skills/spirale/` folder of this repository into your project and fill in `project.md`: paths, sections of the specification, branch, confidentiality, prototype environment, authorized models (including a reviewer from a different family, if there is one), models per task for delegated work, definition of the end-to-end run (bench, cases, runs per model, admission threshold, data or seeds for calibration and validation, seed register), autonomy after LCA.
+- [ ] Copy the `.claude/skills/spirale/` folder of this repository into your project and fill in `project.md`: paths, sections of the specification, branch, confidentiality, prototype environment, authorized models (including a reviewer from a different family, if there is one), models per task for delegated work, definition of the end-to-end run (bench, cases, runs per model, admission threshold, data or seeds for calibration and validation, seed register, guarantees the bench triggers, stock of validation cases), ways of working, autonomy after LCA.
 - [ ] If there is a system to replicate, fill in `reference.md`: where sources and instances are, how to access them read-only, what is forbidden, which anonymous names to use for them.
 - [ ] Create the working branch.
 - [ ] Launch a single iteration: it initializes milestones, backlog and journal.
@@ -315,7 +322,7 @@ Copy the three files along with the skill. If your project already has a `.claud
 
 ## Feeding lessons back
 
-The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.7), so every project knows which version of the method it was run with.
+The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.8), so every project knows which version of the method it was run with.
 
 ## Experience on the first projects
 
@@ -402,6 +409,27 @@ Hence the correctives of version 1.3: the review tied to the count of changes (w
 - **A warning that cannot be cleared gets ignored.** The row length thresholds never held, because the definition of a question has no other place to live.
 
 Hence the correctives of version 1.4: criterion review before the run, scope of the verdict kept distinct from the reviewer's agreement, calibration and validation kept apart for cases and examiner too, a seed register checked by the script, the change of the run that contains only the run, success conditions in the change plan, row length thresholds removed and the old journal format excluded with `--journal-from`.
+
+**The first project, after IOC** (December 3–11, 2026, method 1.7). IOC was reached with every criterion met. The next day, the person's first usage test refuted the product on the interface side: immature, without feedback, slow. The person decided to keep the heavy method only for guarantees, numbers, data and security, and to work in a light mode on the interface, the user experience and the agent's behavior. The work that followed was a cycle hardening the agent on a bench, with a paid model and smaller local models:
+
+| Measure | Value |
+| --- | --- |
+| Milestones passed before the first usage test | LCO, LCA, IOC |
+| Fixes to the agent in five days, measured in groups before and after | 32 |
+| Same code, same bench, three runs with a local model | 3, 4 and 6 cases out of 6 |
+| Fixes that never fired in the run that seemed to confirm them | at least 3 |
+| Product guarantees never triggered on the bench (the simulated person did not write the protected files) | 1; once triggered, it stopped 2 errors in 12 sessions |
+| Validation sets of the bench spent by the fixes | 4 out of 4 |
+
+- **The milestones do not see usage.** LCO, LCA and IOC checked specification, numbers and guarantees; none asked a person to use the product.
+- **The heavy method does not fit everything.** Changes, reviews and a journal entry for every interface touch slowed the work without protecting anything; the person split two modes.
+- **One measure is not enough with a non-deterministic model.** The same code gave 3 to 6 cases out of 6: a better run after a fix does not say the fix works.
+- **A fix is confirmed in the trace.** More than once the run improved but the fix never fired; and until rejections were traced, a failure could not be explained.
+- **An improvement cycle does not know when to stop.** Outside the spiral there was no milestone: the exit criterion was written only when the person asked how much was left.
+- **The bench can bypass the product.** A product guarantee never fired on the bench, because the simulated person skipped a step the real person takes.
+- **Validation cases run out.** Every set looked at to fix something became calibration; in five days all of them were spent.
+
+Hence the correctives of version 1.8: the usage test for IOC and before it, the two modes declared in `project.md` with their rules in `two-modes.md`, the exit criterion for improvement cycles, non-deterministic measures (spread with the code unchanged, trace before fixing, credit only when the fix fired), the bench faithful to the product and the stock of validation cases.
 
 ## Origins and relatives
 

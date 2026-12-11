@@ -24,6 +24,11 @@ nella lettura più severa.>
   oppure «stessi casi, dati nuovi»; ciò che giudica (golden, persona
   simulata, script di giudizio) è lo stesso della taratura, oppure che cosa
   cambia e quale ripetizione usa l'originale>
+- Ripetizioni: <per una misura non deterministica: esecuzioni per variante e
+  forbice a codice fermo, e come la traccia mostra che una correzione è
+  scattata; altrimenti «una, misura deterministica»>
+- Garanzie sul banco: <quelle del prodotto che la misura tocca e che il
+  banco attiva; quelle non attivate vanno nella riga «Portata»>
 - Revisione del criterio: <per le prove che contano per un traguardo o una
   condizione di successo e per le voci A o con I = 3, fatta prima di
   eseguire da un sottoagente nuovo: che cosa farebbe passare il criterio a

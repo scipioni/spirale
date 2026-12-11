@@ -9,8 +9,8 @@ sys.dont_write_bytecode = True
 import a3
 
 # Bump these when the content of the schemas changes: A4 and A3 share them.
-VERSION = "1.7"
-DATE = (2026, 12, 3)
+VERSION = "1.8"
+DATE = (2026, 12, 11)
 MONTHS = {"en": "January February March April May June July August September October November December".split(),
           "it": "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()}
 
@@ -50,7 +50,7 @@ T = {
        ("a product choice", "a U question for the person")],
   miles=[("LCO", "Life Cycle Objectives", "Objectives agreed: scope, principles, out of scope and success conditions, confirmed by the person."),
          ("LCA", "Life Cycle Architecture", "Ready for code: no open A question · no [to verify] without a Q entry or accepted risk · every D backed · end-to-end run with the production model on the declared bench, confirmed and checked on validation data, or accepted risks · last review confirmed."),
-         ("IOC", "Initial Operational Capability", "Product working: every change in the plan archived · no open A question · end-to-end run repeated on the product · success conditions measured · confirmed by the person.")],
+         ("IOC", "Initial Operational Capability", "Product working: every change in the plan archived · no open A question · end-to-end run on the product · success conditions measured · usage test · confirmed by the person.")],
   cards=[
    ("Evidence before opinions", VIOLET, 128, "Every technical statement in the specification carries a marker", [
      ("m", "[to verify]", "a hypothesis, with a Q entry in the backlog"),
@@ -104,7 +104,7 @@ T = {
        ("una scelta di prodotto", "domanda U per la persona")],
   miles=[("LCO", "Life Cycle Objectives", "Obiettivi concordati: scopo, principi, fuori ambito e condizioni di successo, confermati dalla persona."),
          ("LCA", "Life Cycle Architecture", "Pronta per il codice: nessuna voce A aperta · ogni [da verificare] con voce Q o rischio accettato · ogni D coperta · prova end-to-end col modello di produzione sul banco dichiarato, confermata su dati di verifica, o rischi accettati · ultima revisione confermata."),
-         ("IOC", "Initial Operational Capability", "Prodotto funzionante: ogni change del piano archiviata · nessuna voce A aperta · prova end-to-end ripetuta sul prodotto · condizioni di successo misurate · conferma della persona.")],
+         ("IOC", "Initial Operational Capability", "Prodotto funzionante: ogni change del piano archiviata · nessuna voce A aperta · prova end-to-end sul prodotto · condizioni di successo misurate · prova d'uso · conferma della persona.")],
   cards=[
    ("Evidenze prima delle opinioni", VIOLET, 128, "Ogni affermazione tecnica della specifica porta un marcatore", [
      ("m", "[da verificare]", "un'ipotesi, con una voce Q nel backlog"),

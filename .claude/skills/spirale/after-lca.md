@@ -40,8 +40,12 @@ allows. The two sides meet in `state.md`:
 - **IOC**: every change in the plan archived or deferred by the user; no
   open entry of priority A, or an accepted risk; the end-to-end run repeated
   on the product with the same bench and the same threshold; every success
-  condition measured on the product, or an accepted risk; the user's
-  confirmation.
+  condition measured on the product, or an accepted risk; if the product
+  has an interface, a **usage test**: a person of the usage stakeholder
+  carries out the main tasks on the product and calls it usable; the user's
+  confirmation. The usage test does not wait for IOC: as soon as a page can
+  be used the person tries it, and the defects found follow the light mode
+  (`two-modes.md`).
 - A change that meets a technical uncertainty opens an entry in "After LCA"
   that names the change and asks for one iteration (`/spirale <entry>`): the
   usual steps, and the change's design cites the `OUTCOME.md`. Even when

@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.7, 2026-12-03.
+Method version 1.8, 2026-12-11.
 
 Each invocation runs **one complete iteration** and leaves the repository
 consistent, so the loop can be interrupted and resumed at any time. Do not ask
@@ -43,7 +43,7 @@ where it says something different from this file, `project.md` wins.
 | `prototypes/NNN-slug/` | prototype code and `OUTCOME.md` |
 | `openspec/` | after LCA: changes and behavior specs of the product; the skill reads them, it does not write them |
 
-Three parts of the procedure live in files next to this one and are read only
+Four parts of the procedure live in files next to this one and are read only
 when needed; their rules count as much as these:
 
 | File | When to read it |
@@ -51,6 +51,7 @@ when needed; their rules count as much as these:
 | `after-lca.md` | LCA confirmed: at every iteration and at every event |
 | `reviews.md` | the iteration is a coherence review; the user confirms a commitment review |
 | `delegation.md` | before launching a subagent |
+| `two-modes.md` | `project.md` declares the ways of working; before opening an improvement cycle |
 
 File templates are in `templates/` (including one for `reference.md` and one
 for an initial specification); the criteria for technology choices are in
@@ -198,6 +199,13 @@ new tasks. What judges (expected values, simulated person, judging script)
 stays the same between calibration and measurement; if you change it, at
 least one repetition of the measurement uses the original.
 
+**A bench faithful to the product.** The bench triggers the product's
+guarantees that the measurement touches (checks, contracts, permissions,
+approvals) with the same tools a real person uses: a bench that bypasses
+them measures a product that does not exist. `project.md` lists the
+guarantees the bench triggers and those it does not; a guarantee not
+triggered that the measurement touches is a scope limit of the verdict.
+
 **Criterion review.** The reviewer of step 6 arrives when the run is done,
 when a flaw in the criterion costs a repetition. When the run counts for a
 milestone (LCA 4, IOC, the measure of a success condition) or the entry has
@@ -260,6 +268,9 @@ Decide with `criteria.md`.
   calibrate. A validation seed whose measure you have read is spent: for
   later runs it counts as calibration. The seed register of `project.md`
   gives the use and the run of every seed, and you update it on closing.
+  Validation cases get spent too: `project.md` keeps for every bench a
+  stock of cases never used, and when it no longer suffices for a run,
+  writing new ones is a backlog entry, before the next run that counts.
 - **External services** in containers defined in the prototype folder. Nothing
   is left running at the end of the iteration.
 - **Time-boxed**: at most 3 different approaches. If none works the verdict is
@@ -273,6 +284,12 @@ Decide with `criteria.md`.
   synthetic data goes to any model. Log every tool input (SQL included):
   without it a model error cannot be explained. The actual cost goes in the
   outcome.
+- **Non-deterministic measures** (an LLM agent, a system under load): one
+  run per variant is not enough. Before fixing, measure the spread with the
+  code unchanged (at least two runs) and write it in the outcome. Instrument
+  before fixing: a failure the trace does not explain cannot be fixed. A fix
+  can be credited only if the trace shows it fired in the improved runs; an
+  improvement within the spread is not an improvement.
 - **Delegation**: once the criterion is written, writing and running a long
   prototype can go to a lower-tier subagent (`delegation.md`).
   It returns the single command and the real output; the verdict is yours.

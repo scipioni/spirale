@@ -45,3 +45,17 @@ and goes back to the user with the causes found.
 (`SKILL.md`, steps 2 and 5): calibration and validation cases kept apart, a
 stock of cases never used, a bench faithful to the product. A case looked at
 to fix something becomes calibration.
+
+**The cost of a cycle.** In a cycle the time goes into measurements, not
+code: a non-deterministic measure must be repeated, and every fix in the
+long tail reveals another. To keep the cycle from growing on its own:
+
+- **a two-speed bench**: to see whether a fix works, a quick run on the
+  failing cases alone is enough; full, consecutive runs are only for
+  closing the exit criterion;
+- **fixes in batches**: collect the causes from several runs and fix them
+  together, then measure once, instead of one run per fix;
+- **independent measurements in parallel**, when they do not compete for
+  the same resource;
+- **proportionate writing**: one line per fix in the cycle's log; the
+  handoff note and the diary at the end of the day or at closing.

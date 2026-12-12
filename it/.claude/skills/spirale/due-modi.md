@@ -46,3 +46,18 @@ ferma e torna all'utente con le cause trovate.
 (`SKILL.md`, passi 2 e 5): casi di taratura e di verifica separati, scorta di
 casi mai usati, banco fedele al prodotto. Un caso guardato per correggere
 diventa di taratura.
+
+**Il costo del ciclo.** In un ciclo il tempo va nelle misure, non nel codice:
+una misura non deterministica va ripetuta, e ogni correzione della coda
+lunga ne mostra un'altra. Perché il ciclo non si allunghi da solo:
+
+- **banco a due velocità**: per capire se una correzione funziona basta
+  una prova rapida sui soli casi che fallivano; i giri completi e
+  consecutivi servono solo a chiudere il criterio di fine;
+- **correzioni a pacchetti**: si raccolgono le cause di più giri e si
+  correggono insieme, poi si misura una volta, invece di un giro per
+  correzione;
+- **misure indipendenti in parallelo**, quando non si contendono la stessa
+  risorsa;
+- **scrittura proporzionata**: una riga per correzione nel registro del
+  ciclo; la nota di passaggio e il diario a fine giornata o alla chiusura.

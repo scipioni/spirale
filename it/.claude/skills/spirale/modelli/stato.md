@@ -31,7 +31,10 @@ entrambi da 1 a 3). Priorità: A se blocca altre voci o un criterio LCA, oppure 
 `RE ≤ 2`. Una riga dice la questione, che cosa tocca e il suo cancello; alla chiusura l'esito è una frase con il rimando a `ESITO.md`: la storia della voce sta nel diario.
 A ogni revisione di coerenza, e dopo LCA a ogni archiviazione di una change,
 le voci chiuse e le domande decise passano in `stato-archivio.md`, con le
-stesse tabelle.
+stesse tabelle. Se il file resta oltre la soglia dello script di controllo
+si accorcia ciò che è storia (la riga di una change archiviata tiene nome,
+che cosa copre, dipendenze e stato; un traguardo raggiunto tiene data e
+rimando; il testo completo va nell'archivio), mai il testo di una voce aperta.
 
 | # | Questione | Tipo | P | I | RE | Pri. | Dipende da | Stato | Esito |
 |---|---|---|---|---|---|---|---|---|---|
@@ -60,8 +63,11 @@ Ogni voce di priorità A o B dice nel testo prima di quale change va chiusa
 
 ## Incremento <nome>
 
-Solo se serve: voci che toccano basi di LCA, con i traguardi «LCO <nome>» e
-«LCA <nome>» aggiunti nella tabella dei traguardi.
+Solo se serve: voci che toccano basi di LCA, con i traguardi «LCO <nome>»,
+«LCA <nome>» e «IOC <nome>» aggiunti nella tabella dei traguardi. Ogni
+criterio ha dall'inizio la sua voce o la sua domanda U, prova dall'inizio
+alla fine compresa; fino al suo LCA le voci citano le condizioni di successo
+che portano.
 
 | # | Questione | Tipo | Pri. | Stato |
 |---|---|---|---|---|

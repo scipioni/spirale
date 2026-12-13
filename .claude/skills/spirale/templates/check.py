@@ -9,7 +9,8 @@ Read-only and standard library only (Python 3.10+). Run it from the project root
 Errors (exit 1): iteration counter different from the iteration entries of the journal; "event" entry without
 "Touches:"; [to verify] without an open Q entry or an accepted risk nearby; cited D or Q that does not exist;
 D in the decision log with no recognizable backing; success condition CS-n without a measure nor an entry
-covering it or, with the change plan, without a change that measures it on the product nor an accepted risk;
+covering it or, with the change plan, without a change that measures it on the product, an accepted risk or a
+tracked entry of an increment that carries it (before the increment's LCA its changes are not in the plan);
 OUTCOME.md without criterion points, without the result of a point, without a verdict or, with the
 independent check, without "Verdict before the check" or without the "Scope" line; validation seed of an
 OUTCOME.md also used to calibrate, absent from the seed register of project.md or already used by an earlier
@@ -23,8 +24,8 @@ last one); incoherent change plan (D neither covered nor deferred, D or Q that d
 change that does not come earlier, archived change that depends on one not archived, open Q entry assigned
 only to archived changes, open entry whose gate is an archived or unknown change, folder of a change present
 but "to do" in the plan, unknown status).
-Warnings: what cannot be read, a change not yet archived with more than five open Q entries, state.md over 40 KB or
-with closed entries and decided questions to archive, journal entries that are neither iteration nor event,
+Warnings: what cannot be read, a change not yet archived with more than five open Q entries, state.md over 40 KB (with its
+two largest sections) or with closed entries and decided questions to archive, journal entries that are neither iteration nor event,
 coherence review due at the third archived change or overdue by iteration count, open A entry without a gate,
 change "in progress" without its folder or archived with tasks to complete, more than one pending commitment
 review, open entries in state-archive.md.
@@ -247,8 +248,11 @@ def check_backlog(state: str, archive: str | None) -> dict[str, str]:
     q = q_entries(state)
     kb = len(state.encode("utf-8")) / 1000
     if kb > STATE_MAX / 1000:
-        warnings.append(f"state.md: {kb:.0f} KB over {STATE_MAX // 1000}: closed entries and decided questions "
-                        f"go to state-archive.md")
+        sizes = sorted(((len(b.encode("utf-8")), h) for h, b in sections(state).items() if h), reverse=True)[:2]
+        largest = ", ".join(f'"{h}" {n / 1000:.0f} KB' for n, h in sizes)
+        warnings.append(f"state.md: {kb:.0f} KB over {STATE_MAX // 1000} (largest sections: {largest}): closed entries and "
+                        f"decided questions go to state-archive.md, then what is history (rows of archived changes, "
+                        f"milestones reached); the text of an open entry is not shortened")
     closed = sorted((k for k, s in q.items() if s == "closed"), key=num)
     if len(closed) > CLOSED_MAX:
         warnings.append(f"state.md: {len(closed)} closed entries still in the file (from {closed[0]} to "
@@ -516,6 +520,9 @@ def check_plan(state: str, q: dict[str, str], d: dict[str, str], changes_dir: Pa
     risks = section(state, "Accepted risks") or ""
     covers = " ".join(c["covers"] for c in plan)
     names, ids = {c["name"].lower() for c in plan}, {c["id"] for c in plan}
+    # until an increment reaches its LCA its changes are not in the plan: its tracked entries carry its conditions
+    increments = " ".join(" ".join(cs) for h, b in sections(state).items() if h.lower().startswith("increment")
+                          for x, cs in q_rows(b) if q.get(x) in Q_TRACKED)
     for cs_id, cs in ((m.group(1), cells(line)) for line in (spec or "").splitlines()
                       if (m := re.match(r"\|\s*\**(CS\d+)\**\s*\|", line))):
         measure = " ".join(cs[3:]) if len(cs) > 3 else ""
@@ -523,9 +530,10 @@ def check_plan(state: str, q: dict[str, str], d: dict[str, str], changes_dir: Pa
         numbered = ({num(x) for x in re.findall(r"\bchange\s+([A-Za-z]?\d+)\b", measure, re.I)}
                     & {num(x) for x in ids})
         if not (re.search(rf"\b{cs_id}\b", covers) or expand(measure, "Q") & expand(covers, "Q") or named
-                or numbered or re.search(rf"\b{cs_id}\b", risks)):
+                or numbered or re.search(rf"\b{cs_id}\b", risks) or re.search(rf"\b{cs_id}\b", increments)):
             errors.append(f"{cs_id}: no change in the plan measures it on the product (its plan row does not cite it, "
-                          f"its measure names neither a change nor a Q entry of the plan) and it is not an accepted risk")
+                          f"its measure names neither a change nor a Q entry of the plan), it is not an accepted risk "
+                          f"and no tracked entry of an increment carries it")
     without = sorted((x for x, s in q.items() if s in ("open", "blocked") and x not in citations), key=num)
     if without:
         info.append(f"open entries without a change: {', '.join(without)}")

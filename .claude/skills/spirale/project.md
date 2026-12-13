@@ -116,7 +116,10 @@ delegations hold.>
 | Inventory: reading the reference | <cheap> |
 | Web research | <middle> |
 | Prototype: writing and running, once the criterion is written | <middle> |
-| Criterion review, independent check | main; never lower |
+| Criterion review, independent check, reading of the coherence review | main; never lower |
+
+<Project subagents, if any (`.claude/agents/`): name, role, tier. Their
+standing limits are written there once (`delegation.md`).>
 
 ## Ways of working
 
@@ -129,6 +132,8 @@ mode.>
 - Light mode: <areas, for example interface, user experience, agent>
 - Living list of defects: <`docs/experience.md`>
 - Instance for the person: <where it is, how it is regenerated>
+- Disposable instance for automated tests and measurements: <how it is
+  created and removed; the person's instance is never used for them>
 
 ## Autonomy after LCA
 
@@ -152,4 +157,7 @@ YYYY-MM-DD`, with the date of the first journal entry in the current format.>
 ## Extra closing steps
 
 <What must be done at every iteration before the commit besides state and
-journal: regenerate a diagram, update an index… Remove if not needed.>
+journal: regenerate a diagram, update an index… A step listed here is paid at
+every iteration: a derived document that carries no state, plan or open
+questions is regenerated only when what it shows changes. Remove if not
+needed.>

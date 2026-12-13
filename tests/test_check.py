@@ -191,6 +191,11 @@ p95 0.4 s
                                  ("state", "Before change 2", "Before change C2"), ("journal", "change 1 `core` archived", "change C1 `core` archived")], "OK", ""),
         ("lettered change ids, gate archived", [("state", "| 1 | `core`", "| C1 | `core`"), ("state", "| 2 | `export`", "| C2 | `export`"), ("state", "CS1 | 1 | to do", "CS1 | C1 | to do"),
                                                 ("state", "Before change 2", "Before change C1"), ("journal", "change 1 `core` archived", "change C1 `core` archived")], "E", "Q3 is open but its gate"),
+        ("state over 40 KB names its largest sections", [("state", "| Q2 | Is one SQLite file enough?", "| Q2 | Is one SQLite file enough? " + "x" * 41000)], "W", 'largest sections: "Backlog" 41 KB'),
+        ("condition of an increment carried by its entry", [("spec", "| D2 | JSON export", "| CS2 | user | the summary arrives every morning | run P-001, point 1 |\n| D2 | JSON export"),
+                                                            ("state", "## Accepted risks", "## Increment phase 2\n\n| # | Question | Type | Pri. | Status |\n|---|---|---|---|---|\n| Q4 | Morning summary (CS2) | prototype | B | open |\n\n## Accepted risks")], "OK", ""),
+        ("condition of an increment with its entry closed", [("spec", "| D2 | JSON export", "| CS2 | user | the summary arrives every morning | run P-001, point 1 |\n| D2 | JSON export"),
+                                                             ("state", "## Accepted risks", "## Increment phase 2\n\n| # | Question | Type | Pri. | Status |\n|---|---|---|---|---|\n| Q4 | Morning summary (CS2) | prototype | B | closed |\n\n## Accepted risks")], "E", "CS2: no change in the plan measures it"),
     ])
 
 IT = dict(
@@ -371,6 +376,11 @@ p95 0,4 s
                                  ("state", "Prima della change 2", "Prima della change C2"), ("journal", "change 1 `nucleo` archiviata", "change C1 `nucleo` archiviata")], "OK", ""),
         ("change con la sigla, cancello archiviato", [("state", "| 1 | `nucleo`", "| C1 | `nucleo`"), ("state", "| 2 | `esporta`", "| C2 | `esporta`"), ("state", "CS1 | 1 | da fare", "CS1 | C1 | da fare"),
                                                       ("state", "Prima della change 2", "Prima della change C1"), ("journal", "change 1 `nucleo` archiviata", "change C1 `nucleo` archiviata")], "E", "Q3 è aperta ma il suo cancello"),
+        ("stato oltre 40 KB con le sezioni più grandi", [("state", "| Q2 | Basta un file SQLite?", "| Q2 | Basta un file SQLite? " + "x" * 41000)], "W", "sezioni più grandi: «Backlog» 41 KB"),
+        ("condizione di un incremento portata dalla sua voce", [("spec", "| D2 | Esportazione in JSON", "| CS2 | utente | il riepilogo arriva ogni mattina | prova P-001, punto 1 |\n| D2 | Esportazione in JSON"),
+                                                                ("state", "## Rischi accettati", "## Incremento fase 2\n\n| # | Questione | Tipo | Pri. | Stato |\n|---|---|---|---|---|\n| Q4 | Riepilogo del mattino (CS2) | prototipo | B | aperta |\n\n## Rischi accettati")], "OK", ""),
+        ("condizione di un incremento con la voce chiusa", [("spec", "| D2 | Esportazione in JSON", "| CS2 | utente | il riepilogo arriva ogni mattina | prova P-001, punto 1 |\n| D2 | Esportazione in JSON"),
+                                                            ("state", "## Rischi accettati", "## Incremento fase 2\n\n| # | Questione | Tipo | Pri. | Stato |\n|---|---|---|---|---|\n| Q4 | Riepilogo del mattino (CS2) | prototipo | B | chiusa |\n\n## Rischi accettati")], "E", "CS2: nessuna change del piano la misura"),
     ])
 
 

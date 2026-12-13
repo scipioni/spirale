@@ -14,10 +14,13 @@ sezione manca, ogni sottoagente usa il modello della sessione.
   (passo 3), la ricerca su internet (passo 4), la scrittura e l'esecuzione
   del prototipo (passo 5), solo dopo che il criterio è scritto in `ESITO.md`.
 - **Restano a te**: la scelta della questione, `P` e `I`, il criterio, il
-  verdetto, l'aggiornamento della specifica, le revisioni di coerenza e
-  d'impegno. La revisione del criterio e la verifica indipendente usano un
-  modello non inferiore a quello della sessione: un revisore più debole
-  concorda più facilmente.
+  verdetto, l'aggiornamento della specifica, la revisione d'impegno e ciò
+  che la revisione di coerenza cambia. La sua lettura può andare a un
+  revisore nuovo, che restituisce le contraddizioni con `file:riga`: applichi
+  ciò che regge al controllo a campione ed elenchi il resto nella revisione
+  d'impegno. La revisione del criterio, la verifica indipendente e questa
+  lettura usano un modello non inferiore a quello della sessione: un
+  revisore più debole concorda più facilmente.
 - **Delega solo il lavoro lungo.** Un sottoagente riparte senza contesto: una
   voce C, una ricerca su poche fonti, un prototipo di un solo script li fai
   tu. Ciò che può fare lo script di controllo non lo fa un modello.
@@ -28,10 +31,20 @@ sezione manca, ogni sottoagente usa il modello della sessione.
   per la ricerca URL e data di ogni fonte, per il prototipo il comando unico
   e l'output reale, non riassunto. Per il prototipo riceve `ESITO.md` fino al
   criterio, che non modifica, e non assegna il verdetto.
+- **Sottoagenti del progetto.** Quando gli stessi ruoli tornano (revisore,
+  chi misura, un'area del prodotto), il progetto li definisce una volta
+  (`.claude/agents/`, elencati in `progetto.md`), ognuno con il suo livello
+  e i limiti di sempre già scritti: git, segreti, riservatezza, tetto di
+  spesa, modi di lavoro, prove prima di un commit, che cosa restituire. La
+  consegna dice allora solo il compito, e nessun limite si perde in una
+  consegna scritta in fretta.
 - **Controllo a campione** prima di usare il risultato: apri due o tre
   `file:riga`, la fonte della versione o della licenza che decide la scelta,
   e riesegui il comando unico del prototipo (se la prova spende, leggi
-  l'output grezzo e i log invece di ripeterla).
+  l'output grezzo e i log invece di ripeterla). Per un'implementazione
+  delegata (una change, una correzione) riesegui tu i test e lo script di
+  controllo, senza altre esecuzioni sovrapposte: il riassunto del
+  sottoagente non è un'evidenza.
 - **Registro.** Nel diario la riga «Deleghe» dice per ogni delega compito,
   livello ed esito: `usata` (il risultato ha retto al controllo), `corretta`
   (ne hai corretto una parte), `rifatta` (scartato e rifatto da te o da un

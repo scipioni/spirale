@@ -11,13 +11,19 @@ At the cadence of step 1 of `SKILL.md`, instead of a question:
     adding. After LCA the specification stays architecture: what the
     archived behavior specs (`openspec/specs/`) already define leaves the
     specification, unless it is a decision or a constraint between changes;
-    the pointer to the spec stays.
+    the pointer to the spec stays. The files a new session reads first (the
+    project's instructions, the handoff note) must tell the same state:
+    realign them, or list in the commitment review what is not yours to
+    edit. The reading can be delegated to a reviewer (`delegation.md`).
 2. **Change plan** (after LCA): check again that the plan is coherent
    (`after-lca.md`);
    fix dependencies and entry assignments and note in the journal what
    changed.
 3. **Risk**: revise `P`, `I` and the priorities of open entries. Move
-   closed entries and decided questions to `state-archive.md`.
+   closed entries and decided questions to `state-archive.md`; if
+   `state.md` is still over the script's threshold, shorten what is
+   history (rows of archived changes, milestones reached), not the text of
+   an open entry.
 4. **Milestones**: reassess LCO and the LCA criteria; every unmet criterion
    has an entry or a U question.
 5. **Commitment review**: write `reviews/R<NN>.md` (template in

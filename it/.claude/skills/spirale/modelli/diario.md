@@ -1,7 +1,9 @@
 # Diario dell'affinamento
 
 Una voce per iterazione o per evento, in coda. Non si riscrivono le voci
-precedenti. Un evento non incrementa il contatore delle iterazioni.
+precedenti. Un evento non incrementa il contatore delle iterazioni. Una voce
+è di poche righe: il dettaglio di una prova resta in `ESITO.md`, quello di
+una change nel suo design archiviato, e la voce vi rimanda.
 
 <!-- Formato:
 ## AAAA-MM-GG · iterazione N · P-NNN <questione>

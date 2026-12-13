@@ -12,7 +12,10 @@ misses what matters: a product can pass every milestone and be unusable.
 **The light mode.**
 
 - direct changes, with the tests they need, without changes or reviews;
-- tried on an always-on instance the person can use;
+- tried on an always-on instance the person can use; automated tests and
+  measurements never run on it but on a disposable one, and the commands
+  that wipe or recreate an instance refuse the person's unless asked
+  explicitly;
 - a short loop with the person: show, fix, show again;
 - a single living list of defects (named in `project.md`), updated at every
   step, instead of Q entries, `OUTCOME.md` and journal entries for every
@@ -22,7 +25,9 @@ misses what matters: a product can pass every milestone and be unusable.
 
 **The boundary.** The user decides the areas of each mode, and they are in
 `project.md`. A light change that touches a heavy area (a check, a piece of
-data, a guarantee) stops: it becomes a change or a Q entry. The journal
+data, a guarantee) stops: it becomes a change or a Q entry. For an
+increment that falls wholly in a light area the user may set a usage test
+as its finish line, in place of the LCA criteria. The journal
 records only the events that matter (a decision, the closing of a cycle),
 not every step.
 

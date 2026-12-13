@@ -9,7 +9,8 @@ Solo lettura e solo libreria standard (Python 3.10+). Si lancia dalla radice del
 Errori (uscita 1): contatore delle iterazioni diverso dalle voci di iterazione del diario; voce «evento» senza
 «Tocca:»; [da verificare] senza una voce Q aperta o un rischio accettato vicino; D o Q citata che non esiste;
 D del registro senza copertura riconoscibile; condizione di successo CS-n senza misura né voce che la copra o,
-con il piano delle change, senza una change che la misuri sul prodotto né un rischio accettato;
+con il piano delle change, senza una change che la misuri sul prodotto, un rischio accettato o una voce
+tracciata di un incremento che la porti (prima del LCA dell'incremento le sue change non sono nel piano);
 ESITO.md senza punti del criterio, senza esito di un punto, senza verdetto o, con la verifica indipendente,
 senza «Verdetto prima della verifica» o senza la riga «Portata»; seme di verifica di un ESITO.md usato anche
 per tarare, assente dal registro dei semi di progetto.md o già usato da una prova precedente; ESITO.md che
@@ -23,7 +24,7 @@ non viene prima, change archiviata che dipende da una non archiviata, voce Q ape
 archiviate, voce aperta con il cancello su una change archiviata o inesistente, cartella di una change
 presente ma «da fare» nel piano, stato sconosciuto).
 Avvisi: ciò che non si riesce a leggere, change non archiviata con più di cinque voci Q aperte,
-stato.md oltre 40 KB o con voci chiuse e domande decise da archiviare, voci di diario né iterazione né
+stato.md oltre 40 KB (con le due sezioni più grandi) o con voci chiuse e domande decise da archiviare, voci di diario né iterazione né
 evento, revisione di coerenza dovuta alla terza change archiviata o superata per numero di iterazioni, voce A
 aperta senza cancello, change «in corso» senza cartella o archiviata con task da completare, più revisioni
 d'impegno in attesa, voci aperte in stato-archivio.md.
@@ -246,8 +247,11 @@ def controlla_backlog(stato: str, archivio: str | None) -> dict[str, str]:
     q = voci_q(stato)
     kb = len(stato.encode("utf-8")) / 1000
     if kb > STATO_MAX / 1000:
-        avvisi.append(f"stato.md: {kb:.0f} KB oltre {STATO_MAX // 1000}: le voci chiuse e le domande decise "
-                      f"passano in stato-archivio.md")
+        pesi = sorted(((len(b.encode("utf-8")), h) for h, b in sezioni(stato).items() if h), reverse=True)[:2]
+        maggiori = ", ".join(f"«{h}» {n / 1000:.0f} KB" for n, h in pesi)
+        avvisi.append(f"stato.md: {kb:.0f} KB oltre {STATO_MAX // 1000} (sezioni più grandi: {maggiori}): le voci chiuse e "
+                      f"le domande decise passano in stato-archivio.md, poi ciò che è storia (righe delle change "
+                      f"archiviate, traguardi raggiunti); il testo di una voce aperta non si accorcia")
     chiuse = sorted((k for k, s in q.items() if s == "chiusa"), key=num)
     if len(chiuse) > CHIUSE_MAX:
         avvisi.append(f"stato.md: {len(chiuse)} voci chiuse ancora nel file (da {chiuse[0]} a {chiuse[-1]}): "
@@ -515,6 +519,9 @@ def controlla_piano(stato: str, q: dict[str, str], d: dict[str, str], dir_change
     rischi = sezione(stato, "Rischi accettati") or ""
     copre = " ".join(c["copre"] for c in piano)
     nomi, ident = {c["nome"].lower() for c in piano}, {c["id"] for c in piano}
+    # finché un incremento non è al suo LCA le sue change non sono nel piano: le sue voci tracciate portano le sue condizioni
+    incrementi = " ".join(" ".join(cs) for h, b in sezioni(stato).items() if h.lower().startswith("increment")
+                          for x, cs in righe_q(b) if q.get(x) in Q_TRACCIATE)
     for cs_id, cs in ((m.group(1), celle(riga)) for riga in (spec or "").splitlines()
                       if (m := re.match(r"\|\s*\**(CS\d+)\**\s*\|", riga))):
         misura = " ".join(cs[3:]) if len(cs) > 3 else ""
@@ -522,9 +529,10 @@ def controlla_piano(stato: str, q: dict[str, str], d: dict[str, str], dir_change
         numerate = ({num(x) for x in re.findall(r"\bchange\s+([A-Za-z]?\d+)\b", misura, re.I)}
                     & {num(x) for x in ident})
         if not (re.search(rf"\b{cs_id}\b", copre) or espandi(misura, "Q") & espandi(copre, "Q") or nominate
-                or numerate or re.search(rf"\b{cs_id}\b", rischi)):
+                or numerate or re.search(rf"\b{cs_id}\b", rischi) or re.search(rf"\b{cs_id}\b", incrementi)):
             errori.append(f"{cs_id}: nessuna change del piano la misura sul prodotto (la riga del piano non la cita, "
-                          f"la sua misura non nomina una change né una voce Q del piano) e non è un rischio accettato")
+                          f"la sua misura non nomina una change né una voce Q del piano), non è un rischio accettato "
+                          f"e nessuna voce tracciata di un incremento la porta")
     senza = sorted((x for x, s in q.items() if s in ("aperta", "bloccata") and x not in citazioni), key=num)
     if senza:
         info.append(f"voci aperte senza change: {', '.join(senza)}")

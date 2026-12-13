@@ -14,7 +14,13 @@ entries), recorded at the top of `state.md`. An increment with no technical
 uncertainty says so ("no A or B entry") and the user confirms it: no
 milestone is "yes" without its criteria. An increment is refined after
 the implementation of the previous milestone; the milestone already reached
-stays valid for what it covers. Every A or B entry in "After LCA" says in
+stays valid for what it covers. When an increment opens, every criterion of
+its LCO and of its LCA gets at once the entry or the U question that closes
+it, the end-to-end run included (made on a prototype before the increment's
+changes exist, it has a scope limit). Its changes enter the plan at its LCA;
+until then its entries carry its success conditions. The increment closes
+with its own IOC: the same criteria, limited to its changes and success
+conditions, with the run repeated on the product. Every A or B entry in "After LCA" says in
 its text before which change it must close ("Before change N"): if that
 change is archived with the entry still open, the check script gives an
 error.
@@ -52,6 +58,18 @@ allows. The two sides meet in `state.md`:
   the measurement runs on the change's code, the iteration has its own
   journal entry and its own commit, before the commit that archives the
   change.
+- **The criterion comes before the code in a change too.** A change that
+  touches a guarantee, a number or data (the heavy areas of `project.md`,
+  if it declares the modes) writes its acceptance criterion in the design
+  before the code, in numbered points, and a fresh subagent reviews it as
+  in step 2 of `SKILL.md`: what would make it pass wrongly. The new tests
+  are first run on the code as it was, where they must fail. On archiving,
+  the design records the outcome point by point and the corrections made
+  to the criterion along the way, with the reason; the journal event points
+  to it and does not copy it. Runs that decide a point and share a resource
+  (a port, a container, a GPU) go one after the other: a failure born of
+  overlapping runs is repeated alone before it counts as a failure or is
+  brought to the user as an exception.
 - **The change of the run.** The change that carries the run of a milestone
   (IOC, or the LCA of an increment) contains only the run: bench, criterion,
   measures. Fixes to the product and leftovers of earlier changes go in a

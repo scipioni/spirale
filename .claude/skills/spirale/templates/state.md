@@ -34,7 +34,10 @@ A row gives the question, what it touches and its gate; on closing, the
 result is one sentence pointing to `OUTCOME.md`: the history of the entry
 stays in the journal. At every coherence review, and after LCA at every archived
 change, closed entries and decided questions move to `state-archive.md`, with
-the same tables.
+the same tables. If the file is still over the check script's threshold,
+what is history gets shorter (the row of an archived change keeps name,
+what it covers, dependencies and status; a milestone reached keeps date and
+pointer; the full text goes to the archive), never the text of an open entry.
 
 | # | Question | Type | P | I | RE | Pri. | Depends on | Status | Result |
 |---|---|---|---|---|---|---|---|---|---|
@@ -64,7 +67,10 @@ change it must close ("Before change N").
 ## Increment <name>
 
 Only when needed: entries that touch the bases of LCA, with the milestones
-"LCO <name>" and "LCA <name>" added to the milestone table.
+"LCO <name>", "LCA <name>" and "IOC <name>" added to the milestone table.
+Every criterion has its entry or U question from the start, the end-to-end
+run included; until its LCA, the entries cite the success conditions they
+carry.
 
 | # | Question | Type | Pri. | Status |
 |---|---|---|---|---|

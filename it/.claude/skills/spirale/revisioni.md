@@ -11,13 +11,19 @@ Alla cadenza del passo 1 di `SKILL.md`, al posto di una questione:
    aggiungere. Dopo LCA la specifica resta architettura: ciò che le
    specifiche di comportamento archiviate (`openspec/specs/`) già definiscono
    esce dalla specifica, a meno che non sia una decisione o un vincolo tra
-   change; resta il rimando alla spec.
+   change; resta il rimando alla spec. I file che una sessione nuova legge
+   per primi (le istruzioni del progetto, la nota di passaggio) devono dire
+   lo stesso stato: riallineali, o elenca nella revisione d'impegno ciò che
+   non spetta a te modificare. La lettura si può delegare a un revisore
+   (`deleghe.md`).
 2. **Piano delle change** (dopo LCA): ricontrolla che il piano sia coerente
    (`dopo-lca.md`);
    correggi dipendenze e assegnazioni delle voci Q e annota nel diario cosa è
    cambiato.
 3. **Rischio**: rivedi `P`, `I` e le priorità delle voci aperte. Sposta voci
-   chiuse e domande decise in `stato-archivio.md`.
+   chiuse e domande decise in `stato-archivio.md`; se `stato.md` resta oltre
+   la soglia dello script, accorcia ciò che è storia (righe delle change
+   archiviate, traguardi raggiunti), non il testo di una voce aperta.
 4. **Traguardi**: rivaluta LCO e i criteri LCA; ogni criterio non soddisfatto
    ha una voce o una domanda U.
 5. **Revisione d'impegno**: scrivi `revisioni/R<NN>.md` (modello in

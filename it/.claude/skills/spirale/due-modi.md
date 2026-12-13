@@ -13,7 +13,10 @@ inusabile.
 **Il modo leggero.**
 
 - modifiche dirette, con i test che servono, senza change né revisioni;
-- provate su un'istanza sempre accesa che la persona può usare;
+- provate su un'istanza sempre accesa che la persona può usare; prove
+  automatiche e misure non girano mai lì ma su un'istanza usa e getta, e i
+  comandi che ripuliscono o ricreano un'istanza rifiutano quella della
+  persona se non lo si chiede in modo esplicito;
 - ciclo breve con la persona: si mostra, si corregge, si rimostra;
 - un solo elenco vivo dei difetti (indicato in `progetto.md`), aggiornato a
   ogni passo, al posto di voci Q, `ESITO.md` e voci di diario per ogni
@@ -23,7 +26,9 @@ inusabile.
 
 **Il confine.** Le aree di ciascun modo le decide l'utente e stanno in
 `progetto.md`. Una modifica leggera che tocca un'area pesante (un controllo,
-un dato, una garanzia) si ferma: diventa una change o una voce Q. Il diario
+un dato, una garanzia) si ferma: diventa una change o una voce Q. Per un
+incremento che cade tutto in un'area leggera l'utente può fissare come
+punto d'arrivo una prova d'uso, al posto dei criteri di LCA. Il diario
 registra solo gli eventi che contano (una decisione, la chiusura di un
 ciclo), non ogni passo.
 

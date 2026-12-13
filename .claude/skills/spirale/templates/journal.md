@@ -1,7 +1,9 @@
 # Journal of the spiral
 
 One entry per iteration or per event, appended. Earlier entries are never
-rewritten. An event does not increment the iteration counter.
+rewritten. An event does not increment the iteration counter. An entry is a
+few lines: the detail of a run stays in `OUTCOME.md`, that of a change in
+its archived design, and the entry points to them.
 
 <!-- Format:
 ## YYYY-MM-DD · iteration N · P-NNN <question>

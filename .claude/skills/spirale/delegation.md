@@ -12,8 +12,11 @@ If the section is missing, every subagent uses the session's model.
   (step 4), writing and running the prototype (step 5), only after the
   criterion is written in `OUTCOME.md`.
 - **Stay with you**: the choice of the question, `P` and `I`, the criterion,
-  the verdict, the update of the specification, the coherence and commitment
-  reviews. The criterion review and the independent check use a model no
+  the verdict, the update of the specification, the commitment review and
+  what the coherence review changes. Its reading may go to a fresh reviewer,
+  which returns the contradictions with `file:line`: you apply what holds
+  at the spot check and list the rest in the commitment review. The
+  criterion review, the independent check and this reading use a model no
   lower than the session's: a weaker reviewer agrees more easily.
 - **Delegate only long work.** A subagent starts with no context: a C entry,
   research on a few sources, a one-script prototype you do yourself. What
@@ -25,10 +28,18 @@ If the section is missing, every subagent uses the session's model.
   date of every source, for the prototype the single command and the real
   output, not summarized. For the prototype it gets `OUTCOME.md` up to the
   criterion, which it does not change, and it does not assign the verdict.
+- **Project subagents.** When the same roles come back (reviewer, measurer,
+  an area of the product), the project defines them once
+  (`.claude/agents/`, listed in `project.md`), each with its tier and the
+  standing limits already written: git, secrets, confidentiality, spending
+  cap, ways of working, tests before a commit, what to return. The brief
+  then says only the task, and no limit is lost in a hurried brief.
 - **Spot check** before using the result: open two or three `file:line`,
   the source of the version or licence that decides the choice, and rerun
   the prototype's single command (if the run spends, read the raw output
-  and the logs instead of repeating it).
+  and the logs instead of repeating it). For delegated implementation (a
+  change, a fix) rerun the tests and the check script yourself, with no
+  other run overlapping: the subagent's summary is not evidence.
 - **Record.** In the journal the "Delegations" line gives task, tier and
   result of each one: `used` (the result held at the spot check),
   `corrected` (you fixed part of it), `redone` (discarded and redone by you

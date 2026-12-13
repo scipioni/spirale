@@ -117,7 +117,10 @@ d'impegno mostrano che le deleghe reggono.>
 | Inventario: lettura del riferimento | <economico> |
 | Ricerca su internet | <intermedio> |
 | Prototipo: scrittura ed esecuzione, a criterio scritto | <intermedio> |
-| Revisione del criterio, verifica indipendente | principale; mai inferiore |
+| Revisione del criterio, verifica indipendente, lettura della revisione di coerenza | principale; mai inferiore |
+
+<Sottoagenti del progetto, se ci sono (`.claude/agents/`): nome, ruolo,
+livello. I loro limiti di sempre sono scritti lì una volta (`deleghe.md`).>
 
 ## Modi di lavoro
 
@@ -129,6 +132,8 @@ persona prova. Togli la sezione se tutto il lavoro segue il modo pesante.>
 - Modo leggero: <aree, per esempio interfaccia, esperienza d'uso, agente>
 - Elenco vivo dei difetti: <`docs/esperienza.md`>
 - Istanza per la persona: <dove sta, come si rigenera>
+- Istanza usa e getta per prove automatiche e misure: <come si crea e si
+  toglie; quella della persona non si usa mai per queste>
 
 ## Autonomia dopo LCA
 
@@ -152,4 +157,7 @@ AAAA-MM-GG`, con la data della prima voce del diario nel formato attuale.>
 ## Passi di chiusura aggiuntivi
 
 <Ciò che va fatto a ogni iterazione prima del commit oltre a stato e diario:
-rigenerare uno schema, aggiornare un indice… Togli la sezione se non serve.>
+rigenerare uno schema, aggiornare un indice… Un passo scritto qui si paga a
+ogni iterazione: un documento derivato che non porta stato, piano né
+questioni aperte si rigenera solo quando cambia ciò che mostra. Togli la
+sezione se non serve.>

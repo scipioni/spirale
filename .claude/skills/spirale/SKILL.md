@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.8, 2026-12-11.
+Method version 1.9, 2026-12-13.
 
 Each invocation runs **one complete iteration** and leaves the repository
 consistent, so the loop can be interrupted and resumed at any time. Do not ask
@@ -384,14 +384,16 @@ in the journal.
 
 ## Multiple sessions
 
-Another session may act as director with the user and send messages to this
-one.
+Another session may act as director with the user: it sends messages to this
+one, or launches it as its subagent.
 
 - Integrate each message at the start of the next iteration, in its commit:
   new backlog entries with `P` and `I` estimated by you.
-- A **user decision relayed** by another session is recorded as a "relayed" U
-  question, with the choice adopted as provisional until the user confirms it
-  in this session.
+- A **user decision** taken in the director session is written by the
+  director itself (event in the journal, U question decided, in a commit of
+  its own) and counts as decided. One that reaches you only as a message is
+  "relayed": the choice stays provisional until the director records it or
+  the user confirms it in this session.
 - **Spending and credentials** are never authorized by message: the entry
   stays `blocked` until the user confirms here.
 - Do not touch untracked or modified files that are not yours.

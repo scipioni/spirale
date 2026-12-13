@@ -15,7 +15,14 @@ in testa a `stato.md`. Un incremento senza incertezze tecniche lo dichiara
 («nessuna voce A o B») e l'utente lo conferma: nessun traguardo è «sì» senza
 i suoi criteri. Un incremento si affina dopo l'implementazione del
 traguardo precedente; il traguardo raggiunto resta valido per ciò che copre.
-Una voce A o B di «Dopo LCA» dice nel testo prima di quale change va chiusa
+Quando un incremento si apre, ogni criterio del suo LCO e del suo LCA ha
+subito la voce o la domanda U che lo chiude, prova dall'inizio alla fine
+compresa (fatta su un prototipo prima che esistano le change
+dell'incremento, ha un limite di portata). Le sue change entrano nel piano
+al suo LCA; fino ad allora le sue condizioni di successo le portano le sue
+voci. L'incremento si chiude con il suo IOC: gli stessi criteri, limitati
+alle sue change e alle sue condizioni di successo, con la prova ripetuta
+sul prodotto. Una voce A o B di «Dopo LCA» dice nel testo prima di quale change va chiusa
 («Prima della change N»): se quella change viene archiviata con la voce
 ancora aperta, lo script di controllo dà errore.
 
@@ -51,6 +58,18 @@ OpenSpec (`openspec/`), fuori da questa skill, fin dove lo consente
   sempre, e il design della change cita l'`ESITO.md`. Anche quando la
   misura si fa sul codice della change, l'iterazione ha la sua voce nel
   diario e il suo commit, prima del commit che archivia la change.
+- **Il criterio viene prima del codice anche in una change.** Una change
+  che tocca una garanzia, un numero o un dato (le aree pesanti di
+  `progetto.md`, se dichiara i modi) scrive nel design, prima del codice,
+  il suo criterio di accettazione in punti numerati, e un sottoagente nuovo
+  lo rivede come al passo 2 di `SKILL.md`: che cosa lo farebbe passare a
+  torto. I test nuovi si eseguono prima sul codice com'era, dove devono
+  fallire. All'archiviazione il design riporta l'esito punto per punto e le
+  correzioni fatte al criterio strada facendo, con il motivo; l'evento nel
+  diario vi rimanda e non lo ricopia. Le esecuzioni che decidono un punto e
+  condividono una risorsa (una porta, un container, una GPU) vanno una dopo
+  l'altra: un fallimento nato da esecuzioni sovrapposte si ripete da solo
+  prima di contare come fallimento o di arrivare all'utente come deroga.
 - **La change della prova.** La change che porta la prova di un traguardo
   (IOC, o il LCA di un incremento) contiene solo la prova: banco, criterio,
   misure. Le correzioni al prodotto e i residui delle change precedenti

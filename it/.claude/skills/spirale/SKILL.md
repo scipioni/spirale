@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.8, 2026-12-11.
+Metodo versione 1.9, 2026-12-13.
 
 Ogni invocazione esegue **una sola iterazione** completa e lascia il repository
 coerente, così il ciclo si può interrompere e riprendere in qualunque momento.
@@ -387,13 +387,16 @@ controllo a campione, registro nel diario.
 
 ## Più sessioni
 
-Un'altra sessione può fare da regia con l'utente e mandare messaggi a questa.
+Un'altra sessione può fare da regia con l'utente: manda messaggi a questa,
+oppure la lancia come suo sottoagente.
 
 - Integra ogni messaggio all'inizio dell'iterazione successiva, nel suo commit:
   nuove voci di backlog con `P` e `I` stimati da te.
-- Una **decisione dell'utente riferita** da un'altra sessione si registra come
-  domanda U «riferita», con la scelta adottata come provvisoria finché l'utente
-  non la conferma in questa sessione.
+- Una **decisione dell'utente** presa nella sessione di regia la scrive la
+  regia stessa (evento nel diario, domanda U decisa, in un suo commit) e vale
+  come decisa. Una che ti arriva solo come messaggio è «riferita»: la scelta
+  resta provvisoria finché la regia non la registra o l'utente non la
+  conferma in questa sessione.
 - **Spese e credenziali** non si autorizzano per messaggio: la voce resta
   `bloccata` finché l'utente non conferma qui.
 - Non toccare i file non tracciati o modificati che non sono tuoi.

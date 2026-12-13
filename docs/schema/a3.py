@@ -37,7 +37,7 @@ T = {
   rows=[("Plan", "ordered list of changes in `state.md`: each row says which D, Q and success conditions it covers; a D that no change covers is architecture that will not be built. Kept coherent at every review and before each proposal; the person confirms it. The agent's autonomy after LCA is set in `project.md`."),
         ("Proposal", "cites the D, P and Q it implements and its row in the plan; does not reopen proven choices; lists the U questions it leaves open and the provisional choices it adopts"),
         ("Specs", "requirements and scenarios a test can check: they describe a behavior, they do not choose the architecture"),
-        ("Design", "takes the choices from the specification and the `OUTCOME.md` files, cited; a choice that binds other changes becomes a D row; a C entry may close here, a B entry only with evidence"),
+        ("Design", "takes the choices from the specification and the `OUTCOME.md` files, cited; a choice that binds other changes becomes a D row; a C entry may close here, a B entry only with evidence; on guarantees, numbers or data: criterion here before the code, reviewed"),
         ("Code", "written from the specs, not copied from prototypes: prototypes are evidence, not foundations"),
         ("Archive", "every cited D is compared with the code and corrected where they differ; unfinished tasks are completed or handed to a named change; closed entries move to `state-archive.md`; the counter of archived changes grows by one; an event in the journal")],
   blocks=[
@@ -67,7 +67,7 @@ T = {
      "the person's confirmation"]),
    ("+", "After LCA", "Entries, accepted risks, increments", "ul",
     ["**New entry**: it states which P, D or P-NNN it touches. If it contradicts none it goes in “After LCA” and does not block; A and B entries name the change before which they must close. If it contradicts one: LCA reopened, or an increment.",
-     "**Increment**: a feature that changes principles or proven decisions, with its own LCO and LCA, same five criteria, same loop.",
+     "**Increment**: a feature that changes principles or proven decisions, with its own LCO, LCA and IOC, same criteria, same loop; every criterion has its entry from the start.",
      "**Accepted risk**: a row in `state.md`, written only after the person has answered."]),
   ],
   cards=[
@@ -167,7 +167,7 @@ T = {
   rows=[("Piano", "elenco ordinato delle change in `stato.md`: ogni riga dice quali D, Q e condizioni di successo copre; una D non coperta è architettura che non verrà costruita. Coerente a ogni revisione e prima di ogni proposta; lo conferma la persona. L'autonomia dell'agente dopo LCA sta in `progetto.md`."),
         ("Proposta", "cita le D, i P e le Q che implementa e la sua riga nel piano; non riapre scelte già provate; elenca le domande U che lascia aperte e le scelte provvisorie che adotta"),
         ("Specifiche", "requisiti e scenari che un test può verificare: descrivono un comportamento, non scelgono l'architettura"),
-        ("Design", "riprende le scelte dalla specifica e dagli `ESITO.md`, citandoli; una scelta che vincola altre change diventa una riga D; una voce C può chiudersi qui, una B solo con un'evidenza"),
+        ("Design", "riprende le scelte dalla specifica e dagli `ESITO.md`, citandoli; una scelta che vincola altre change diventa una riga D; una voce C può chiudersi qui, una B solo con un'evidenza; su garanzie, numeri o dati: criterio qui prima del codice, rivisto"),
         ("Codice", "scritto dalle specifiche, non copiato dai prototipi: i prototipi sono evidenze, non fondamenta"),
         ("Archivio", "ogni D citata si confronta con il codice e si corregge dove differisce; i task non completati si completano o passano a una change nominata; le voci chiuse vanno in `stato-archivio.md`; il contatore delle change archiviate cresce di uno; un evento nel diario")],
   blocks=[
@@ -197,7 +197,7 @@ T = {
      "la conferma della persona"]),
    ("+", "Dopo LCA", "Voci, rischi accettati, incrementi", "ul",
     ["**Voce nuova**: dichiara quali P, D o P-NNN tocca. Se non ne contraddice nessuna va in «Dopo LCA» e non blocca; le voci A e B dicono prima di quale change vanno chiuse. Se ne contraddice una: LCA riaperto, o un incremento.",
-     "**Incremento**: una funzione che cambia principi o decisioni provate, con il suo LCO e il suo LCA, stessi cinque criteri, stesso ciclo.",
+     "**Incremento**: una funzione che cambia principi o decisioni provate, con i suoi LCO, LCA e IOC, stessi criteri, stesso ciclo; ogni criterio ha la sua voce dall'inizio.",
      "**Rischio accettato**: una riga in `stato.md`, scritta dopo la risposta della persona."]),
   ],
   cards=[

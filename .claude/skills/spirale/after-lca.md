@@ -62,7 +62,11 @@ allows. The two sides meet in `state.md`:
   touches a guarantee, a number or data (the heavy areas of `project.md`,
   if it declares the modes) writes its acceptance criterion in the design
   before the code, in numbered points, and a fresh subagent reviews it as
-  in step 2 of `SKILL.md`: what would make it pass wrongly. The new tests
+  in step 2 of `SKILL.md`: what would make it pass wrongly. The criterion
+  covers only what the change can break: measurable points on the
+  guarantees it touches, not a second specification of the change (the
+  behavior is in its specs). As a guide it stays within about 40 lines;
+  beyond that the design says why. The new tests
   are first run on the code as it was, where they must fail. On archiving,
   the design records the outcome point by point and the corrections made
   to the criterion along the way, with the reason; the journal event points

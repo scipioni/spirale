@@ -63,7 +63,11 @@ OpenSpec (`openspec/`), fuori da questa skill, fin dove lo consente
   `progetto.md`, se dichiara i modi) scrive nel design, prima del codice,
   il suo criterio di accettazione in punti numerati, e un sottoagente nuovo
   lo rivede come al passo 2 di `SKILL.md`: che cosa lo farebbe passare a
-  torto. I test nuovi si eseguono prima sul codice com'era, dove devono
+  torto. Il criterio copre solo ciò che la change può rompere: punti
+  misurabili sulle garanzie che tocca, non una seconda specifica della
+  change (il comportamento sta nelle sue specifiche). Come misura
+  indicativa sta in circa 40 righe; oltre, il design dice perché. I test
+  nuovi si eseguono prima sul codice com'era, dove devono
   fallire. All'archiviazione il design riporta l'esito punto per punto e le
   correzioni fatte al criterio strada facendo, con il motivo; l'evento nel
   diario vi rimanda e non lo ricopia. Le esecuzioni che decidono un punto e

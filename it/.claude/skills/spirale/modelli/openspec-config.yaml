@@ -32,6 +32,7 @@ rules:
     - "Una Open Question che cambia cosa si costruisce non si chiude a tavolino: diventa una voce Q in «Dopo LCA» e si risolve con una iterazione /spirale; il design ne cita l'esito"
     - "Segnalare ogni scelta che vincola altre change come nuova decisione D da registrare nella specifica, nominando la change che ne dipende; ciò che vincola una sola change resta nel design o nelle specifiche di comportamento"
     - "Una change che tocca una garanzia, un numero o un dato scrive il suo criterio di accettazione in punti numerati prima del codice, e un sottoagente nuovo lo rivede prima del codice (che cosa lo farebbe passare a torto); i test nuovi si eseguono prima sul codice com'era, dove devono fallire"
+    - "Il criterio di accettazione copre solo ciò che la change può rompere (punti misurabili sulle garanzie che tocca), non è una seconda specifica: circa 40 righe come misura indicativa, oltre il design dice perché"
   tasks:
     - "Nella sezione «Workflow follow-up»: aggiornare piano delle change e voci Q in stato.md, registrare le nuove D, correggere la specifica dove il codice se n'è discostato"
 

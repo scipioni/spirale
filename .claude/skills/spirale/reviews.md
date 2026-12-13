@@ -21,9 +21,10 @@ At the cadence of step 1 of `SKILL.md`, instead of a question:
    changed.
 3. **Risk**: revise `P`, `I` and the priorities of open entries. Move
    closed entries and decided questions to `state-archive.md`; if
-   `state.md` is still over the script's threshold, shorten what is
-   history (rows of archived changes, milestones reached), not the text of
-   an open entry.
+   the script still warns (its threshold counts only what can be shortened,
+   not the rows of open entries, of open questions and of changes not yet
+   archived), shorten what is history (rows of archived changes, milestones
+   reached), not the text of an open entry.
 4. **Milestones**: reassess LCO and the LCA criteria; every unmet criterion
    has an entry or a U question.
 5. **Commitment review**: write `reviews/R<NN>.md` (template in

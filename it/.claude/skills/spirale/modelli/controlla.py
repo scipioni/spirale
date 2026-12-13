@@ -24,7 +24,9 @@ non viene prima, change archiviata che dipende da una non archiviata, voce Q ape
 archiviate, voce aperta con il cancello su una change archiviata o inesistente, cartella di una change
 presente ma «da fare» nel piano, stato sconosciuto).
 Avvisi: ciò che non si riesce a leggere, change non archiviata con più di cinque voci Q aperte,
-stato.md oltre 40 KB (con le due sezioni più grandi) o con voci chiuse e domande decise da archiviare, voci di diario né iterazione né
+stato.md con più di 25 KB di testo che si può accorciare (storia, voci chiuse, domande decise, testi di contorno:
+le righe delle voci non chiuse, delle domande non decise e delle change non archiviate non contano; con le due
+sezioni più grandi) o con voci chiuse e domande decise da archiviare, voci di diario né iterazione né
 evento, revisione di coerenza dovuta alla terza change archiviata o superata per numero di iterazioni, voce A
 aperta senza cancello, change «in corso» senza cartella o archiviata con task da completare, più revisioni
 d'impegno in attesa, voci aperte in stato-archivio.md.
@@ -40,7 +42,7 @@ STATI_Q = ("non conclusa", "in corso", "aperta", "chiusa", "bloccata", "rinviata
 Q_APERTE = ("aperta", "in corso", "bloccata", "non conclusa")
 Q_TRACCIATE = Q_APERTE + ("rinviata",)  # una voce rinviata con il motivo tiene traccia dell'incertezza
 STATI_CHANGE = ("da fare", "in corso", "archiviata", "rinviata")
-STATO_MAX = 40_000  # byte di stato.md oltre i quali le voci chiuse e le domande decise vanno archiviate
+STATO_MAX = 25_000  # byte di ciò che in stato.md si può accorciare (le righe di voci aperte, domande aperte e piano non contano)
 CHIUSE_MAX = 30  # righe Q chiuse che possono restare in stato.md
 U_DECISE_MAX = 10  # domande U decise che possono restare in stato.md
 REVISIONE_CHANGE = 3  # change archiviate dall'ultima revisione di coerenza che la rendono dovuta
@@ -243,13 +245,39 @@ def controlla_rischi(stato: str) -> set[str]:
     return citati
 
 
+def accorciabile(stato: str) -> str:
+    """stato.md senza le righe che non si accorciano mai per stare sotto la soglia: voci Q non chiuse, domande U
+    non decise, righe del piano delle change non archiviate. Resta ciò che è storia, voci chiuse, domande decise
+    e testi di contorno."""
+    out, piano = [], False
+    for riga in stato.splitlines():
+        if riga.startswith("## "):
+            piano = riga[3:].strip().lower().startswith("implementazione")
+        elif riga.lstrip().startswith("|"):
+            cs = celle(riga)
+            if re.match(r"\|\s*\**Q\d+\**\s*\|", riga):
+                if stato_q(cs) != "chiusa":
+                    continue
+            elif re.match(r"\|\s*\**U\d+", riga):
+                if not re.search(r"\bdeci[ds]", riga, re.I):
+                    continue
+            elif (piano and re.fullmatch(r"[A-Za-z]?\d+", pulisci(cs[0]))
+                  and not any(pulisci(c).lower().startswith("archiviat") for c in cs[2:])):
+                continue
+        out.append(riga)
+    return "\n".join(out)
+
+
 def controlla_backlog(stato: str, archivio: str | None) -> dict[str, str]:
     q = voci_q(stato)
-    kb = len(stato.encode("utf-8")) / 1000
+    corto = accorciabile(stato)
+    totale, kb = len(stato.encode("utf-8")) / 1000, len(corto.encode("utf-8")) / 1000
     if kb > STATO_MAX / 1000:
-        pesi = sorted(((len(b.encode("utf-8")), h) for h, b in sezioni(stato).items() if h), reverse=True)[:2]
+        pesi = sorted(((len(b.encode("utf-8")), h) for h, b in sezioni(corto).items() if h), reverse=True)[:2]
         maggiori = ", ".join(f"«{h}» {n / 1000:.0f} KB" for n, h in pesi)
-        avvisi.append(f"stato.md: {kb:.0f} KB oltre {STATO_MAX // 1000} (sezioni più grandi: {maggiori}): le voci chiuse e "
+        avvisi.append(f"stato.md: {kb:.0f} KB di testo che si può accorciare, oltre {STATO_MAX // 1000} (il file ne ha "
+                      f"{totale:.0f}: le righe delle voci non chiuse, delle domande non decise e delle change non "
+                      f"archiviate non contano; sezioni più grandi: {maggiori}): le voci chiuse e "
                       f"le domande decise passano in stato-archivio.md, poi ciò che è storia (righe delle change "
                       f"archiviate, traguardi raggiunti); il testo di una voce aperta non si accorcia")
     chiuse = sorted((k for k, s in q.items() if s == "chiusa"), key=num)

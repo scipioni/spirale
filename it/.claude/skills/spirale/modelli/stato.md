@@ -31,10 +31,13 @@ entrambi da 1 a 3). Priorità: A se blocca altre voci o un criterio LCA, oppure 
 `RE ≤ 2`. Una riga dice la questione, che cosa tocca e il suo cancello; alla chiusura l'esito è una frase con il rimando a `ESITO.md`: la storia della voce sta nel diario.
 A ogni revisione di coerenza, e dopo LCA a ogni archiviazione di una change,
 le voci chiuse e le domande decise passano in `stato-archivio.md`, con le
-stesse tabelle. Se il file resta oltre la soglia dello script di controllo
-si accorcia ciò che è storia (la riga di una change archiviata tiene nome,
-che cosa copre, dipendenze e stato; un traguardo raggiunto tiene data e
-rimando; il testo completo va nell'archivio), mai il testo di una voce aperta.
+stesse tabelle. La soglia dello script di controllo conta solo ciò che si
+può accorciare: storia, voci chiuse, domande decise e testi di contorno,
+non le righe delle voci aperte, delle domande aperte e delle change non
+ancora archiviate. Oltre la soglia si accorcia ciò che è storia (la riga di
+una change archiviata tiene nome, che cosa copre, dipendenze e stato; un
+traguardo raggiunto tiene data e rimando; il testo completo va
+nell'archivio), mai il testo di una voce aperta.
 
 | # | Questione | Tipo | P | I | RE | Pri. | Dipende da | Stato | Esito |
 |---|---|---|---|---|---|---|---|---|---|

@@ -24,8 +24,10 @@ last one); incoherent change plan (D neither covered nor deferred, D or Q that d
 change that does not come earlier, archived change that depends on one not archived, open Q entry assigned
 only to archived changes, open entry whose gate is an archived or unknown change, folder of a change present
 but "to do" in the plan, unknown status).
-Warnings: what cannot be read, a change not yet archived with more than five open Q entries, state.md over 40 KB (with its
-two largest sections) or with closed entries and decided questions to archive, journal entries that are neither iteration nor event,
+Warnings: what cannot be read, a change not yet archived with more than five open Q entries, state.md with more than 25 KB of
+text that can be shortened (history, closed entries, decided questions, surrounding text: the rows of entries not
+closed, of questions not decided and of changes not archived do not count; with its two largest sections) or with
+closed entries and decided questions to archive, journal entries that are neither iteration nor event,
 coherence review due at the third archived change or overdue by iteration count, open A entry without a gate,
 change "in progress" without its folder or archived with tasks to complete, more than one pending commitment
 review, open entries in state-archive.md.
@@ -41,7 +43,7 @@ Q_STATUSES = ("unresolved", "in progress", "open", "closed", "blocked", "deferre
 Q_OPEN = ("open", "in progress", "blocked", "unresolved")
 Q_TRACKED = Q_OPEN + ("deferred",)  # an entry deferred with the reason keeps track of the uncertainty
 CHANGE_STATUSES = ("to do", "in progress", "archived", "deferred")
-STATE_MAX = 40_000  # bytes of state.md beyond which closed entries and decided questions go to the archive
+STATE_MAX = 25_000  # bytes of what can be shortened in state.md (the rows of open entries, open questions and plan do not count)
 CLOSED_MAX = 30  # closed Q rows that may stay in state.md
 DECIDED_MAX = 10  # decided U questions that may stay in state.md
 REVIEW_CHANGES = 3  # changes archived since the last coherence review that make it due
@@ -244,13 +246,39 @@ def check_risks(state: str) -> set[str]:
     return cited
 
 
+def shortenable(state: str) -> str:
+    """state.md without the rows that are never shortened to stay under the threshold: Q entries not closed,
+    U questions not decided, plan rows of changes not archived. What is left is history, closed entries,
+    decided questions and the surrounding text."""
+    out, plan = [], False
+    for line in state.splitlines():
+        if line.startswith("## "):
+            plan = line[3:].strip().lower().startswith("implementation")
+        elif line.lstrip().startswith("|"):
+            cs = cells(line)
+            if re.match(r"\|\s*\**Q\d+\**\s*\|", line):
+                if q_status(cs) != "closed":
+                    continue
+            elif re.match(r"\|\s*\**U\d+", line):
+                if not re.search(r"\bdecided\b", line, re.I):
+                    continue
+            elif (plan and re.fullmatch(r"[A-Za-z]?\d+", clean(cs[0]))
+                  and not any(clean(c).lower().startswith("archived") for c in cs[2:])):
+                continue
+        out.append(line)
+    return "\n".join(out)
+
+
 def check_backlog(state: str, archive: str | None) -> dict[str, str]:
     q = q_entries(state)
-    kb = len(state.encode("utf-8")) / 1000
+    short = shortenable(state)
+    total, kb = len(state.encode("utf-8")) / 1000, len(short.encode("utf-8")) / 1000
     if kb > STATE_MAX / 1000:
-        sizes = sorted(((len(b.encode("utf-8")), h) for h, b in sections(state).items() if h), reverse=True)[:2]
+        sizes = sorted(((len(b.encode("utf-8")), h) for h, b in sections(short).items() if h), reverse=True)[:2]
         largest = ", ".join(f'"{h}" {n / 1000:.0f} KB' for n, h in sizes)
-        warnings.append(f"state.md: {kb:.0f} KB over {STATE_MAX // 1000} (largest sections: {largest}): closed entries and "
+        warnings.append(f"state.md: {kb:.0f} KB of text that can be shortened, over {STATE_MAX // 1000} (the file has "
+                        f"{total:.0f} KB: the rows of entries not closed, of questions not decided and of changes not "
+                        f"archived do not count; largest sections: {largest}): closed entries and "
                         f"decided questions go to state-archive.md, then what is history (rows of archived changes, "
                         f"milestones reached); the text of an open entry is not shortened")
     closed = sorted((k for k, s in q.items() if s == "closed"), key=num)

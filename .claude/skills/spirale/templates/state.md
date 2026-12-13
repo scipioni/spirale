@@ -34,10 +34,13 @@ A row gives the question, what it touches and its gate; on closing, the
 result is one sentence pointing to `OUTCOME.md`: the history of the entry
 stays in the journal. At every coherence review, and after LCA at every archived
 change, closed entries and decided questions move to `state-archive.md`, with
-the same tables. If the file is still over the check script's threshold,
-what is history gets shorter (the row of an archived change keeps name,
-what it covers, dependencies and status; a milestone reached keeps date and
-pointer; the full text goes to the archive), never the text of an open entry.
+the same tables. The check script's threshold counts only what can be
+shortened: history, closed entries, decided questions and the surrounding
+text, not the rows of open entries, of open questions and of changes not
+yet archived. Over the threshold, what is history gets shorter (the row of
+an archived change keeps name, what it covers, dependencies and status; a
+milestone reached keeps date and pointer; the full text goes to the
+archive), never the text of an open entry.
 
 | # | Question | Type | P | I | RE | Pri. | Depends on | Status | Result |
 |---|---|---|---|---|---|---|---|---|---|

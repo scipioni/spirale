@@ -9,10 +9,13 @@ numbers and sizes only, prints no text of the sessions and writes nothing.
 Standard library only (Python 3.10+). Run it from the project root, at a commitment review:
 
     python3 .claude/skills/spirale/templates/session-cost.py [--root DIR] [--transcripts DIR]
-        [--from YYYY-MM-DD] [--to YYYY-MM-DD]
+        [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--opencode [DB]]
 
 Without --transcripts it looks in ~/.claude/projects/ for the folder of the project root (the path with every
-character that is not a letter or a digit replaced by "-"). Days are those of the timestamps, in UTC. An
+character that is not a letter or a digit replaced by "-"). With --opencode it reads instead the database where
+opencode keeps its sessions (default ~/.local/share/opencode/opencode.db, opened read-only): the sessions whose
+folder is the root or below it, a child session counted as a subagent, the "task" and "subagent" tools as
+delegations. Days are those of the timestamps, in UTC. An
 answer written more than once in a transcript (streaming, a resumed session) is counted once. "Read" is the
 tokens of the context read back from the cache at every step, "written" those put in the cache, "output"
 those the model wrote; the input outside the cache is added to "written". The subagent share is on the tokens
@@ -21,12 +24,16 @@ read. Exit 1 if no transcript is found: the measure is missing, not zero.
 import argparse
 import json
 import re
+import sqlite3
 import statistics
 import sys
 from collections import defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 DELEGATION_TOOLS = ("Agent", "Task")
+OPENCODE_DELEGATION_TOOLS = ("task", "subagent")  # "task" up to opencode 1.x, "subagent" in the V2 runner
+OPENCODE_DB = Path.home() / ".local" / "share" / "opencode" / "opencode.db"
 
 
 def folder_of(root: Path) -> Path:
@@ -76,6 +83,57 @@ def measure(files: list[Path], start: str, end: str) -> tuple[dict, dict, list[i
     return days, sub, briefs, agents
 
 
+def measure_opencode(db: Path, root: Path, start: str, end: str) -> tuple[dict, dict, list[int], int]:
+    """The same measures from the opencode database: one request per answer of the model that carries tokens."""
+    days: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    sub: dict[str, int] = defaultdict(int)
+    briefs: list[int] = []
+    children: set[str] = set()
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        sessions = {sid: parent is not None for sid, parent, folder in
+                    con.execute("SELECT id, parent_id, directory FROM session")
+                    if folder == str(root) or str(folder).startswith(str(root) + "/")}
+
+        def day_of(ms) -> str:
+            return datetime.fromtimestamp((ms or 0) / 1000, timezone.utc).strftime("%Y-%m-%d")
+
+        for sid, created, data in con.execute("SELECT session_id, time_created, data FROM message"):
+            if sid not in sessions:
+                continue
+            try:
+                msg = json.loads(data)
+            except ValueError:
+                continue
+            tokens = msg.get("tokens") if isinstance(msg, dict) and msg.get("role") == "assistant" else None
+            if not isinstance(tokens, dict):
+                continue
+            cache = tokens.get("cache") or {}
+            got = dict(read=cache.get("read") or 0, written=(cache.get("write") or 0) + (tokens.get("input") or 0),
+                       output=(tokens.get("output") or 0) + (tokens.get("reasoning") or 0), requests=1)
+            day = day_of((msg.get("time") or {}).get("created") or created)
+            if not any(got[k] for k in ("read", "written", "output")) or (start and day < start) or (end and day > end):
+                continue
+            for k, v in got.items():
+                days[day][k] += v
+                if sessions[sid]:
+                    sub[k] += v
+            if sessions[sid]:
+                children.add(sid)
+        for sid, created, data in con.execute("SELECT session_id, time_created, data FROM part"):
+            if sid not in sessions or not (start <= day_of(created) and (not end or day_of(created) <= end)):
+                continue
+            try:
+                part = json.loads(data)
+            except ValueError:
+                continue
+            if isinstance(part, dict) and part.get("type") == "tool" and part.get("tool") in OPENCODE_DELEGATION_TOOLS:
+                briefs.append(len(str(((part.get("state") or {}).get("input") or {}).get("prompt", ""))))
+    finally:
+        con.close()
+    return days, sub, briefs, len(children)
+
+
 def m(n: float) -> str:
     return f"{n / 1e6:.1f}M"
 
@@ -86,15 +144,31 @@ def main() -> int:
     ap.add_argument("--transcripts", default=None, help="folder of the transcripts (default: the one of the root in ~/.claude/projects)")
     ap.add_argument("--from", dest="start", default="", metavar="YYYY-MM-DD", help="first day to count")
     ap.add_argument("--to", dest="end", default="", metavar="YYYY-MM-DD", help="last day to count")
+    ap.add_argument("--opencode", nargs="?", const=str(OPENCODE_DB), default=None, metavar="DB",
+                    help=f"read the sessions of opencode from its database (default: {OPENCODE_DB})")
     a = ap.parse_args()
-    folder = Path(a.transcripts) if a.transcripts else folder_of(Path(a.root).resolve())
-    files = sorted(folder.rglob("*.jsonl")) if folder.is_dir() else []
-    days, sub, briefs, agents = measure(files, a.start, a.end)
+    root = Path(a.root).resolve()
+    if a.opencode is not None:
+        folder = Path(a.opencode)
+        if not folder.is_file():
+            print(f"ERROR: no opencode database in {folder}: the measure is missing")
+            return 1
+        try:
+            days, sub, briefs, agents = measure_opencode(folder, root, a.start, a.end)
+        except sqlite3.Error as e:
+            print(f"ERROR: the opencode database {folder} cannot be read ({e}): the measure is missing")
+            return 1
+        where = f"opencode sessions: {folder}, folder {root}"
+    else:
+        folder = Path(a.transcripts) if a.transcripts else folder_of(root)
+        files = sorted(folder.rglob("*.jsonl")) if folder.is_dir() else []
+        days, sub, briefs, agents = measure(files, a.start, a.end)
+        where = f"transcripts: {folder} ({len(files)} files)"
     if not days:
-        print(f"ERROR: no transcript with token usage in {folder}: the measure is missing")
+        print(f"ERROR: no session with token usage in {folder}: the measure is missing")
         return 1
     total: dict[str, int] = defaultdict(int)
-    print(f"transcripts: {folder} ({len(files)} files)")
+    print(where)
     print(f"{'day':<12}{'requests':>9}{'written':>10}{'read':>10}{'output':>9}")
     for day in sorted(days):
         d = days[day]

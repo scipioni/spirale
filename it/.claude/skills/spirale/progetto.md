@@ -108,6 +108,45 @@ Le autorizzazioni valgono come registrate in `stato.md`; qui c'è il modo d'uso.
 - **Locale**: <modello ed endpoint>. Utile anche come revisore di un'altra
   famiglia nella verifica indipendente.
 
+## Harness
+
+<Quale agente esegue la skill, e come fa ciò che la skill chiede senza
+nominare uno strumento: fermare il ciclo, gli strumenti web, i sottoagenti e
+il loro modello, il corredo della nota di passaggio, il costo delle sessioni.
+Tieni il blocco del tuo harness e cancella l'altro.>
+
+**Claude Code**
+
+- Ciclo: `/loop /spirale`; per fermarlo, `ScheduleWakeup` con `stop: true`.
+- Web: `WebSearch` e `WebFetch`, caricati con ToolSearch se sono differiti.
+- Sottoagenti: lo strumento Agent, `Explore` per leggere codice,
+  `general-purpose` per le ricerche; il modello nel suo parametro `model`
+  (livelli in «Modelli per compito»); i sottoagenti del progetto in
+  `.claude/agents/`; il numero di passi di una lettura si scrive nella
+  consegna.
+- Nota di passaggio: `.claude/commands/handoff.md` e l'hook SessionStart
+  `.claude/hooks/handoff-start.sh` collegato in `.claude/settings.json`.
+- Costo delle sessioni: `modelli/costo-sessioni.py` (trascrizioni in
+  `~/.claude/projects/`).
+
+**opencode**
+
+- Ciclo: opencode non ne ha uno; `modelli/opencode/ciclo.sh` esegue
+  un'iterazione per sessione (`opencode run`) finché `controlla.py --contesto`
+  esce con 3 o un'iterazione chiude con una riga `STOP: <motivo>`. Per
+  fermarti, chiudi la risposta con quella riga.
+- Web: `webfetch`, e uno strumento di ricerca se un plugin lo fornisce;
+  sempre caricati.
+- Sottoagenti: lo strumento `task` (`subagent` nel motore V2), `explore`
+  per leggere codice, `general` per le ricerche. Un livello è un agente
+  definito una volta in `.opencode/agents/` (modelli in
+  `modelli/opencode/agents/`) con il suo `model` e i suoi `steps`: il
+  livello si sceglie nominando l'agente, e il limite di passi sta nella sua
+  definizione. Anche i sottoagenti del progetto vanno in `.opencode/agents/`.
+- Nota di passaggio: `.opencode/commands/handoff.md` e il plugin
+  `.opencode/plugins/handoff-start.ts`, che esegue lo stesso script dell'hook.
+- Costo delle sessioni: `modelli/costo-sessioni.py --opencode`.
+
 ## Modelli per compito
 
 <Facoltativa. Quale modello fa i lavori che la skill può delegare («Deleghe e
@@ -115,11 +154,11 @@ livelli di modello»). Senza questa sezione ogni sottoagente usa il modello
 della sessione. Si parte prudenti e si abbassa un livello quando le revisioni
 d'impegno mostrano che le deleghe reggono.>
 
-| Livello | Modello (parametro `model` dello strumento Agent) |
+| Livello | Modello (come si passa: «Harness») |
 |---|---|
 | economico | <haiku> |
 | intermedio | <sonnet> |
-| principale | quello della sessione: nessun parametro |
+| principale | quello della sessione |
 
 | Compito | Livello |
 |---|---|
@@ -128,8 +167,8 @@ d'impegno mostrano che le deleghe reggono.>
 | Prototipo: scrittura ed esecuzione, a criterio scritto | <intermedio> |
 | Revisione del criterio, verifica indipendente, lettura della revisione di coerenza | principale; mai inferiore |
 
-<Sottoagenti del progetto, se ci sono (`.claude/agents/`): nome, ruolo,
-livello. I loro limiti di sempre sono scritti lì una volta (`deleghe.md`).>
+<Sottoagenti del progetto, se ci sono (nella cartella degli agenti
+dell'harness): nome, ruolo, livello. I loro limiti di sempre sono scritti lì una volta (`deleghe.md`).>
 
 ## Modi di lavoro
 

@@ -25,7 +25,7 @@
 
 ## Backlog
 
-Statuses: `open`, `in progress`, `closed`, `blocked`, `unresolved`.
+Statuses: `open`, `in progress`, `closed`, `blocked`, `unresolved`, `deferred`.
 `RE = P × I` (P probability that the hypothesis is false, I impact on the
 specification, both from 1 to 3). Priority: A if it blocks other entries or an
 LCA criterion, or `RE ≥ 6`; B if `RE` is 3–4; C if `RE ≤ 2`.

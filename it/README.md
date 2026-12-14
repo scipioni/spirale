@@ -6,7 +6,7 @@ Un metodo per costruire la specifica di un progetto con un agente, verificando o
 
 *Il metodo in una pagina: [PDF A4](docs/spirale.pdf) · [SVG](docs/spirale.svg) · con più dettaglio: [PDF A3](docs/spirale-a3.pdf) · [English](../README.md)*
 
-La procedura operativa è una skill per Claude Code, in `it/.claude/skills/spirale/` (versione italiana; quella inglese è in `.claude/skills/spirale/`): si copia nel proprio progetto, si compila `progetto.md` e si lancia con `/loop /spirale`. Vedi [Avvio su un nuovo progetto](#avvio-su-un-nuovo-progetto).
+La procedura operativa è una skill per Claude Code, in `it/.claude/skills/spirale/` (versione italiana; quella inglese è in `.claude/skills/spirale/`): si copia nel proprio progetto, si compila `progetto.md` e si lancia con `/loop /spirale`. Gira anche in opencode, che legge la stessa cartella: la sezione «Harness» di `progetto.md` dice come ciascun agente ferma il ciclo, lancia i sottoagenti e carica la nota di passaggio. Vedi [Avvio su un nuovo progetto](#avvio-su-un-nuovo-progetto).
 
 ## In sintesi
 
@@ -80,27 +80,26 @@ Tutto lo stato del metodo vive in file versionati nel repository: nessuna memori
 | `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti) con le sue quattro parti lette solo quando servono (`dopo-lca.md`, `revisioni.md`, `deleghe.md`, `due-modi.md`), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` (con `controlla.py`, lo script di controllo, `archivia-diario.py` e `costo-sessioni.py`) | la persona; evolve con le lezioni |
 | `HANDOFF.md` | nota di passaggio tra sessioni; per traguardi, backlog e domande rimanda a `stato.md` | l'agente, quando il ciclo si ferma |
 
-Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, semi di verifica contro il registro dei semi e un seme riusato tra prove o generatori, `stato.md` che cresce (dice le sezioni più grandi), `diario.md` o una voce del diario oltre il suo tetto, uscite grezze versionate oltre 500 KB e, dopo LCA, il piano delle change, le condizioni di successo nella change che le misura, le change archiviate dall'ultima revisione di coerenza e i cancelli delle voci aperte. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza. Il diario si legge su `diario.md` e sui suoi file per mese insieme. Con `--contesto` lo stesso script stampa ciò che serve per cominciare un'iterazione (contatori, voci aperte per priorità, change non archiviate, ultime voci del diario) o, dati alcuni ID, ogni riga che li cita con `file:riga`: la procedura legge per ID e non apre nessun archivio per intero. In questo repository lo script ha i suoi test (`python3 tests/test_check.py`): un progetto minimo su cui deve passare e varianti rotte su cui deve fallire, in entrambe le lingue; una regola nuova nello script arriva con il suo caso.
+Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, semi di verifica contro il registro dei semi e un seme riusato tra prove o generatori, `stato.md` che cresce (dice le sezioni più grandi), `diario.md` o una voce del diario oltre il suo tetto, uscite grezze versionate oltre 500 KB e, dopo LCA, il piano delle change, le condizioni di successo nella change che le misura, le change archiviate dall'ultima revisione di coerenza e i cancelli delle voci aperte. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza. Il diario si legge su `diario.md` e sui suoi file per mese insieme. Con `--contesto` lo stesso script stampa ciò che serve per cominciare un'iterazione (contatori, voci aperte per priorità, change non archiviate, ultime voci del diario) o, dati alcuni ID, ogni riga che li cita con `file:riga`: la procedura legge per ID e non apre nessun archivio per intero. Quando i file mostrano un motivo per fermare il ciclo (criteri LCA 1–4 soddisfatti, nulla di aperto e nessuna change da costruire, tre iterazioni senza progressi, una revisione d'impegno dovuta mentre aspetta la «proposta LCA»), `--contesto` chiude con una riga `STOP:` ed esce con 3: l'harness la traduce nel suo modo di fermarsi, e un ciclo esterno legge il codice d'uscita. In questo repository lo script ha i suoi test (`python3 tests/test_check.py`): un progetto minimo su cui deve passare e varianti rotte su cui deve fallire, in entrambe le lingue; una regola nuova nello script arriva con il suo caso.
 
 ## Il ciclo di un'iterazione
 
 ```mermaid
 flowchart TD
-  A["1 · Avvio<br/>legge progetto, stato, diario; integra i messaggi"] --> B["2 · Scelta<br/>la voce aperta a rischio più alto"]
+  A["0 · Avvio<br/>legge progetto, stato, diario; integra i messaggi"] --> B["1 · Scelta<br/>la voce aperta a rischio più alto"]
   B -- "ogni 5 iterazioni;<br/>dopo LCA alla terza change archiviata" --> R["Revisione di coerenza<br/>semplifica, rivede rischi e traguardi,<br/>scrive la revisione d'impegno"]
-  B --> C["3 · Criterio<br/>domanda, ipotesi, soglia di successo"]
-  C --> D["4 · Lavoro<br/>inventario, ricerca, prototipo o differenziale"]
-  D --> E["5 · Verdetto<br/>contro il criterio; verifica indipendente se pesa"]
-  E --> F["6 · Specifica<br/>marcatori, decisioni D, nuove questioni"]
-  F --> G["7 · Chiusura<br/>stato, diario, un solo commit"]
-  R --> G
-  G --> H{"Arresto?"}
+  B --> C["2 · Tipo e criterio<br/>tipo di lavoro; domanda, ipotesi, soglia di successo"]
+  C --> D["3–5 · Lavoro<br/>riferimento, ricerca su internet, prototipo"]
+  D --> E["6 · Verdetto<br/>contro il criterio; verifica indipendente se pesa"]
+  E --> F["7 · Specifica e chiusura<br/>marcatori, decisioni D, nuove questioni;<br/>stato, diario, un solo commit"]
+  R --> F
+  F --> H{"Arresto?"}
   H -- "no" --> A
   H -- "traguardo LCA" --> S["Proposta di passare all'implementazione"]
   H -- "serve la persona" --> T["Domande e revisione da confermare"]
 ```
 
-Ogni invocazione esegue una sola iterazione e lascia il repository coerente. Il passo 6 è quello che conta: un'iterazione che non cambia la specifica non ha prodotto nulla.
+Ogni invocazione esegue una sola iterazione e lascia il repository coerente. Il passo 7, l'aggiornamento della specifica, è quello che conta: un'iterazione che non cambia la specifica non ha prodotto nulla.
 
 ## Rischio e priorità
 
@@ -302,6 +301,10 @@ $EDITOR .claude/skills/spirale/progetto.md
 git switch -c affinamento
 claude            # poi: /spirale           (una iterazione)
                   #  oppure: /loop /spirale   (ciclo autonomo)
+# con opencode invece: gli agenti dei livelli e il corredo, poi il ciclo esterno
+mkdir -p .opencode/agents && cp ../spirale/it/.claude/skills/spirale/modelli/opencode/agents/*.md .opencode/agents/
+cp -rn ../spirale/it/.opencode/commands ../spirale/it/.opencode/plugins .opencode/   # facoltativo: nota di passaggio
+sh .claude/skills/spirale/modelli/opencode/ciclo.sh   # una sessione per iterazione, fino a STOP
 cat docs/affinamento/stato.md         # traguardi, backlog, domande in attesa
 ls docs/affinamento/revisioni/        # revisioni d'impegno da confermare
 tail -30 docs/affinamento/diario.md   # ultime iterazioni
@@ -317,11 +320,11 @@ Il ciclo si ferma e riparte tra una sessione e l'altra, quindi il repository con
 - **`/handoff`** (`.claude/commands/handoff.md`) aggiorna `HANDOFF.md`, una nota breve nella radice del repository che dice dove si è interrotto il lavoro: stato, git, cosa è in esecuzione, prossimi passi, decisioni, comandi per riprendere. Verifica lo stato reale invece di copiare la nota precedente, la tiene breve e senza segreti, e la committa da sola.
 - **Un hook SessionStart** (`.claude/hooks/handoff-start.sh`, collegato in `.claude/settings.json`) carica la nota nel contesto a ogni avvio di sessione, con lo stato di git e un avviso quando la nota è più vecchia dell'ultimo commit o è diventata troppo lunga. Richiede `jq`.
 
-Si copiano i tre file insieme alla skill (in questo repository la versione italiana è sotto `it/.claude/`). Se il progetto ha già un `.claude/settings.json`, la voce `SessionStart` va unita a quella esistente invece di sovrascrivere il file. La skill aggiorna la nota quando il ciclo si ferma; `/handoff` serve quando chiudi tu una sessione.
+Si copiano i tre file insieme alla skill (in questo repository la versione italiana è sotto `it/.claude/`). Se il progetto ha già un `.claude/settings.json`, la voce `SessionStart` va unita a quella esistente invece di sovrascrivere il file. Per opencode il corredo è `.opencode/commands/handoff.md` (lo stesso comando) e il plugin `.opencode/plugins/handoff-start.ts`, che esegue lo stesso script dell'hook (si copia anche `.claude/hooks/`) e ne aggiunge l'output al prompt di sistema di ogni sessione che non è di un sottoagente; usa l'API dei plugin di opencode 1.x (in questo repository sotto `it/.opencode/`). La skill aggiorna la nota quando il ciclo si ferma; `/handoff` serve quando chiudi tu una sessione.
 
 ## Riportare le lezioni
 
-Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.11), così ogni progetto sa con quale versione del metodo è stato condotto.
+Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.12), così ogni progetto sa con quale versione del metodo è stato condotto.
 
 ## Esperienza sui primi progetti
 

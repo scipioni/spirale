@@ -5,8 +5,10 @@ Part of the procedure of `SKILL.md`. Read it before launching a subagent.
 Judgement stays with the session's model; long, well-bounded work can go to a
 subagent on a cheaper model. `project.md`, section "Models per task", says
 which model each tier is (`cheap`, `middle`, `main`) and which tier each
-task uses; the model is passed in the `model` parameter of the Agent tool.
-If the section is missing, every subagent uses the session's model.
+task uses; how a subagent gets its model depends on the harness
+(`project.md`, "Harness"): a parameter at launch, or one agent per tier
+defined once. If the section is missing, every subagent uses the session's
+model.
 
 - **May go to a lower tier**: reading the reference (step 3), web research
   (step 4), writing and running the prototype (step 5), only after the
@@ -37,16 +39,18 @@ If the section is missing, every subagent uses the session's model.
   say. Ask for a short answer: the conclusion with `file:line` in about
   40 lines, the raw output in a file whose path it returns.
 - **Project subagents.** When the same roles come back (reviewer, measurer,
-  an area of the product), the project defines them once
-  (`.claude/agents/`, listed in `project.md`), each with its tier and the
-  standing limits already written: git, secrets, confidentiality, spending
-  cap, ways of working, tests before a commit, what to return. The brief
+  an area of the product), the project defines them once (in the
+  harness's agents folder, listed in `project.md`), each with its tier and
+  the standing limits already written: git, secrets, confidentiality,
+  spending cap, ways of working, tests before a commit, what to return. The brief
   then says only the task, and no limit is lost in a hurried brief.
 - **What a delegation costs.** A subagent rereads its whole context at
   every step: it costs its steps times its context, not the length of its
   answer. Ask for one script that counts or searches instead of files
   opened one by one, give the commands you already know, and for a reading
-  set a number of steps after which it reports what it has.
+  set a number of steps after which it reports what it has (where the
+  harness fixes it in the agent's definition, as opencode's `steps`, the
+  tier's agent carries it).
   `templates/session-cost.py` measures it from the transcripts (requests
   and tokens per subagent), and the commitment review reports it.
 - **Watching over.** Do not wait hours for a subagent to finish. Its

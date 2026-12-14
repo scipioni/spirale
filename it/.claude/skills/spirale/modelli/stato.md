@@ -25,7 +25,7 @@
 
 ## Backlog
 
-Stati: `aperta`, `in corso`, `chiusa`, `bloccata`, `non conclusa`.
+Stati: `aperta`, `in corso`, `chiusa`, `bloccata`, `non conclusa`, `rinviata`.
 `RE = P × I` (P probabilità che l'ipotesi sia falsa, I impatto sulla specifica,
 entrambi da 1 a 3). Priorità: A se blocca altre voci o un criterio LCA, oppure `RE ≥ 6`, B se `RE` 3–4, C se
 `RE ≤ 2`. Una riga dice la questione, che cosa tocca e il suo cancello; alla chiusura l'esito è una frase con il rimando a `ESITO.md`: la storia della voce sta nel diario.

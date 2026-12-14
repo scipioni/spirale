@@ -107,6 +107,42 @@ Authorizations are valid as recorded in `state.md`; this is how to use them.
 - **Local**: <model and endpoint>. Also useful as a reviewer from a different
   model family in the independent check.
 
+## Harness
+
+<Which agent runs the skill, and how it does what the skill asks for without
+naming a tool: stopping the loop, the web tools, subagents and their model,
+the handoff kit, the cost of the sessions. Keep the block of your harness and
+delete the other one.>
+
+**Claude Code**
+
+- Loop: `/loop /spirale`; to stop it, `ScheduleWakeup` with `stop: true`.
+- Web: `WebSearch` and `WebFetch`, loaded with ToolSearch if they are deferred.
+- Subagents: the Agent tool, `Explore` to read code, `general-purpose` for
+  research; the model in its `model` parameter (tiers in "Models per task");
+  project subagents in `.claude/agents/`; the number of steps of a reading
+  is written in the brief.
+- Handoff kit: `.claude/commands/handoff.md`, and the SessionStart hook
+  `.claude/hooks/handoff-start.sh` wired in `.claude/settings.json`.
+- Session cost: `templates/session-cost.py` (transcripts in
+  `~/.claude/projects/`).
+
+**opencode**
+
+- Loop: opencode has none; `templates/opencode/loop.sh` runs one iteration
+  per session (`opencode run`) until `check.py --context` exits with 3 or an
+  iteration ends with a `STOP: <reason>` line. To stop, end the answer with
+  that line.
+- Web: `webfetch`, and a search tool if a plugin provides one; always loaded.
+- Subagents: the `task` tool (`subagent` in the V2 runner), `explore` to
+  read code, `general` for research. A tier is an agent defined once in
+  `.opencode/agents/` (templates in `templates/opencode/agents/`) with its
+  `model` and its `steps`: you choose the tier by naming the agent, and the
+  step limit is in its definition. Project subagents go in `.opencode/agents/`.
+- Handoff kit: `.opencode/commands/handoff.md`, and the plugin
+  `.opencode/plugins/handoff-start.ts`, which runs the same hook script.
+- Session cost: `templates/session-cost.py --opencode`.
+
 ## Models per task
 
 <Optional. Which model does the work the skill may delegate ("Delegation and
@@ -114,11 +150,11 @@ model tiers"). Without this section every subagent uses the session's model.
 Start cautious and lower a tier when the commitment reviews show that the
 delegations hold.>
 
-| Tier | Model (`model` parameter of the Agent tool) |
+| Tier | Model (how it is passed: "Harness") |
 |---|---|
 | cheap | <haiku> |
 | middle | <sonnet> |
-| main | the session's: no parameter |
+| main | the session's |
 
 | Task | Tier |
 |---|---|
@@ -127,8 +163,8 @@ delegations hold.>
 | Prototype: writing and running, once the criterion is written | <middle> |
 | Criterion review, independent check, reading of the coherence review | main; never lower |
 
-<Project subagents, if any (`.claude/agents/`): name, role, tier. Their
-standing limits are written there once (`delegation.md`).>
+<Project subagents, if any (in the harness's agents folder): name, role,
+tier. Their standing limits are written there once (`delegation.md`).>
 
 ## Ways of working
 

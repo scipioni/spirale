@@ -9,10 +9,13 @@ numeri e lunghezze, non stampa alcun testo delle sessioni e non scrive nulla.
 Solo libreria standard (Python 3.10+). Si lancia dalla radice del progetto, a una revisione d'impegno:
 
     python3 .claude/skills/spirale/modelli/costo-sessioni.py [--radice DIR] [--trascrizioni DIR]
-        [--dal AAAA-MM-GG] [--al AAAA-MM-GG]
+        [--dal AAAA-MM-GG] [--al AAAA-MM-GG] [--opencode [DB]]
 
 Senza --trascrizioni cerca in ~/.claude/projects/ la cartella della radice del progetto (il percorso con ogni
-carattere che non è una lettera o una cifra sostituito da «-»). I giorni sono quelli delle marche temporali,
+carattere che non è una lettera o una cifra sostituito da «-»). Con --opencode legge invece il database in cui
+opencode tiene le sue sessioni (predefinito ~/.local/share/opencode/opencode.db, aperto in sola lettura): le
+sessioni con la cartella nella radice o sotto, una sessione figlia contata come sottoagente, gli strumenti
+«task» e «subagent» come deleghe. I giorni sono quelli delle marche temporali,
 in UTC. Una risposta scritta più volte in una trascrizione (streaming, sessione ripresa) si conta una volta.
 «Letti» sono i token del contesto riletti dalla cache a ogni passo, «scritti» quelli messi in cache, «uscita»
 quelli scritti dal modello; l'ingresso fuori dalla cache si somma agli «scritti». La quota dei sottoagenti è
@@ -21,12 +24,16 @@ sui token letti. Uscita 1 se non trova trascrizioni: la misura manca, non è zer
 import argparse
 import json
 import re
+import sqlite3
 import statistics
 import sys
 from collections import defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 STRUMENTI_DI_DELEGA = ("Agent", "Task")
+STRUMENTI_DI_DELEGA_OPENCODE = ("task", "subagent")  # «task» fino a opencode 1.x, «subagent» nel motore V2
+DB_OPENCODE = Path.home() / ".local" / "share" / "opencode" / "opencode.db"
 
 
 def cartella_di(radice: Path) -> Path:
@@ -76,6 +83,57 @@ def misura(file: list[Path], dal: str, al: str) -> tuple[dict, dict, list[int], 
     return giorni, sotto, consegne, agenti
 
 
+def misura_opencode(db: Path, radice: Path, dal: str, al: str) -> tuple[dict, dict, list[int], int]:
+    """Le stesse misure dal database di opencode: una richiesta per ogni risposta del modello che porta token."""
+    giorni: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    sotto: dict[str, int] = defaultdict(int)
+    consegne: list[int] = []
+    figlie: set[str] = set()
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        sessioni = {sid: padre is not None for sid, padre, cartella in
+                    con.execute("SELECT id, parent_id, directory FROM session")
+                    if cartella == str(radice) or str(cartella).startswith(str(radice) + "/")}
+
+        def giorno_di(ms) -> str:
+            return datetime.fromtimestamp((ms or 0) / 1000, timezone.utc).strftime("%Y-%m-%d")
+
+        for sid, creato, dati in con.execute("SELECT session_id, time_created, data FROM message"):
+            if sid not in sessioni:
+                continue
+            try:
+                msg = json.loads(dati)
+            except ValueError:
+                continue
+            token = msg.get("tokens") if isinstance(msg, dict) and msg.get("role") == "assistant" else None
+            if not isinstance(token, dict):
+                continue
+            cache = token.get("cache") or {}
+            avuto = dict(letti=cache.get("read") or 0, scritti=(cache.get("write") or 0) + (token.get("input") or 0),
+                         uscita=(token.get("output") or 0) + (token.get("reasoning") or 0), richieste=1)
+            giorno = giorno_di((msg.get("time") or {}).get("created") or creato)
+            if not any(avuto[k] for k in ("letti", "scritti", "uscita")) or (dal and giorno < dal) or (al and giorno > al):
+                continue
+            for k, v in avuto.items():
+                giorni[giorno][k] += v
+                if sessioni[sid]:
+                    sotto[k] += v
+            if sessioni[sid]:
+                figlie.add(sid)
+        for sid, creato, dati in con.execute("SELECT session_id, time_created, data FROM part"):
+            if sid not in sessioni or not (dal <= giorno_di(creato) and (not al or giorno_di(creato) <= al)):
+                continue
+            try:
+                parte = json.loads(dati)
+            except ValueError:
+                continue
+            if isinstance(parte, dict) and parte.get("type") == "tool" and parte.get("tool") in STRUMENTI_DI_DELEGA_OPENCODE:
+                consegne.append(len(str(((parte.get("state") or {}).get("input") or {}).get("prompt", ""))))
+    finally:
+        con.close()
+    return giorni, sotto, consegne, len(figlie)
+
+
 def m(n: float) -> str:
     return f"{n / 1e6:.1f}M".replace(".", ",")
 
@@ -86,15 +144,31 @@ def main() -> int:
     ap.add_argument("--trascrizioni", default=None, help="cartella delle trascrizioni (predefinita: quella della radice in ~/.claude/projects)")
     ap.add_argument("--dal", default="", metavar="AAAA-MM-GG", help="primo giorno da contare")
     ap.add_argument("--al", default="", metavar="AAAA-MM-GG", help="ultimo giorno da contare")
+    ap.add_argument("--opencode", nargs="?", const=str(DB_OPENCODE), default=None, metavar="DB",
+                    help=f"legge le sessioni di opencode dal suo database (predefinito: {DB_OPENCODE})")
     a = ap.parse_args()
-    cartella = Path(a.trascrizioni) if a.trascrizioni else cartella_di(Path(a.radice).resolve())
-    file = sorted(cartella.rglob("*.jsonl")) if cartella.is_dir() else []
-    giorni, sotto, consegne, agenti = misura(file, a.dal, a.al)
+    radice = Path(a.radice).resolve()
+    if a.opencode is not None:
+        cartella = Path(a.opencode)
+        if not cartella.is_file():
+            print(f"ERRORE: nessun database di opencode in {cartella}: la misura manca")
+            return 1
+        try:
+            giorni, sotto, consegne, agenti = misura_opencode(cartella, radice, a.dal, a.al)
+        except sqlite3.Error as e:
+            print(f"ERRORE: il database di opencode {cartella} non si legge ({e}): la misura manca")
+            return 1
+        dove = f"sessioni di opencode: {cartella}, cartella {radice}"
+    else:
+        cartella = Path(a.trascrizioni) if a.trascrizioni else cartella_di(radice)
+        file = sorted(cartella.rglob("*.jsonl")) if cartella.is_dir() else []
+        giorni, sotto, consegne, agenti = misura(file, a.dal, a.al)
+        dove = f"trascrizioni: {cartella} ({len(file)} file)"
     if not giorni:
-        print(f"ERRORE: nessuna trascrizione con l'uso dei token in {cartella}: la misura manca")
+        print(f"ERRORE: nessuna sessione con l'uso dei token in {cartella}: la misura manca")
         return 1
     totale: dict[str, int] = defaultdict(int)
-    print(f"trascrizioni: {cartella} ({len(file)} file)")
+    print(dove)
     print(f"{'giorno':<12}{'richieste':>10}{'scritti':>10}{'letti':>10}{'uscita':>9}")
     for giorno in sorted(giorni):
         g = giorni[giorno]

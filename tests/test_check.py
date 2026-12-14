@@ -615,6 +615,46 @@ class Journal(unittest.TestCase):
                 self.assertRegex(out, rf"{journal}:\d+: ## .*1")  # the journal entry that cites D1, by its heading
                 self.assertNotIn("Q3", out.split("== D1")[0].replace("Q2, Q3", ""))
 
+    def test_context_says_when_the_loop_stops(self):
+        cases = {
+            "EN": [
+                ("milestones", [("state", "| LCA 4 | end-to-end run |", "| LCA 1 | no A | yes |\n| LCA 2 | markers | yes |\n| LCA 3 | D backed | yes |\n| LCA 4 | end-to-end run |")], "LCA criteria 1-4 met"),
+                ("nothing open", [("state", "| C | — | open |", "| C | — | closed |"), ("state", "| B | — | open |", "| B | — | closed |"), ("state", "| 1 | to do |", "| 1 | archived |")], "no backlog entry open"),
+                ("no progress", [("state", "without progress: 0", "without progress: 3")], "3 iterations in a row without progress"),
+                ("review waiting", [("state", "after iteration 5", "after iteration 2")], "R02 waits for the user's confirmation"),
+            ],
+            "IT": [
+                ("traguardi", [("state", "| LCA 4 | prova dall'inizio alla fine |", "| LCA 1 | nessuna A | sì |\n| LCA 2 | marcatori | sì |\n| LCA 3 | D coperte | sì |\n| LCA 4 | prova dall'inizio alla fine |")], "criteri LCA 1-4 soddisfatti"),
+                ("niente di aperto", [("state", "| C | — | aperta |", "| C | — | chiusa |"), ("state", "| B | — | aperta |", "| B | — | chiusa |"), ("state", "| 1 | da fare |", "| 1 | archiviata |")], "nessuna voce aperta"),
+                ("senza progressi", [("state", "senza progressi: 0", "senza progressi: 3")], "3 iterazioni di fila senza progressi"),
+                ("revisione in attesa", [("state", "dopo l'iterazione 5", "dopo l'iterazione 2")], "R02 aspetta la conferma dell'utente"),
+            ],
+        }
+        for lang, key, proposal in ((EN, "EN", "# R02 — Commitment review: LCA proposal\n"),
+                                    (IT, "IT", "# R02 — Revisione d'impegno: proposta LCA\n")):
+            flag = lang["tool"][5]
+            with self.subTest(script=lang["script"], case="none"), tempfile.TemporaryDirectory() as tmp:
+                build(lang, tmp)
+                code, out = self.check(lang, tmp, flag)
+                self.assertEqual(code, 0, out)
+                self.assertNotIn("STOP", out)
+            for name, edits, fragment in cases[key]:
+                with self.subTest(script=lang["script"], case=name), tempfile.TemporaryDirectory() as tmp:
+                    build(lang, tmp, edits)
+                    review = Path(tmp) / lang["paths"]["review"]
+                    second = review.with_name("R02.md")
+                    if name in ("review waiting", "revisione in attesa"):
+                        second.write_text(proposal.replace("LCA proposal", "a plain review").replace("proposta LCA", "una revisione qualsiasi"), encoding="utf-8")
+                        code, out = self.check(lang, tmp, flag)  # one ordinary review pending: it is replaced, no stop
+                        self.assertEqual(code, 0, out)
+                        second.write_text(proposal, encoding="utf-8")
+                    code, out = self.check(lang, tmp, flag)
+                    self.assertEqual(code, 3, out)
+                    self.assertEqual(out.strip().splitlines()[-1].split(":")[0], "STOP", out)
+                    self.assertIn(fragment, out)
+                    code, out = self.check(lang, tmp, flag, "Q2")  # with IDs: no stop line
+                    self.assertEqual(code, 0, out)
+
     def test_a_versioned_raw_output_is_reported(self):
         for lang, folder in ((EN, "prototypes/001-one-process"), (IT, "prototipi/001-un-processo")):
             with self.subTest(script=lang["script"]), tempfile.TemporaryDirectory() as tmp:
@@ -665,6 +705,51 @@ class Journal(unittest.TestCase):
                 self.assertNotIn("xxxx", out)  # no text of the sessions
                 r = subprocess.run([sys.executable, str(ROOT / script), flags[0], str(Path(tmp) / "none")],
                                    capture_output=True, text=True)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn(words[3], r.stdout)
+
+    def test_the_session_cost_reads_the_opencode_database(self):
+        import sqlite3
+        for script, flags, words in (
+                (".claude/skills/spirale/templates/session-cost.py", ("--root", "--from"),
+                 ("total", "75% of the tokens read", "delegations: 2, brief of 40 characters", "ERROR")),
+                ("it/.claude/skills/spirale/modelli/costo-sessioni.py", ("--radice", "--dal"),
+                 ("totale", "75% dei token letti", "deleghe: 2, consegna di 40 caratteri", "ERRORE"))):
+            with self.subTest(script=script), tempfile.TemporaryDirectory() as tmp:
+                db, project = Path(tmp) / "opencode.db", Path(tmp) / "project"
+                con = sqlite3.connect(db)
+                con.execute("CREATE TABLE session (id TEXT, parent_id TEXT, directory TEXT)")
+                con.execute("CREATE TABLE message (id TEXT, session_id TEXT, time_created INTEGER, data TEXT)")
+                con.execute("CREATE TABLE part (id TEXT, session_id TEXT, time_created INTEGER, data TEXT)")
+                con.executemany("INSERT INTO session VALUES (?, ?, ?)", [("s1", None, str(project)), ("s2", "s1", str(project / "sub")),
+                                                                         ("s9", None, str(Path(tmp) / "other"))])
+                day = lambda d: int(__import__("datetime").datetime.fromisoformat(d + "T10:00:00+00:00").timestamp() * 1000)
+
+                def answer(ident, sid, d, read, role="assistant"):
+                    data = dict(role=role, time=dict(created=day(d)),
+                                tokens=dict(input=1, output=400_000, reasoning=100_000, cache=dict(read=read, write=999)))
+                    return (ident, sid, day(d), json.dumps(data))
+
+                con.executemany("INSERT INTO message VALUES (?, ?, ?, ?)", [
+                    answer("m0", "s1", "2026-11-30", 9_000_000), answer("m1", "s1", "2026-12-01", 1_000_000),
+                    answer("m2", "s2", "2026-12-01", 2_000_000), answer("m3", "s2", "2026-12-02", 1_000_000),
+                    answer("m4", "s1", "2026-12-01", 5_000_000, role="user"), answer("m9", "s9", "2026-12-01", 7_000_000)])
+                tool = lambda name: json.dumps(dict(type="tool", tool=name, state=dict(input=dict(prompt="x" * 40))))
+                con.executemany("INSERT INTO part VALUES (?, ?, ?, ?)", [("p1", "s1", day("2026-12-01"), tool("task")),
+                                                                        ("p2", "s1", day("2026-12-01"), tool("subagent")),
+                                                                        ("p3", "s1", day("2026-12-01"), tool("bash"))])
+                con.commit()
+                con.close()
+                r = subprocess.run([sys.executable, str(ROOT / script), flags[0], str(project), "--opencode", str(db), flags[1], "2026-12-01"],
+                                   capture_output=True, text=True)
+                out = r.stdout + r.stderr
+                self.assertEqual(r.returncode, 0, out)
+                self.assertNotIn("2026-11-30", out)
+                self.assertRegex(out, rf"{words[0]}\s+3\s+0[.,]0M\s+4[.,]0M\s+1[.,]5M")  # the other folder and the user message do not count
+                for fragment in words[1:3]:
+                    self.assertIn(fragment, out)
+                self.assertNotIn("xxxx", out)
+                r = subprocess.run([sys.executable, str(ROOT / script), "--opencode", str(Path(tmp) / "none.db")], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 1, r.stdout)
                 self.assertIn(words[3], r.stdout)
 

@@ -1,12 +1,12 @@
 ---
 name: spirale
-description: Esegue UNA iterazione autonoma di affinamento della specifica del progetto - sceglie la questione aperta a rischio più alto, studia il software di riferimento, cerca su internet le tecnologie attuali, costruisce un piccolo prototipo mirato, misura e aggiorna la specifica con le evidenze, fino al traguardo che la rende pronta per l'implementazione. Pensata per girare in ciclo senza intervento umano (/loop /spirale). Usare quando l'utente chiede di affinare, verificare o far evolvere la specifica tramite prototipi o ricerca.
+description: Esegue UNA iterazione autonoma di affinamento della specifica del progetto - sceglie la questione aperta a rischio più alto, studia il software di riferimento, cerca su internet le tecnologie attuali, costruisce un piccolo prototipo mirato, misura e aggiorna la specifica con le evidenze, fino al traguardo che la rende pronta per l'implementazione. Pensata per girare in ciclo senza intervento umano. Usare quando l'utente chiede di affinare, verificare o far evolvere la specifica tramite prototipi o ricerca.
 argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 ---
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.11, 2026-12-14.
+Metodo versione 1.12, 2026-12-14.
 
 Ogni invocazione esegue **una sola iterazione** completa e lascia il repository
 coerente, così il ciclo si può interrompere e riprendere in qualunque momento.
@@ -251,19 +251,19 @@ Leggi `riferimento.md` e **rispetta i suoi limiti**. In ogni caso:
   schemi, configurazioni, log e query aggregate;
 - **nessun dato reale nel repository**: solo schemi, conteggi, distribuzioni,
   esempi sintetici; clienti e istanze solo con i nomi anonimi di `progetto.md`;
-- per una base di codice estesa delega la lettura a un agente `Explore` con
-  domande precise («come calcola X, quali tabelle tocca, quali casi limite
-  gestisce») e annota `file:riga` nelle conclusioni; il livello di modello
+- per una base di codice estesa delega la lettura a un sottoagente di
+  ricerca in sola lettura con domande precise («come calcola X, quali
+  tabelle tocca, quali casi limite gestisce») e annota `file:riga` nelle conclusioni; il livello di modello
   è in `deleghe.md`;
 - descrivi il **comportamento** (cosa fa, con quali regole), non
   l'implementazione: si replica la funzione, non il codice.
 
 ### 4. Ricerca su internet (se pertinente)
 
-Carica `WebSearch` e `WebFetch` con ToolSearch se sono differiti. Per ricerche
-ampie delega a un agente `general-purpose` chiedendo una tabella di confronto
-con fonti, così nel tuo contesto resta solo la conclusione (livello di
-modello in `deleghe.md`).
+Gli strumenti web sono quelli dell'harness (`progetto.md`, «Harness»):
+caricali se li carica a richiesta. Per ricerche ampie delega a un
+sottoagente generico chiedendo una tabella di confronto con fonti, così nel
+tuo contesto resta solo la conclusione (livello di modello in `deleghe.md`).
 
 - Fonti primarie prima di tutto: documentazione ufficiale, note di rilascio,
   changelog, issue del progetto. Blog e confronti solo come indizi.
@@ -387,11 +387,12 @@ marcata **[provvisorio: in attesa di decisione]** nella specifica.
 
 Poi chiudi:
 
-1. `stato.md`: stato della voce (`chiusa`, `bloccata`, `non conclusa`), nuove
-   voci, contatore delle iterazioni e di quelle senza progressi (azzeralo se
-   la specifica è migliorata), traguardi se sono cambiati; se l'iterazione è
-   una revisione di coerenza, azzera il contatore delle change archiviate;
-   il registro dei semi di `progetto.md`, se la prova ne ha usato uno.
+1. `stato.md`: stato della voce (`chiusa`, `bloccata`, `non conclusa`, o
+   `rinviata` con il motivo), nuove voci, contatore delle iterazioni e di
+   quelle senza progressi (azzeralo se la specifica è migliorata), traguardi
+   se sono cambiati; se l'iterazione è una revisione di coerenza, azzera il
+   contatore delle change archiviate; il registro dei semi di `progetto.md`,
+   se la prova ne ha usato uno.
 2. `diario.md`: una voce in coda (modello in `modelli/diario.md`), con la
    riga «Deleghe» se hai delegato. Entro 1500 caratteri: verdetto, che cosa
    è cambiato e i rimandi; il dettaglio sta in `ESITO.md` o nel design
@@ -435,16 +436,22 @@ oppure la lancia come suo sottoagente.
 
 ## Arresto del ciclo
 
-Fermati (in un `/loop`: `ScheduleWakeup` con `stop: true`) quando:
+Fermati (come, per il tuo harness: `progetto.md`, «Harness») quando:
 
 - i criteri LCA 1–4 sono soddisfatti: scrivi la revisione d'impegno «proposta
   LCA» e proponi il passaggio all'implementazione;
-- nessuna voce del backlog è `aperta`;
+- nessuna voce del backlog è `aperta` o `in corso`, e non resta nessuna
+  change da costruire;
 - è il momento di una revisione d'impegno e la precedente non si può
   sostituire;
 - 3 iterazioni consecutive non hanno migliorato la specifica;
 - un problema richiede l'utente per proseguire su tutto (riferimento non
   configurato, ramo in conflitto, disco pieno).
+
+I primi quattro li mostrano i file: `controlla.py --contesto` chiude con una
+riga `STOP: <motivi>` ed esce con 3 quando ne vale uno (per una revisione
+d'impegno, quando quella in attesa è la «proposta LCA» o una sostituta).
+Rilancialo dopo il commit che chiude l'iterazione. Gli altri li giudichi tu.
 
 All'arresto aggiorna la nota di passaggio (`HANDOFF.md`: cosa non è mergiato,
 comandi per riprendere; per traguardi, backlog e domande rimanda a `stato.md`

@@ -1,12 +1,12 @@
 ---
 name: spirale
-description: Runs ONE autonomous iteration that refines the project's specification - picks the open question with the highest risk, studies the reference software, searches the web for current technology, builds a small targeted prototype, measures, and updates the specification with the evidence, until the milestone that makes it ready for implementation. Designed to run in a loop with no human in it (/loop /spirale). Use when the user asks to refine, verify or evolve the specification through prototypes or research.
+description: Runs ONE autonomous iteration that refines the project's specification - picks the open question with the highest risk, studies the reference software, searches the web for current technology, builds a small targeted prototype, measures, and updates the specification with the evidence, until the milestone that makes it ready for implementation. Designed to run in a loop with no human in it. Use when the user asks to refine, verify or evolve the specification through prototypes or research.
 argument-hint: "[question or topic to focus on, optional]"
 ---
 
 # Spirale: evidence-driven design
 
-Method version 1.11, 2026-12-14.
+Method version 1.12, 2026-12-14.
 
 Each invocation runs **one complete iteration** and leaves the repository
 consistent, so the loop can be interrupted and resumed at any time. Do not ask
@@ -250,19 +250,19 @@ Read `reference.md` and **respect its limits**. In any case:
 - **no real data in the repository**: only schemas, counts, distributions,
   synthetic examples; customers and instances only by the anonymous names in
   `project.md`;
-- for a large codebase delegate the reading to an `Explore` agent with precise
-  questions ("how does it compute X, which tables does it touch, which edge
-  cases does it handle") and note `file:line` in the conclusions; the model
+- for a large codebase delegate the reading to a read-only search subagent
+  with precise questions ("how does it compute X, which tables does it
+  touch, which edge cases does it handle") and note `file:line` in the conclusions; the model
   tier is in `delegation.md`;
 - describe the **behaviour** (what it does, by which rules), not the
   implementation: you replicate the function, not the code.
 
 ### 4. Web research (if relevant)
 
-Load `WebSearch` and `WebFetch` with ToolSearch if they are deferred. For
-broad research delegate to a `general-purpose` agent asking for a comparison
-table with sources, so only the conclusion stays in your context (model
-tier in `delegation.md`).
+The web tools are those of the harness (`project.md`, "Harness"): load them
+if it loads them on request. For broad research delegate to a general
+subagent asking for a comparison table with sources, so only the conclusion
+stays in your context (model tier in `delegation.md`).
 
 - Primary sources first: official documentation, release notes, changelogs,
   the project's issues. Blogs and comparisons only as hints.
@@ -384,11 +384,12 @@ specification.
 
 Then close:
 
-1. `state.md`: status of the entry (`closed`, `blocked`, `unresolved`), new
-   entries, the counters of iterations and of iterations without progress
-   (reset it if the specification improved), milestones if they changed; if
-   the iteration is a coherence review, reset the counter of archived
-   changes; the seed register of `project.md`, if the run used a seed.
+1. `state.md`: status of the entry (`closed`, `blocked`, `unresolved`, or
+   `deferred` with the reason), new entries, the counters of iterations and
+   of iterations without progress (reset it if the specification improved),
+   milestones if they changed; if the iteration is a coherence review, reset
+   the counter of archived changes; the seed register of `project.md`, if
+   the run used a seed.
 2. `journal.md`: one appended entry (template in `templates/journal.md`),
    with the "Delegations" line if you delegated. Within 1,500 characters:
    verdict, what changed and the pointers; the detail is in `OUTCOME.md` or
@@ -432,15 +433,21 @@ one, or launches it as its subagent.
 
 ## Stopping the loop
 
-Stop (in a `/loop`: `ScheduleWakeup` with `stop: true`) when:
+Stop (how, for your harness: `project.md`, "Harness") when:
 
 - LCA criteria 1–4 are met: write the commitment review "LCA proposal" and
   propose moving to implementation;
-- no backlog entry is `open`;
+- no backlog entry is `open` or `in progress`, and no change is left to build;
 - a commitment review is due and the previous one cannot be replaced;
 - 3 consecutive iterations did not improve the specification;
 - a problem needs the user to proceed at all (reference not configured,
   branch in conflict, disk full).
+
+The first four the files show: `check.py --context` ends with a line
+`STOP: <reasons>` and exits with 3 when one of them holds (for a commitment
+review, when the one waiting is the "LCA proposal" or a replacement). Run it
+again after the commit that closes the iteration. The others are yours to
+judge.
 
 On stopping, update the handoff note (`HANDOFF.md`: what is not merged,
 commands to resume; for milestones, backlog and questions it points to

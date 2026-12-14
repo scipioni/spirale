@@ -13,6 +13,10 @@ entries: iterations, events and archived changes are counted on all of them, in 
 with no ID the counters, the milestones, the open entries by priority, the questions not decided, the changes
 not archived and the last journal entries; with IDs (Q12 D7 U3 CS2 P-041) every line that cites them in state,
 archive and specification and the journal entries that cite them, each with file:line.
+Without IDs it ends with one "STOP: <reasons>" line and exit 3 when the files show a reason to stop the loop: LCA
+criteria 1-4 met and LCA not confirmed; no entry open or in progress and no change left to build; three
+iterations in a row without progress; a commitment review due while the "LCA proposal" or two reviews wait for
+the user's confirmation. The harness turns exit 3 into its way of stopping (project.md, "Harness").
 
 Errors (exit 1): iteration counter different from the iteration entries of the journal; "event" entry without
 "Touches:"; [to verify] without an open Q entry or an accepted risk nearby; cited D or Q that does not exist;
@@ -727,9 +731,47 @@ def check_heavy(root: Path, folders: list[str]) -> None:
 # ---------------------------------------------------------------- context
 
 
-def context(ids: list[str], files: list[tuple[str, str]], journals: list[tuple[str, str]]) -> None:
+STOP_EXIT = 3  # exit code of --context when a reason to stop the loop holds
+
+
+def stop_reasons(state: str, reviews_dir: Path) -> list[str]:
+    """The reasons to stop the loop that the files show (SKILL.md, "Stopping the loop"). A problem that needs the
+    user (reference not configured, branch in conflict) stays with the agent: no file shows it."""
+    reasons = []
+    _, rows = table(section(state, "Milestones") or "")
+    status = {re.sub(r"\s+", " ", clean(r[0])): clean(r[-1]).lower() for r in rows if r and clean(r[0])}
+    yes = [status.get(f"LCA {n}", "").startswith("yes") for n in range(1, 6)]
+    if all(yes[:4]) and not yes[4]:
+        reasons.append("LCA criteria 1-4 met: write the commitment review \"LCA proposal\" and propose implementation")
+    entries = [q_status(cells(line)) for line in state.splitlines() if re.match(r"\|\s*\**Q\d+\**\s*\|", line)]
+    plan = section(state, "Implementation") or ""
+    to_build = [r for r in table(plan)[1] if len(r) > 1 and re.fullmatch(r"[A-Za-z]?\d+", clean(r[0]))
+                and not any(clean(c).lower().startswith(("archived", "deferred")) for c in r[2:])]
+    if not any(s in ("open", "in progress") for s in entries) and not to_build:
+        reasons.append("no backlog entry open or in progress, and no change left to build")
+    m = re.search(r"without progress:\s*\**(\d+)", state)
+    if m and int(m.group(1)) >= 3:
+        reasons.append(f"{m.group(1)} iterations in a row without progress")
+    run = re.search(r"Iterations run:\s*\**(\d+)", state)
+    due_at = re.search(r"Next coherence review:[^\n]*?iteration\s+(\d+)", state)
+    archived = re.search(r"Changes archived since the last coherence review:\s*\**(\d+)", state)
+    due = bool(run and due_at and int(run.group(1)) >= int(due_at.group(1))) or bool(archived and int(archived.group(1)) >= 3)
+    confirmed = re.search(r"Last confirmed commitment review:\s*\**R?(\d+)", state)
+    if due and reviews_dir.is_dir():
+        last = int(confirmed.group(1)) if confirmed else 0
+        pending = sorted(p for p in reviews_dir.glob("R*.md") if num(p.stem) > last)
+        proposal = [p.stem for p in pending if re.search(r"LCA proposal", p.read_text(encoding="utf-8", errors="replace"), re.I)]
+        if len(pending) > 1 or proposal:
+            which = ", ".join(proposal) if proposal else ", ".join(p.stem for p in pending)
+            reasons.append(f"a commitment review is due and {which} waits for the user's confirmation")
+    return reasons
+
+
+def context(ids: list[str], files: list[tuple[str, str]], journals: list[tuple[str, str]],
+            reviews_dir: Path | None = None) -> int:
     """What an iteration needs to start, with file:line, so that no file is read whole. files: state, archive,
-    specification (name, raw text); journals: the month files and journal.md, in order."""
+    specification (name, raw text); journals: the month files and journal.md, in order. Without IDs it ends with
+    the reasons to stop the loop, if any, one "STOP:" line, and returns STOP_EXIT."""
     def short(line: str, n: int) -> str:
         line = line.strip()
         return line if len(line) <= n else line[:n] + " […]"
@@ -762,7 +804,7 @@ def context(ids: list[str], files: list[tuple[str, str]], journals: list[tuple[s
                 for a, b in zip(starts, starts[1:] + [len(lines)]):
                     if cites("\n".join(lines[a:b])):
                         print(f"{name}:{a + 1}: {short(lines[a], 160)}")
-        return
+        return 0
     state_name, state = files[0]
     lines = state.splitlines()
     print(f"== {state_name}: counters")
@@ -803,6 +845,11 @@ def context(ids: list[str], files: list[tuple[str, str]], journals: list[tuple[s
     print("== last journal entries")
     for name, i, line in heads[-3:]:
         print(f"{name}:{i}: {short(line, 160)}")
+    reasons = stop_reasons(state, reviews_dir) if state.strip() and reviews_dir is not None else []
+    if reasons:
+        print("STOP: " + "; ".join(reasons))
+        return STOP_EXIT
+    return 0
 
 
 # ---------------------------------------------------------------- start
@@ -841,9 +888,9 @@ def main() -> int:
         def name(p: Path) -> str:
             return str(p.relative_to(root)) if p.is_relative_to(root) else str(p)
 
-        context(a.context, [(name(p), raw(p)) for p in (spir / "state.md", spir / "state-archive.md", root / a.spec)],
-                [(name(p), raw(p)) for p in (*months, spir / "journal.md")])
-        return 0
+        return context(a.context,
+                       [(name(p), raw(p)) for p in (spir / "state.md", spir / "state-archive.md", root / a.spec)],
+                       [(name(p), raw(p)) for p in (*months, spir / "journal.md")], spir / "reviews")
     current = read(spir / "journal.md", "journal")
     older = [t for p in months if (t := read(p, "journal")) is not None]
     journal = "\n".join([*older, current]) if current is not None else None

@@ -7,8 +7,10 @@ Il giudizio resta al modello della sessione; il lavoro lungo e ben delimitato
 può andare a un sottoagente con un modello più economico. `progetto.md`,
 sezione «Modelli per compito», dice quale modello corrisponde a ogni livello
 (`economico`, `intermedio`, `principale`) e quale livello usa ogni compito;
-il modello si passa nel parametro `model` dello strumento Agent. Se la
-sezione manca, ogni sottoagente usa il modello della sessione.
+come un sottoagente riceve il suo modello dipende dall'harness
+(`progetto.md`, «Harness»): un parametro al lancio, o un agente per livello
+definito una volta. Se la sezione manca, ogni sottoagente usa il modello
+della sessione.
 
 - **Si possono delegare a un livello inferiore**: la lettura del riferimento
   (passo 3), la ricerca su internet (passo 4), la scrittura e l'esecuzione
@@ -42,7 +44,8 @@ sezione manca, ogni sottoagente usa il modello della sessione.
   percorso.
 - **Sottoagenti del progetto.** Quando gli stessi ruoli tornano (revisore,
   chi misura, un'area del prodotto), il progetto li definisce una volta
-  (`.claude/agents/`, elencati in `progetto.md`), ognuno con il suo livello
+  (nella cartella degli agenti dell'harness, elencati in `progetto.md`),
+  ognuno con il suo livello
   e i limiti di sempre già scritti: git, segreti, riservatezza, tetto di
   spesa, modi di lavoro, prove prima di un commit, che cosa restituire. La
   consegna dice allora solo il compito, e nessun limite si perde in una
@@ -51,7 +54,9 @@ sezione manca, ogni sottoagente usa il modello della sessione.
   a ogni passo: costa i suoi passi per il suo contesto, non la lunghezza
   della risposta. Chiedi uno script che conta o cerca invece di file aperti
   uno a uno, dai i comandi che conosci già, e per una lettura fissa un
-  numero di passi dopo il quale riferisce ciò che ha.
+  numero di passi dopo il quale riferisce ciò che ha (dove l'harness lo
+  fissa nella definizione dell'agente, come gli `steps` di opencode, lo
+  porta l'agente del livello).
   `modelli/costo-sessioni.py` lo misura dalle trascrizioni (richieste e
   token per sottoagente), e la revisione d'impegno lo riporta.
 - **Sorveglianza.** Non si aspetta per ore la fine di un sottoagente. I suoi

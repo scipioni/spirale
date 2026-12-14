@@ -6,7 +6,7 @@ A method for building a project's specification with an agent, verifying every c
 
 *The method on one page: [A4 PDF](docs/spirale.pdf) · [SVG](docs/spirale.svg) · with more detail: [A3 PDF](docs/spirale-a3.pdf) · [Italiano](it/README.md)*
 
-The operating procedure is a skill for Claude Code, in `.claude/skills/spirale/`: copy it into your project, fill in `project.md` and launch it with `/loop /spirale`. See [Starting on a new project](#starting-on-a-new-project).
+The operating procedure is a skill for Claude Code, in `.claude/skills/spirale/`: copy it into your project, fill in `project.md` and launch it with `/loop /spirale`. It runs in opencode too, which reads the same folder: the section "Harness" of `project.md` says how each agent stops the loop, launches subagents and loads the handoff note. See [Starting on a new project](#starting-on-a-new-project).
 
 ## In short
 
@@ -80,27 +80,26 @@ All the state of the method lives in versioned files in the repository: no memor
 | `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project) with its four parts read only when needed (`after-lca.md`, `reviews.md`, `delegation.md`, `two-modes.md`), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` (with `check.py`, the check script, `archive-journal.py` and `session-cost.py`) | the person; it evolves with the lessons |
 | `HANDOFF.md` | handoff note between sessions; for milestones, backlog and questions it points to `state.md` | the agent, when the loop stops |
 
-The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, validation seeds against the seed register and a seed reused across runs or generators, a `state.md` that keeps growing (it names the largest sections), a `journal.md` or a journal entry over its cap, versioned raw outputs over 500 KB and, after LCA, the change plan, the success conditions in the change that measures them, the changes archived since the last coherence review and the gates of open entries. It exits with 1 on errors. The agent runs it before every commit and at every coherence review. The journal is read on `journal.md` and on its month files together. With `--context` the same script prints what an iteration needs to start (counters, open entries by priority, changes not archived, last journal entries) or, given some IDs, every line that cites them with `file:line`: the procedure reads by ID and opens no archive whole. In this repository the script has its own tests (`python3 tests/test_check.py`): a minimal project on which it must pass and broken variants on which it must fail, in both languages; a new rule in the script comes with its case.
+The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, validation seeds against the seed register and a seed reused across runs or generators, a `state.md` that keeps growing (it names the largest sections), a `journal.md` or a journal entry over its cap, versioned raw outputs over 500 KB and, after LCA, the change plan, the success conditions in the change that measures them, the changes archived since the last coherence review and the gates of open entries. It exits with 1 on errors. The agent runs it before every commit and at every coherence review. The journal is read on `journal.md` and on its month files together. With `--context` the same script prints what an iteration needs to start (counters, open entries by priority, changes not archived, last journal entries) or, given some IDs, every line that cites them with `file:line`: the procedure reads by ID and opens no archive whole. When the files show a reason to stop the loop (LCA criteria 1–4 met, nothing open and no change left to build, three iterations without progress, a commitment review due while the "LCA proposal" waits), `--context` ends with a `STOP:` line and exits with 3: the harness turns it into its own way of stopping, and an external loop reads the exit code. In this repository the script has its own tests (`python3 tests/test_check.py`): a minimal project on which it must pass and broken variants on which it must fail, in both languages; a new rule in the script comes with its case.
 
 ## The loop of one iteration
 
 ```mermaid
 flowchart TD
-  A["1 · Start<br/>reads project, state, journal; integrates messages"] --> B["2 · Choice<br/>the open entry with the highest risk"]
+  A["0 · Start<br/>reads project, state, journal; integrates messages"] --> B["1 · Choice<br/>the open entry with the highest risk"]
   B -- "every 5 iterations;<br/>after LCA at the third archived change" --> R["Coherence review<br/>simplifies, revises risks and milestones,<br/>writes the commitment review"]
-  B --> C["3 · Criterion<br/>question, hypothesis, success threshold"]
-  C --> D["4 · Work<br/>inventory, research, prototype or differential"]
-  D --> E["5 · Verdict<br/>against the criterion; independent check if it matters"]
-  E --> F["6 · Specification<br/>markers, decisions D, new questions"]
-  F --> G["7 · Close<br/>state, journal, a single commit"]
-  R --> G
-  G --> H{"Stop?"}
+  B --> C["2 · Type and criterion<br/>type of work; question, hypothesis, success threshold"]
+  C --> D["3–5 · Work<br/>reference, web research, prototype"]
+  D --> E["6 · Verdict<br/>against the criterion; independent check if it matters"]
+  E --> F["7 · Specification and close<br/>markers, decisions D, new questions;<br/>state, journal, a single commit"]
+  R --> F
+  F --> H{"Stop?"}
   H -- "no" --> A
   H -- "LCA milestone" --> S["Proposal to move to implementation"]
   H -- "the person is needed" --> T["Questions and review to confirm"]
 ```
 
-Each invocation runs one iteration and leaves the repository consistent. Step 6 is the one that counts: an iteration that does not change the specification produced nothing.
+Each invocation runs one iteration and leaves the repository consistent. Step 7, updating the specification, is the one that counts: an iteration that does not change the specification produced nothing.
 
 ## Risk and priority
 
@@ -302,6 +301,10 @@ $EDITOR .claude/skills/spirale/project.md
 git switch -c spirale
 claude            # then: /spirale           (one iteration)
                   #   or: /loop /spirale     (autonomous loop)
+# with opencode instead: the tier agents and the kit, then the external loop
+mkdir -p .opencode/agents && cp ../spirale/.claude/skills/spirale/templates/opencode/agents/*.md .opencode/agents/
+cp -rn ../spirale/.opencode/commands ../spirale/.opencode/plugins .opencode/   # optional: handoff kit
+sh .claude/skills/spirale/templates/opencode/loop.sh   # one session per iteration, until STOP
 cat docs/spirale/state.md           # milestones, backlog, pending questions
 ls docs/spirale/reviews/            # commitment reviews to confirm
 tail -30 docs/spirale/journal.md    # latest iterations
@@ -319,11 +322,11 @@ The loop can stop and restart across sessions, so the repository also carries a 
 - **`/handoff`** (`.claude/commands/handoff.md`) updates `HANDOFF.md`, a short note in the repository root that says where the work stopped: state, git, what is running, next steps, decisions, commands to resume. It checks the real state instead of copying the previous note, keeps the note short and free of secrets, and commits it alone.
 - **A SessionStart hook** (`.claude/hooks/handoff-start.sh`, wired in `.claude/settings.json`) loads the note into the context at every session start, with the git state and a warning when the note is older than the last commit or has grown too long. It needs `jq`.
 
-Copy the three files along with the skill. If your project already has a `.claude/settings.json`, merge the `SessionStart` entry into it instead of overwriting the file. The skill updates the note when the loop stops; `/handoff` is for when you close a session yourself.
+Copy the three files along with the skill. If your project already has a `.claude/settings.json`, merge the `SessionStart` entry into it instead of overwriting the file. For opencode the kit is `.opencode/commands/handoff.md` (the same command) and the plugin `.opencode/plugins/handoff-start.ts`, which runs the same hook script (copy `.claude/hooks/` too) and adds its output to the system prompt of every session that is not a subagent's; it uses the plugin API of opencode 1.x. The skill updates the note when the loop stops; `/handoff` is for when you close a session yourself.
 
 ## Feeding lessons back
 
-The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.11), so every project knows which version of the method it was run with.
+The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.12), so every project knows which version of the method it was run with.
 
 ## Experience on the first projects
 

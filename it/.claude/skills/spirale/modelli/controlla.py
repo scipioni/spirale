@@ -13,6 +13,11 @@ vecchie: iterazioni, eventi e change archiviate si contano su tutti, in ordine.
 esegue controlli: senza ID i contatori, i traguardi, le voci aperte per priorità, le domande non decise, le
 change non archiviate e le ultime voci del diario; con gli ID (Q12 D7 U3 CS2 P-041) ogni riga che li cita in
 stato, archivio e specifica e le voci del diario che li citano, ciascuna con file:riga.
+Senza ID chiude con una riga «STOP: <motivi>» ed esce con 3 quando i file mostrano un motivo per fermare il
+ciclo: criteri LCA 1-4 soddisfatti e LCA non confermato; nessuna voce aperta o in corso e nessuna change da
+costruire; tre iterazioni di fila senza progressi; una revisione d'impegno dovuta mentre la «proposta LCA» o due
+revisioni aspettano la conferma dell'utente. L'harness traduce l'uscita 3 nel suo modo di fermarsi (progetto.md,
+«Harness»).
 
 Errori (uscita 1): contatore delle iterazioni diverso dalle voci di iterazione del diario; voce «evento» senza
 «Tocca:»; [da verificare] senza una voce Q aperta o un rischio accettato vicino; D o Q citata che non esiste;
@@ -728,9 +733,50 @@ def controlla_pesanti(radice: Path, cartelle: list[str]) -> None:
 # ---------------------------------------------------------------- contesto
 
 
-def contesto(ids: list[str], file: list[tuple[str, str]], diari: list[tuple[str, str]]) -> None:
+USCITA_STOP = 3  # codice d'uscita di --contesto quando vale un motivo per fermare il ciclo
+
+
+def motivi_stop(stato: str, cartella_revisioni: Path) -> list[str]:
+    """I motivi per fermare il ciclo che i file mostrano (SKILL.md, «Arresto del ciclo»). Un problema che richiede
+    l'utente (riferimento non configurato, branch in conflitto) resta all'agente: nessun file lo mostra."""
+    motivi = []
+    _, tab = tabella(sezione(stato, "Traguardi") or "")
+    esito = {re.sub(r"\s+", " ", pulisci(r[0])): pulisci(r[-1]).lower() for r in tab if r and pulisci(r[0])}
+    si = [bool(re.match(r"s[iì]\b", esito.get(f"LCA {n}", ""))) for n in range(1, 6)]
+    if all(si[:4]) and not si[4]:
+        motivi.append("criteri LCA 1-4 soddisfatti: scrivi la revisione d'impegno «proposta LCA» e proponi "
+                      "l'implementazione")
+    voci = [stato_q(celle(riga)) for riga in stato.splitlines() if re.match(r"\|\s*\**Q\d+\**\s*\|", riga)]
+    piano = sezione(stato, "Implementazione") or ""
+    da_fare = [r for r in tabella(piano)[1] if len(r) > 1 and re.fullmatch(r"[A-Za-z]?\d+", pulisci(r[0]))
+               and not any(pulisci(c).lower().startswith(("archiviat", "rinviat")) for c in r[2:])]
+    if not any(s in ("aperta", "in corso") for s in voci) and not da_fare:
+        motivi.append("nessuna voce aperta o in corso, e nessuna change da costruire")
+    m = re.search(r"senza progressi:\s*\**(\d+)", stato)
+    if m and int(m.group(1)) >= 3:
+        motivi.append(f"{m.group(1)} iterazioni di fila senza progressi")
+    eseguite = re.search(r"Iterazioni eseguite:\s*\**(\d+)", stato)
+    alla = re.search(r"Prossima revisione di coerenza:[^\n]*?iterazione\s+(\d+)", stato)
+    archiviate = re.search(r"Change archiviate dall'ultima revisione di coerenza:\s*\**(\d+)", stato)
+    dovuta = (bool(eseguite and alla and int(eseguite.group(1)) >= int(alla.group(1)))
+              or bool(archiviate and int(archiviate.group(1)) >= 3))
+    confermata = re.search(r"Ultima revisione d'impegno confermata:\s*\**R?(\d+)", stato)
+    if dovuta and cartella_revisioni.is_dir():
+        ultima = int(confermata.group(1)) if confermata else 0
+        in_attesa = sorted(p for p in cartella_revisioni.glob("R*.md") if num(p.stem) > ultima)
+        proposta = [p.stem for p in in_attesa
+                    if re.search(r"proposta LCA", p.read_text(encoding="utf-8", errors="replace"), re.I)]
+        if len(in_attesa) > 1 or proposta:
+            quali = ", ".join(proposta) if proposta else ", ".join(p.stem for p in in_attesa)
+            motivi.append(f"una revisione d'impegno è dovuta e {quali} aspetta la conferma dell'utente")
+    return motivi
+
+
+def contesto(ids: list[str], file: list[tuple[str, str]], diari: list[tuple[str, str]],
+             cartella_revisioni: Path | None = None) -> int:
     """Ciò che serve per cominciare un'iterazione, con file:riga, così nessun file si legge intero. file: stato,
-    archivio, specifica (nome, testo grezzo); diari: i file per mese e diario.md, in ordine."""
+    archivio, specifica (nome, testo grezzo); diari: i file per mese e diario.md, in ordine. Senza ID chiude con
+    i motivi per fermare il ciclo, se ce ne sono, in una riga «STOP:», e restituisce USCITA_STOP."""
     def corto(riga: str, n: int) -> str:
         riga = riga.strip()
         return riga if len(riga) <= n else riga[:n] + " […]"
@@ -763,7 +809,7 @@ def contesto(ids: list[str], file: list[tuple[str, str]], diari: list[tuple[str,
                 for a, b in zip(inizi, inizi[1:] + [len(righe)]):
                     if citato("\n".join(righe[a:b])):
                         print(f"{nome}:{a + 1}: {corto(righe[a], 160)}")
-        return
+        return 0
     nome_stato, stato = file[0]
     righe = stato.splitlines()
     print(f"== {nome_stato}: contatori")
@@ -804,6 +850,11 @@ def contesto(ids: list[str], file: list[tuple[str, str]], diari: list[tuple[str,
     print("== ultime voci del diario")
     for nome, i, riga in titoli[-3:]:
         print(f"{nome}:{i}: {corto(riga, 160)}")
+    motivi = motivi_stop(stato, cartella_revisioni) if stato.strip() and cartella_revisioni is not None else []
+    if motivi:
+        print("STOP: " + "; ".join(motivi))
+        return USCITA_STOP
+    return 0
 
 
 # ---------------------------------------------------------------- avvio
@@ -842,9 +893,9 @@ def main() -> int:
         def nome(p: Path) -> str:
             return str(p.relative_to(radice)) if p.is_relative_to(radice) else str(p)
 
-        contesto(a.contesto, [(nome(p), grezzo(p)) for p in (aff / "stato.md", aff / "stato-archivio.md", radice / a.specifica)],
-                 [(nome(p), grezzo(p)) for p in (*mesi, aff / "diario.md")])
-        return 0
+        return contesto(a.contesto,
+                        [(nome(p), grezzo(p)) for p in (aff / "stato.md", aff / "stato-archivio.md", radice / a.specifica)],
+                        [(nome(p), grezzo(p)) for p in (*mesi, aff / "diario.md")], aff / "revisioni")
     corrente = leggi(aff / "diario.md", "diario")
     vecchi = [t for p in mesi if (t := leggi(p, "diario")) is not None]
     diario = "\n".join([*vecchi, corrente]) if corrente is not None else None

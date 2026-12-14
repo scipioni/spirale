@@ -25,12 +25,17 @@ Alla cadenza del passo 1 di `SKILL.md`, al posto di una questione:
    ancora (la sua soglia conta solo ciò che si può accorciare, non le righe
    delle voci aperte, delle domande aperte e delle change non ancora
    archiviate), accorcia ciò che è storia (righe delle change archiviate,
-   traguardi raggiunti), non il testo di una voce aperta.
+   traguardi raggiunti), non il testo di una voce aperta. Sposta le voci
+   più vecchie del diario nei file per mese con
+   `modelli/archivia-diario.py`, che lascia le ultime cinque in `diario.md`
+   e non modifica nessuna voce, poi rilancia lo script di controllo: i
+   contatori si leggono su tutti i file.
 4. **Traguardi**: rivaluta LCO e i criteri LCA; ogni criterio non soddisfatto
    ha una voce o una domanda U.
 5. **Revisione d'impegno**: scrivi `revisioni/R<NN>.md` (modello in
    `modelli/revisione.md`), una pagina per l'utente, con le misure (righe e
-   byte della specifica e di `stato.md` rispetto alla revisione precedente;
+   byte della specifica e di `stato.md` rispetto alla revisione precedente,
+   byte di `diario.md`;
    verifiche indipendenti: quante concordi, quante con difetti di conteggio,
    quante con limiti di portata; revisioni del criterio: quante l'hanno
    corretto prima dell'esecuzione; deleghe per compito e livello: quante

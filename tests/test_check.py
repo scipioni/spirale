@@ -18,7 +18,10 @@ EN = dict(
     labels=("ERROR", "WARNING"), clean="0 errors, 0 warnings",
     paths=dict(spec="docs/architecture.md", state="docs/spirale/state.md", journal="docs/spirale/journal.md",
                review="docs/spirale/reviews/R01.md", outcome="prototypes/001-one-process/OUTCOME.md",
-               project="project.md"),
+               project="project.md", month="docs/spirale/journal/2026-12.md",
+               note="docs/spirale/journal/README.md"),
+    tool=(".claude/skills/spirale/templates/archive-journal.py", "--spirale", "docs/spirale", "--keep", "--dry-run", "--context"),
+    words=dict(iteration="iteration", entries="open entries: 2", last="last journal entries"),
     files=dict(
         spec="""# Specification (draft 3)
 
@@ -200,6 +203,29 @@ p95 0.4 s
                                                             ("state", "## Accepted risks", "## Increment phase 2\n\n| # | Question | Type | Pri. | Status |\n|---|---|---|---|---|\n| Q4 | Morning summary (CS2) | prototype | B | open |\n\n## Accepted risks")], "OK", ""),
         ("condition of an increment with its entry closed", [("spec", "| D2 | JSON export", "| CS2 | user | the summary arrives every morning | run P-001, point 1 |\n| D2 | JSON export"),
                                                              ("state", "## Accepted risks", "## Increment phase 2\n\n| # | Question | Type | Pri. | Status |\n|---|---|---|---|---|\n| Q4 | Morning summary (CS2) | prototype | B | closed |\n\n## Accepted risks")], "E", "CS2: no change in the plan measures it"),
+        ("journal split in month files", [("journal", "## 2026-12-01 · iteration 1 · initialization\n- Type / verdict: initialization / —\n\n", ""),
+                                          ("month", "", "# Journal of the spiral: 2026-12\n\n## 2026-12-01 · iteration 1 · initialization\n- Type / verdict: initialization / —\n")], "OK", ""),
+        ("archived change counted in a month file", [("journal", "\n## 2026-12-02 · event · change 1 `core` archived\n- Touches: D1\n", ""),
+                                                     ("month", "", "# Journal of the spiral: 2026-12\n\n## 2026-12-02 · event · change 1 `core` archived\n- Touches: D1\n")], "OK", ""),
+        ("journal over 30 KB", [("journal", "- Touches: D1\n", "- Touches: D1\n" + "x" * 31000)], "W", "move the older entries"),
+        ("journal entry over the cap", [("journal", "- Touches: D1\n", "- Touches: D1\n- " + "x" * 1600 + "\n")], "W", "1 entries over 1500 characters"),
+        ("journal-from is silent on long old entries", [("journal", "- Touches: D1\n", "- Touches: D1\n- " + "x" * 1600 + "\n")], "OK", "", ["--journal-from", "2026-12-03"]),
+        ("cap-from is silent on long old entries", [("journal", "- Touches: D1\n", "- Touches: D1\n- " + "x" * 1600 + "\n")], "OK", "", ["--cap-from", "2026-12-03"]),
+        ("cap-from leaves the check of the format", [("journal", "## 2026-12-01 · iteration 2", "## 2026-11-20 · a note\n- " + "x" * 1600 + "\n\n## 2026-12-01 · iteration 2")], "W", 'neither "iteration N" nor "event"', ["--cap-from", "2026-12-03"]),
+        ("a long entry in a month file is not reported", [("journal", "\n## 2026-12-02 · event · change 1 `core` archived\n- Touches: D1\n", ""),
+                                                          ("month", "", "## 2026-12-02 · event · change 1 `core` archived\n- Touches: D1\n- " + "x" * 1600 + "\n")], "OK", ""),
+        ("gate of an increment's entry archived", [("state", "## Accepted risks", "## Increment phase 2\n\n| # | Question | Type | Pri. | Status |\n|---|---|---|---|---|\n| Q4 | Morning summary. Before change 1 | prototype | B | open |\n\n## Accepted risks")], "E", "Q4 is open but its gate"),
+        ("gate of a backlog entry on an unknown change", [("state", "| Q2 | Is one SQLite file enough?", "| Q2 | Is one SQLite file enough? Before change 7")], "E", 'Q2: the gate names change "7"'),
+        ("validation seed reused by another run", [("project", "| 2 | validation | P-001 |", "| 2 | validation | P-001 |\n| 2 | validation | change 2 `export` (generator `gen.py`) |")], "E", "seed register: seed 2 is validation"),
+        ("calibration seed reused as validation with another generator", [("project", "| 2 | validation | P-001 |", "| 2 | validation | P-001 |\n| 1 | validation | change 2 `export` (generator `gen.py`) |")], "E", "seed register: seed 1 is validation"),
+        ("reuse of a seed declared", [("project", "| 2 | validation | P-001 |", "| 2 | validation | P-001 |\n| 2 | validation (reused) | change 2 `export` (generator `gen.py`) |")], "OK", ""),
+        ("spent validation seed used to calibrate", [("project", "| 2 | validation | P-001 |", "| 2 | validation | P-001 |\n| 2 | calibration | P-002 (spent as validation by P-001) |")], "OK", ""),
+        ("seed that calibrates and validates the same run", [("project", "| 2 | validation | P-001 |", "| 2 | validation | P-001 |\n| 1 | validation | P-001 |")], "E", "seed register: seed 1 is validation"),
+        ("the same run lists its validation seed twice", [("project", "| 2 | validation | P-001 |", "| 2 | validation | P-001 |\n| 2 | validation | P-001 (rerun after a fix) |")], "OK", ""),
+        ("a date after the gate is not a change", [("state", "Before change 2", "Before change 2 and 2026-12-20")], "OK", ""),
+        ("event without touches behind an entry with the same heading", [("journal", "- Touches: D1\n", "- Touches: D1\n\n## 2026-12-03 · event · U1 decided\n- Touches: D2\n"),
+                                                                         ("month", "", "## 2026-12-03 · event · U1 decided\n- Updated: D2\n")], "E", 'event without "Touches'),
+        ("a file in the journal folder that is not a month is not journal", [("note", "", "## 2026-12-01 · iteration 9 · a note\n")], "OK", ""),
     ])
 
 IT = dict(
@@ -207,7 +233,10 @@ IT = dict(
     labels=("ERRORE", "AVVISO"), clean="0 errori, 0 avvisi",
     paths=dict(spec="docs/architettura.md", state="docs/affinamento/stato.md", journal="docs/affinamento/diario.md",
                review="docs/affinamento/revisioni/R01.md", outcome="prototipi/001-un-processo/ESITO.md",
-               project="progetto.md"),
+               project="progetto.md", month="docs/affinamento/diario/2026-12.md",
+               note="docs/affinamento/diario/README.md"),
+    tool=("it/.claude/skills/spirale/modelli/archivia-diario.py", "--affinamento", "docs/affinamento", "--tieni", "--prova", "--contesto"),
+    words=dict(iteration="iterazione", entries="voci aperte: 2", last="ultime voci del diario"),
     files=dict(
         spec="""# Specifica (bozza 3)
 
@@ -389,19 +418,49 @@ p95 0,4 s
                                                                 ("state", "## Rischi accettati", "## Incremento fase 2\n\n| # | Questione | Tipo | Pri. | Stato |\n|---|---|---|---|---|\n| Q4 | Riepilogo del mattino (CS2) | prototipo | B | aperta |\n\n## Rischi accettati")], "OK", ""),
         ("condizione di un incremento con la voce chiusa", [("spec", "| D2 | Esportazione in JSON", "| CS2 | utente | il riepilogo arriva ogni mattina | prova P-001, punto 1 |\n| D2 | Esportazione in JSON"),
                                                             ("state", "## Rischi accettati", "## Incremento fase 2\n\n| # | Questione | Tipo | Pri. | Stato |\n|---|---|---|---|---|\n| Q4 | Riepilogo del mattino (CS2) | prototipo | B | chiusa |\n\n## Rischi accettati")], "E", "CS2: nessuna change del piano la misura"),
+        ("diario diviso in file per mese", [("journal", "## 2026-12-01 · iterazione 1 · inizializzazione\n- Tipo / verdetto: inizializzazione / —\n\n", ""),
+                                            ("month", "", "# Diario della spirale: 2026-12\n\n## 2026-12-01 · iterazione 1 · inizializzazione\n- Tipo / verdetto: inizializzazione / —\n")], "OK", ""),
+        ("change archiviata contata in un file del mese", [("journal", "\n## 2026-12-02 · evento · change 1 `nucleo` archiviata\n- Tocca: D1\n", ""),
+                                                           ("month", "", "# Diario della spirale: 2026-12\n\n## 2026-12-02 · evento · change 1 `nucleo` archiviata\n- Tocca: D1\n")], "OK", ""),
+        ("diario oltre 30 KB", [("journal", "- Tocca: D1\n", "- Tocca: D1\n" + "x" * 31000)], "W", "sposta le voci più vecchie"),
+        ("voce del diario oltre il tetto", [("journal", "- Tocca: D1\n", "- Tocca: D1\n- " + "x" * 1600 + "\n")], "W", "1 voci oltre 1500 caratteri"),
+        ("diario-da tace sulle voci lunghe vecchie", [("journal", "- Tocca: D1\n", "- Tocca: D1\n- " + "x" * 1600 + "\n")], "OK", "", ["--diario-da", "2026-12-03"]),
+        ("tetto-da tace sulle voci lunghe vecchie", [("journal", "- Tocca: D1\n", "- Tocca: D1\n- " + "x" * 1600 + "\n")], "OK", "", ["--tetto-da", "2026-12-03"]),
+        ("tetto-da lascia il controllo del formato", [("journal", "## 2026-12-01 · iterazione 2", "## 2026-11-20 · una nota\n- " + "x" * 1600 + "\n\n## 2026-12-01 · iterazione 2")], "W", "né «iterazione N» né «evento»", ["--tetto-da", "2026-12-03"]),
+        ("una voce lunga in un file del mese non è segnalata", [("journal", "\n## 2026-12-02 · evento · change 1 `nucleo` archiviata\n- Tocca: D1\n", ""),
+                                                                ("month", "", "## 2026-12-02 · evento · change 1 `nucleo` archiviata\n- Tocca: D1\n- " + "x" * 1600 + "\n")], "OK", ""),
+        ("cancello archiviato di una voce di un incremento", [("state", "## Rischi accettati", "## Incremento fase 2\n\n| # | Questione | Tipo | Pri. | Stato |\n|---|---|---|---|---|\n| Q4 | Riepilogo del mattino. Prima della change 1 | prototipo | B | aperta |\n\n## Rischi accettati")], "E", "Q4 è aperta ma il suo cancello"),
+        ("cancello di una voce del backlog su una change inesistente", [("state", "| Q2 | Basta un file SQLite?", "| Q2 | Basta un file SQLite? Prima della change 7")], "E", "Q2: il cancello nomina la change «7»"),
+        ("seme di verifica riusato da un'altra prova", [("project", "| 2 | verifica | P-001 |", "| 2 | verifica | P-001 |\n| 2 | verifica | change 2 `esporta` (generatore `genera.py`) |")], "E", "registro dei semi: il seme 2 è di verifica"),
+        ("seme di taratura riusato come verifica con un altro generatore", [("project", "| 2 | verifica | P-001 |", "| 2 | verifica | P-001 |\n| 1 | verifica | change 2 `esporta` (generatore `genera.py`) |")], "E", "registro dei semi: il seme 1 è di verifica"),
+        ("riuso di un seme dichiarato", [("project", "| 2 | verifica | P-001 |", "| 2 | verifica | P-001 |\n| 2 | verifica (riusato) | change 2 `esporta` (generatore `genera.py`) |")], "OK", ""),
+        ("seme di verifica consumato usato per tarare", [("project", "| 2 | verifica | P-001 |", "| 2 | verifica | P-001 |\n| 2 | taratura | P-002 (consumato come verifica da P-001) |")], "OK", ""),
+        ("seme che tara e verifica la stessa prova", [("project", "| 2 | verifica | P-001 |", "| 2 | verifica | P-001 |\n| 1 | verifica | P-001 |")], "E", "registro dei semi: il seme 1 è di verifica"),
+        ("la stessa prova elenca due volte il suo seme di verifica", [("project", "| 2 | verifica | P-001 |", "| 2 | verifica | P-001 |\n| 2 | verifica | P-001 (ripetizione dopo una correzione) |")], "OK", ""),
+        ("una data dopo il cancello non è una change", [("state", "Prima della change 2", "Prima della change 2 e 2026-12-20")], "OK", ""),
+        ("evento senza tocca dietro una voce con lo stesso titolo", [("journal", "- Tocca: D1\n", "- Tocca: D1\n\n## 2026-12-03 · evento · U1 deciso\n- Tocca: D2\n"),
+                                                                     ("month", "", "## 2026-12-03 · evento · U1 deciso\n- Aggiornati: D2\n")], "E", "evento senza «Tocca"),
+        ("un file nella cartella del diario che non è un mese non è diario", [("note", "", "## 2026-12-01 · iterazione 9 · una nota\n")], "OK", ""),
     ])
 
 
-def run(lang: dict, edits=(), extra=()) -> tuple[int, str]:
+def build(lang: dict, tmp: str, edits=()) -> None:
     files = dict(lang["files"])
     for key, old, new in edits:
+        if key not in files and old == "":  # a file the minimal project does not have (a month file of the journal)
+            files[key] = new
+            continue
         assert old in files[key], f"the fixture has no {old!r} in {key}"
         files[key] = files[key].replace(old, new)
+    for key, text in files.items():
+        path = Path(tmp) / lang["paths"][key]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+def run(lang: dict, edits=(), extra=()) -> tuple[int, str]:
     with tempfile.TemporaryDirectory() as tmp:
-        for key, text in files.items():
-            path = Path(tmp) / lang["paths"][key]
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
+        build(lang, tmp, edits)
         r = subprocess.run([sys.executable, str(ROOT / lang["script"]), lang["root"], tmp,
                             lang["project"], str(Path(tmp) / lang["paths"]["project"]), *extra],
                            capture_output=True, text=True)
@@ -434,6 +493,126 @@ class Check(unittest.TestCase):
     def test_the_two_languages_have_the_same_cases(self):
         self.assertEqual(len(EN["cases"]), len(IT["cases"]))
         self.assertEqual([(len(e), k) for _, e, k, *_ in EN["cases"]], [(len(e), k) for _, e, k, *_ in IT["cases"]])
+
+
+class Journal(unittest.TestCase):
+    """The tool that moves the older entries to the month files, and the check script on what it leaves."""
+
+    def call(self, lang: dict, tmp: str, *args: str) -> tuple[int, str]:
+        tool, folder_arg, folder, *_ = lang["tool"]
+        r = subprocess.run([sys.executable, str(ROOT / tool), lang["root"], tmp, folder_arg, folder, *args],
+                           capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+    def check(self, lang: dict, tmp: str, *args: str) -> tuple[int, str]:
+        r = subprocess.run([sys.executable, str(ROOT / lang["script"]), lang["root"], tmp,
+                            lang["project"], str(Path(tmp) / lang["paths"]["project"]), *args], capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+    def test_entries_move_unchanged_and_are_still_counted(self):
+        for lang in (EN, IT):
+            keep, dry = lang["tool"][3], lang["tool"][4]
+            with self.subTest(script=lang["tool"][0]), tempfile.TemporaryDirectory() as tmp:
+                build(lang, tmp)
+                journal, month = Path(tmp) / lang["paths"]["journal"], Path(tmp) / lang["paths"]["month"]
+                before = journal.read_text(encoding="utf-8")
+                code, out = self.call(lang, tmp, keep, "1", dry)
+                self.assertEqual(code, 0, out)
+                self.assertEqual(journal.read_text(encoding="utf-8"), before, "the dry run wrote")
+                self.assertFalse(month.exists())
+                code, out = self.call(lang, tmp, keep, "1")
+                self.assertEqual(code, 0, out)
+                after, moved = journal.read_text(encoding="utf-8"), month.read_text(encoding="utf-8")
+                self.assertEqual(after.count("\n## "), 1)
+                self.assertEqual(moved.count("\n## "), 2)
+                first = before.index("## ")
+                self.assertEqual(moved[moved.index("## "):] + after[after.index("## "):], before[first:])  # byte for byte
+                self.assertEqual(after[:after.index("## ")], before[:first])
+                code, out = self.check(lang, tmp)
+                self.assertEqual(code, 0, out)
+                self.assertIn(lang["clean"], out)
+                code, out = self.call(lang, tmp, keep, "1")  # nothing left to move: the files stay as they are
+                self.assertEqual(code, 0, out)
+                self.assertEqual(journal.read_text(encoding="utf-8"), after)
+                self.assertEqual(month.read_text(encoding="utf-8"), moved)
+
+    def test_the_format_in_a_comment_is_not_an_entry(self):
+        for lang in (EN, IT):
+            with self.subTest(script=lang["tool"][0]), tempfile.TemporaryDirectory() as tmp:
+                word = lang["words"]["iteration"]
+                build(lang, tmp, [("journal", f"\n## 2026-12-01 · {word} 1", f"\n<!-- Format:\n## YYYY-MM-DD · {word} N\n-->\n\n## 2026-12-01 · {word} 1")])
+                code, out = self.call(lang, tmp, lang["tool"][3], "1")
+                self.assertEqual(code, 0, out)
+                journal = (Path(tmp) / lang["paths"]["journal"]).read_text(encoding="utf-8")
+                self.assertIn("<!-- Format:", journal)
+                self.assertNotIn("YYYY", (Path(tmp) / lang["paths"]["month"]).read_text(encoding="utf-8"))
+                code, out = self.check(lang, tmp)
+                self.assertEqual(code, 0, out)
+
+    def test_a_month_file_that_ends_later_stops_the_move(self):
+        for lang in (EN, IT):
+            with self.subTest(script=lang["tool"][0]), tempfile.TemporaryDirectory() as tmp:
+                word = lang["words"]["iteration"]
+                build(lang, tmp, [("month", "", f"## 2026-12-09 · {word} 9 · later\n")])
+                before = (Path(tmp) / lang["paths"]["journal"]).read_text(encoding="utf-8")
+                code, out = self.call(lang, tmp, lang["tool"][3], "1")
+                self.assertEqual(code, 1, out)
+                self.assertEqual((Path(tmp) / lang["paths"]["journal"]).read_text(encoding="utf-8"), before)
+
+    def test_line_endings_stay_and_an_interrupted_move_is_not_repeated(self):
+        for lang in (EN, IT):
+            keep = lang["tool"][3]
+            with self.subTest(script=lang["tool"][0]), tempfile.TemporaryDirectory() as tmp:
+                build(lang, tmp)
+                journal, month = Path(tmp) / lang["paths"]["journal"], Path(tmp) / lang["paths"]["month"]
+                journal.write_bytes(journal.read_bytes().replace(b"\n", b"\r\n"))
+                before = journal.read_bytes()
+                first = before.index(b"## ")
+                second = before.index(b"## ", first + 1)
+                month.parent.mkdir()
+                month.write_bytes(before[first:second])  # as a move interrupted after the month file was written
+                code, out = self.call(lang, tmp, keep, "1")
+                self.assertEqual(code, 0, out)
+                after, moved = journal.read_bytes(), month.read_bytes()
+                self.assertEqual(moved + after[after.index(b"## "):], before[first:])  # no entry twice, every \r\n in place
+                self.assertFalse(list(month.parent.glob("*.tmp")))
+                code, out = self.call(lang, tmp, keep, "0")
+                self.assertEqual(code, 2, out)
+
+    def test_context_reads_ranges_and_odd_rows(self):
+        for lang in (EN, IT):
+            flag = lang["tool"][5]
+            with self.subTest(script=lang["script"]), tempfile.TemporaryDirectory() as tmp:
+                build(lang, tmp, [("state", "| U1 |", "| U7 |\n| U1 |"), ("state", "| 1 | `", "| 13 |\n| 1 | `"),
+                                  ("spec", "## 10.", "- See Q1-Q3 and D1–D2.\n\n## 10.")])
+                code, out = self.check(lang, tmp, flag)
+                self.assertEqual(code, 0, out)
+                code, out = self.check(lang, tmp, flag, "Q2", "", "D2")
+                self.assertEqual(code, 0, out)
+                spec = lang["paths"]["spec"]
+                self.assertRegex(out.split("== D2")[0], rf"{spec}:\d+: - .*Q1-Q3")
+                self.assertRegex(out.split("== D2")[1], rf"{spec}:\d+: - .*D1–D2")
+
+    def test_context_prints_the_start_and_the_citations(self):
+        for lang in (EN, IT):
+            flag = lang["tool"][5]
+            with self.subTest(script=lang["script"]), tempfile.TemporaryDirectory() as tmp:
+                build(lang, tmp)
+                self.call(lang, tmp, lang["tool"][3], "1")
+                code, out = self.check(lang, tmp, flag)
+                self.assertEqual(code, 0, out)
+                for fragment in (lang["words"]["entries"], lang["words"]["last"], "C: Q2", "Q3 B"):
+                    self.assertIn(fragment, out)
+                self.assertRegex(out, r":\d+: 2 \w+ · ")  # the change not archived
+                self.assertNotIn("Q1 ", out.split(lang["words"]["entries"])[1])  # closed: not listed
+                code, out = self.check(lang, tmp, flag, "Q2", "D1")
+                self.assertEqual(code, 0, out)
+                state, spec, journal = (lang["paths"][k] for k in ("state", "spec", "journal"))
+                self.assertRegex(out, rf"{state}:\d+: \| Q2 \|")
+                self.assertRegex(out, rf"{spec}:\d+: .*\(Q2\)")
+                self.assertRegex(out, rf"{spec}:\d+: \| D1 \|")
+                self.assertRegex(out, rf"{journal}:\d+: ## .*1")  # the journal entry that cites D1, by its heading
+                self.assertNotIn("Q3", out.split("== D1")[0].replace("Q2, Q3", ""))
 
 
 if __name__ == "__main__":

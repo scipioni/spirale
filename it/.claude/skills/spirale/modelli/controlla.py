@@ -5,6 +5,14 @@ Solo lettura e solo libreria standard (Python 3.10+). Si lancia dalla radice del
 
     python3 .claude/skills/spirale/modelli/controlla.py [--radice DIR] [--specifica FILE]
         [--affinamento DIR] [--prototipi DIR] [--prototipi-da N] [--diario-da AAAA-MM-GG] [--progetto FILE]
+        [--tetto-da AAAA-MM-GG] [--contesto [ID ...]]
+
+Il diario è diario.md più i file per mese diario/AAAA-MM.md, dove archivia-diario.py sposta le voci più
+vecchie: iterazioni, eventi e change archiviate si contano su tutti, in ordine.
+--contesto stampa ciò che serve per cominciare un'iterazione, al posto della lettura dei file interi, e non
+esegue controlli: senza ID i contatori, i traguardi, le voci aperte per priorità, le domande non decise, le
+change non archiviate e le ultime voci del diario; con gli ID (Q12 D7 U3 CS2 P-041) ogni riga che li cita in
+stato, archivio e specifica e le voci del diario che li citano, ciascuna con file:riga.
 
 Errori (uscita 1): contatore delle iterazioni diverso dalle voci di iterazione del diario; voce «evento» senza
 «Tocca:»; [da verificare] senza una voce Q aperta o un rischio accettato vicino; D o Q citata che non esiste;
@@ -13,7 +21,9 @@ con il piano delle change, senza una change che la misuri sul prodotto, un risch
 tracciata di un incremento che la porti (prima del LCA dell'incremento le sue change non sono nel piano);
 ESITO.md senza punti del criterio, senza esito di un punto, senza verdetto o, con la verifica indipendente,
 senza «Verdetto prima della verifica» o senza la riga «Portata»; seme di verifica di un ESITO.md usato anche
-per tarare, assente dal registro dei semi di progetto.md o già usato da una prova precedente; ESITO.md che
+per tarare, assente dal registro dei semi di progetto.md o già usato da una prova precedente; seme di verifica
+che il registro dei semi elenca già per un'altra prova, anche con un altro generatore, se l'uso non lo dichiara
+«verifica (riusato)»; ESITO.md che
 dichiara «Stato: in corso» (criterio scritto, esecuzione non conclusa: esiti, verdetto, verifica e registro
 dei semi si controllano alla chiusura) ma ha già un esito di un punto o un verdetto, o con il seme nel registro
 con un uso diverso da «verifica (in corso)»; ESITO.md concluso con il seme ancora «verifica (in corso)»; rischio accettato senza data o citato senza la sezione «Rischi
@@ -21,15 +31,22 @@ accettati»; voce Q chiusa come rischio accettato ma assente da quella sezione; 
 archiviate diverso dal diario, oppure revisione di coerenza scaduta (più di tre change archiviate dall'ultima);
 piano delle change incoerente (D non coperta né rinviata, D o Q inesistente, dipendenza verso una change che
 non viene prima, change archiviata che dipende da una non archiviata, voce Q aperta assegnata solo a change
-archiviate, voce aperta con il cancello su una change archiviata o inesistente, cartella di una change
+archiviate, voce aperta, in qualunque sezione di stato.md, con il cancello su una change archiviata o
+inesistente, cartella di una change
 presente ma «da fare» nel piano, stato sconosciuto).
 Avvisi: ciò che non si riesce a leggere, change non archiviata con più di cinque voci Q aperte,
 stato.md con più di 25 KB di testo che si può accorciare (storia, voci chiuse, domande decise, testi di contorno:
 le righe delle voci non chiuse, delle domande non decise e delle change non archiviate non contano; con le due
-sezioni più grandi) o con voci chiuse e domande decise da archiviare, voci di diario né iterazione né
+sezioni più grandi) o con voci chiuse e domande decise da archiviare, diario.md oltre 30 KB (le voci più
+vecchie vanno in diario/ con archivia-diario.py), voci di diario.md oltre 1500 caratteri (datate da
+--tetto-da in poi o, se manca, da --diario-da in poi), voci di diario né iterazione né
 evento, revisione di coerenza dovuta alla terza change archiviata o superata per numero di iterazioni, voce A
 aperta senza cancello, change «in corso» senza cartella o archiviata con task da completare, più revisioni
 d'impegno in attesa, voci aperte in stato-archivio.md.
+Limiti della lettura: un cancello è la frase «prima della change N» (anche «N, M e K») nella riga di una voce,
+quindi una prosa che usa le stesse parole per altro è letta come cancello; l'uso di un seme è la prima parola
+della sua cella («verifica», «taratura»); un riuso dichiarato «verifica (riusato)» è elencato, non confrontato
+con il suo ESITO.md; una domanda U conta come decisa quando la sua riga ha la parola «decisa» o «deciso».
 La parte di giudizio (una change che usa ciò che nasce in una successiva, la qualità delle evidenze) resta
 alla revisione di coerenza.
 """
@@ -47,6 +64,8 @@ CHIUSE_MAX = 30  # righe Q chiuse che possono restare in stato.md
 U_DECISE_MAX = 10  # domande U decise che possono restare in stato.md
 REVISIONE_CHANGE = 3  # change archiviate dall'ultima revisione di coerenza che la rendono dovuta
 VOCI_MAX = 5  # voci Q aperte che una change non archiviata può raccogliere prima di essere divisa
+DIARIO_MAX = 30_000  # byte di diario.md prima che le voci più vecchie passino in diario/AAAA-MM.md
+VOCE_MAX = 1_500  # caratteri di una voce del diario: il dettaglio resta in ESITO.md o nel design archiviato
 
 errori: list[str] = []
 avvisi: list[str] = []
@@ -157,7 +176,31 @@ def riferimenti_change(testo: str) -> list[str]:
 # ---------------------------------------------------------------- controlli
 
 
-def controlla_diario(stato: str, diario: str, da: str = "") -> None:
+def voci_diario(testo: str) -> list[tuple[str, str]]:
+    """Voci del diario in ordine: titolo (senza i cancelletti) e testo intero, titolo compreso."""
+    out: list[list[str]] = []
+    for riga in testo.splitlines():
+        if riga.startswith("## "):
+            out.append([riga[3:].strip(), riga])
+        elif out:
+            out[-1][1] += "\n" + riga
+    return [(t, v.rstrip()) for t, v in out]
+
+
+def controlla_diario(stato: str, diario: str, da: str = "", corrente: str | None = None, tetto_da: str | None = None) -> None:
+    """diario: i file per mese e diario.md, in ordine; corrente: il solo diario.md, la parte che si legge;
+    da: le voci datate prima hanno il formato di allora; tetto_da: lo stesso per la loro lunghezza."""
+    tetto_da = da if tetto_da is None else tetto_da
+    if corrente is not None:
+        peso = len(corrente.encode("utf-8"))
+        if peso > DIARIO_MAX:
+            avvisi.append(f"diario.md: {peso / 1000:.0f} KB, oltre {DIARIO_MAX // 1000}: sposta le voci più vecchie in "
+                          f"diario/AAAA-MM.md con archivia-diario.py (spostate senza modifiche, restano contate)")
+        lunghe = [(t, len(v)) for t, v in voci_diario(corrente)
+                  if len(v) > VOCE_MAX and ((data := re.match(r"\d{4}-\d{2}-\d{2}", t)) is None or data.group() >= tetto_da)]
+        if lunghe:
+            avvisi.append(f"diario.md: {len(lunghe)} voci oltre {VOCE_MAX} caratteri, es. «{lunghe[-1][0][:60]}» "
+                          f"({lunghe[-1][1]}): una voce è di poche righe che rimandano a ESITO.md o al design archiviato")
     m = re.search(r"Iterazioni eseguite:\s*\**(\d+)", stato)
     if not m:
         avvisi.append("stato.md: riga «Iterazioni eseguite: N» non trovata")
@@ -183,8 +226,8 @@ def controlla_diario(stato: str, diario: str, da: str = "") -> None:
     if altre:
         avvisi.append(f"diario: {len(altre)} voci né «iterazione N» né «evento» (formato vecchio?), "
                       f"es. «{altre[0][:80]}»")
-    for titolo, corpo in sezioni(diario).items():
-        if re.search(r"·\s*evento\b", titolo) and not re.search(r"Tocca\s*:", corpo):
+    for titolo, testo in voci_diario(diario):  # una per una: due voci possono avere lo stesso titolo
+        if re.search(r"·\s*evento\b", titolo) and not re.search(r"Tocca\s*:", testo.partition("\n")[2]):
             errori.append(f"diario: evento senza «Tocca: …»: «{titolo[:80]}»")
     ultima = max((i for i, t in enumerate(titoli) if "revisione di coerenza" in t.lower()), default=-1)
     # «evento · change N `nome` archiviata» (modello dal 1.2) oppure il formato precedente «change N `nome` archiviata»;
@@ -394,9 +437,53 @@ def registro_semi(progetto: str | None) -> list[tuple[str, str, set[int]]] | Non
     corpo = sezione(progetto or "", "Registro dei semi")
     if corpo is None:
         return None
-    _, righe = tabella(corpo)
-    return [(s, pulisci(r[1]).lower(), {int(n) for n in re.findall(r"P-0*(\d+)", r[2])})
-            for r in righe if len(r) >= 3 for s in re.findall(r"\d+", pulisci(r[0]))]
+    return [(s, uso, {int(n) for n in re.findall(r"P-0*(\d+)", prova)}) for semi_riga, uso, prova in righe_registro(corpo)
+            for s in semi_riga]
+
+
+def righe_registro(corpo: str) -> list[tuple[list[str], str, str]]:
+    """Righe del registro dei semi: semi della cella, uso, prova; le colonne si trovano dall'intestazione."""
+    testa, righe = tabella(corpo)
+
+    def col(nome: str, ripiego: int) -> int:
+        return next((i for i, t in enumerate(testa) if t.startswith(nome)), ripiego)
+
+    c_seme, c_uso, c_prova = col("sem", 0), col("uso", 1), col("prova", 2)
+    return [(re.findall(r"\d+", re.sub(r"\(.*?\)", "", pulisci(r[c_seme]))), pulisci(r[c_uso]).lower(), pulisci(r[c_prova]))
+            for r in righe if len(r) > max(c_seme, c_uso, c_prova)]
+
+
+def chiavi_prova(prova: str) -> set[str]:
+    """Ciò che identifica la prova di una riga del registro: i suoi P-NNN e i numeri delle change, o il testo."""
+    testo = prova.split("(")[0].strip() or prova  # ciò che le parentesi aggiungono (il generatore, una nota) non è la prova
+    chiavi = {f"P{int(n)}" for n in re.findall(r"P-0*(\d+)", testo)}
+    chiavi |= {f"C{int(n)}" for n in re.findall(r"\bchange\s+[A-Za-z]?(\d+)", testo, re.I)}  # «change 8» è «C8»
+    return chiavi or {testo.strip().lower()}
+
+
+def controlla_registro_semi(progetto: str | None) -> None:
+    """Un seme di verifica è nuovo in tutto il registro: il numero è consumato per ogni generatore."""
+    corpo = sezione(progetto or "", "Registro dei semi")
+    if corpo is None:
+        return
+    visti: dict[str, list[tuple[set[str], str, str]]] = {}
+    dichiarati: list[str] = []
+    for semi_riga, uso, prova in righe_registro(corpo):
+        chiavi = chiavi_prova(prova)
+        for s in semi_riga:
+            # la stessa prova può elencare due volte il suo seme di verifica (una ripetizione); ogni altra riga consuma il numero
+            prima = [testo for k, u, testo in visti.get(s, []) if not (k == chiavi and u.startswith("verifica"))]
+            if uso.startswith("verifica") and prima:
+                if re.search(r"\briusat[oa]\b", uso):
+                    dichiarati.append(s)
+                else:
+                    errori.append(f"registro dei semi: il seme {s} è di verifica per «{prova[:60]}» ma il registro lo ha già "
+                                  f"per «{prima[0][:60]}»: un seme di verifica è nuovo per ogni prova, anche con un altro "
+                                  f"generatore; prendine uno nuovo, o dichiara l'uso «verifica (riusato)», che vale "
+                                  f"come taratura")
+            visti.setdefault(s, []).append((chiavi, uso, prova))
+    info.append(f"registro dei semi: {len(visti)} semi"
+                + (f", riusi dichiarati (valgono come taratura): {', '.join(dichiarati)}" if dichiarati else ""))
 
 
 def voce_elenco(corpo: str, inizio: str) -> str:
@@ -567,16 +654,22 @@ def controlla_piano(stato: str, q: dict[str, str], d: dict[str, str], dir_change
     fatte = sum(c["stato"] == "archiviata" for c in piano)
     info.append(f"piano: {len(piano)} change, {fatte} archiviate; {len(d)} decisioni, {len(coperte & set(d))} coperte")
 
-    # cancelli: ogni voce A o B di «Dopo LCA» dice prima di quale change va chiusa
+    # cancelli: una voce dice prima di quale change va chiusa («Prima della change N»), in «Dopo LCA» o in un incremento
     per_id = {c["id"]: c for c in piano}
     per_nome = {c["nome"].lower(): c for c in piano}
     per_num = {num(c["id"]): c for c in piano}  # «change 8» trova la riga «C8» del piano
-    for ident, cs in righe_q(sezione(stato, "Dopo LCA") or ""):
+    righe, titolo = [], ""
+    for riga in stato.splitlines():  # riga per riga: due sezioni possono avere lo stesso titolo
+        if riga.startswith("## "):
+            titolo = riga[3:].strip()
+        elif m := re.match(r"\|\s*\**(Q\d+)\**\s*\|", riga):
+            righe.append((titolo, m.group(1), celle(riga)))
+    for titolo, ident, cs in righe:  # i cancelli di ogni sezione: backlog, «Dopo LCA», incrementi
         if stato_q(cs) not in Q_APERTE:
             continue
         bersagli = []
-        for m in re.finditer(r"\bprima\s+(?:di|dell[a]\b|del(?:le|i)?\b|entro\b)[^.;|\n]{0,40}?\bchanges?\s+"
-                             r"((?:[A-Za-z]?\d+|`[^\x60]+`)(?:\s*(?:,|e)\s*(?:[A-Za-z]?\d+|`[^\x60]+`))*)", " ".join(cs), re.I):
+        for m in re.finditer(r"\bprima\s+(?:di\b|dell(?:a\b|['’])|del(?:le|i)?\b|entro\b)[^.;|\n]{0,40}?\bchanges?\s+"
+                             r"((?:[A-Za-z]?\d+|`[^\x60]+`)(?:\s*(?:,|e)\s*(?:[A-Za-z]?\d+(?![\d-])|`[^\x60]+`))*)", " ".join(cs), re.I):
             for x in riferimenti_change(m.group(1)):
                 c = per_id.get(x) or per_nome.get(x.lower()) or (per_num.get(num(x)) if x[-1].isdigit() else None)
                 if c is None:
@@ -586,7 +679,7 @@ def controlla_piano(stato: str, q: dict[str, str], d: dict[str, str], dir_change
         if bersagli and all(c["stato"] == "archiviata" for c in bersagli):
             errori.append(f"{ident} è aperta ma il suo cancello (change {', '.join(c['id'] for c in bersagli)}) "
                           f"è archiviata")
-        elif not bersagli and priorita(cs) == "A":
+        elif not bersagli and priorita(cs) == "A" and titolo.lower().startswith("dopo lca"):
             avvisi.append(f"{ident}: priorità A aperta senza cancello (prima di quale change va chiusa)")
 
     # cartelle delle change: «in corso» con la cartella, nessun task aperto nell'archivio
@@ -611,6 +704,87 @@ def controlla_piano(stato: str, q: dict[str, str], d: dict[str, str], dir_change
                 avvisi.append(f"change archiviata {p.name}: {aperti} task senza segno di completamento")
 
 
+# ---------------------------------------------------------------- contesto
+
+
+def contesto(ids: list[str], file: list[tuple[str, str]], diari: list[tuple[str, str]]) -> None:
+    """Ciò che serve per cominciare un'iterazione, con file:riga, così nessun file si legge intero. file: stato,
+    archivio, specifica (nome, testo grezzo); diari: i file per mese e diario.md, in ordine."""
+    def corto(riga: str, n: int) -> str:
+        riga = riga.strip()
+        return riga if len(riga) <= n else riga[:n] + " […]"
+
+    def vuota(testo: str) -> str:  # i formati nei commenti non sono voci; i numeri di riga restano
+        return re.sub(r"<!--.*?-->", lambda m: "\n" * m.group().count("\n"), testo, flags=re.S)
+
+    file = [(nome, vuota(testo)) for nome, testo in file]
+    diari = [(nome, vuota(testo)) for nome, testo in diari]
+    titoli = [(nome, i, riga) for nome, testo in diari
+              for i, riga in enumerate(testo.splitlines(), 1) if riga.startswith("## ")]
+    ids = [x for x in ids if x.strip()]
+    if ids:
+        for ident in ids:
+            cita = re.compile(rf"(?<![\w-]){re.escape(ident)}(?![\w-]|\d)")
+            lettera = re.fullmatch(r"([A-Z]+)\d+", ident)  # lo cita anche un intervallo: «Q2-Q4» cita Q3
+
+            def citato(testo: str) -> bool:
+                return bool(cita.search(testo)) or (lettera is not None and ident in espandi(testo, lettera.group(1)))
+
+            print(f"== {ident}")
+            for nome, testo in file:
+                for i, riga in enumerate(testo.splitlines(), 1):
+                    if citato(riga):
+                        sua = re.match(rf"\|\s*\**{re.escape(ident)}\**\s*\|", riga)  # la sua riga: intera
+                        print(f"{nome}:{i}: {corto(riga, 4000 if sua else 240)}")
+            for nome, testo in diari:
+                righe = testo.splitlines()
+                inizi = [i for i, riga in enumerate(righe) if riga.startswith("## ")]
+                for a, b in zip(inizi, inizi[1:] + [len(righe)]):
+                    if citato("\n".join(righe[a:b])):
+                        print(f"{nome}:{a + 1}: {corto(righe[a], 160)}")
+        return
+    nome_stato, stato = file[0]
+    righe = stato.splitlines()
+    print(f"== {nome_stato}: contatori")
+    for riga in righe:
+        if riga.startswith("## "):
+            break
+        if riga.strip() and not riga.startswith("# "):
+            print(corto(riga, 240))
+    print("== traguardi")
+    _, tab = tabella(sezione(stato, "Traguardi") or "")
+    for r in tab:
+        if r and pulisci(r[0]):
+            print(f"{pulisci(r[0])}: {corto(pulisci(r[-1]), 100)}")
+    numerate = list(enumerate(righe, 1))
+    aperte = [(priorita(celle(riga)) or "?", num(m.group(1)), i, m.group(1), celle(riga)) for i, riga in numerate
+              if (m := re.match(r"\|\s*\**(Q\d+)\**\s*\|", riga)) and stato_q(celle(riga)) in Q_APERTE]
+    print(f"== voci aperte: {len(aperte)}")
+    alte = any(pri in ("A", "B") for pri, *_ in aperte)  # con voci A o B aperte, le C sono solo nominate
+    for pri, _, i, ident, cs in sorted(aperte):
+        if not (alte and pri == "C"):
+            print(f"{nome_stato}:{i}: {ident} {pri} {stato_q(cs)} · {corto(pulisci(cs[1]), 110)}")
+    if alte and any(pri == "C" for pri, *_ in aperte):
+        print("C: " + ", ".join(ident for pri, _, _, ident, _ in sorted(aperte) if pri == "C"))
+    print("== domande per l'utente non decise")
+    for i, riga in numerate:
+        if (m := re.match(r"\|\s*\**(U\d+)", riga)) and not re.search(r"\bdeci[ds]", riga, re.I):
+            print(f"{nome_stato}:{i}: {m.group(1)} · {corto(pulisci((celle(riga) + [''])[1]), 110)}")
+    print("== change non archiviate")
+    piano = False
+    for i, riga in numerate:
+        if riga.startswith("## "):
+            piano = riga[3:].strip().lower().startswith("implementazione")
+        elif piano and riga.lstrip().startswith("|"):
+            cs = celle(riga)
+            if (len(cs) > 1 and re.fullmatch(r"[A-Za-z]?\d+", pulisci(cs[0]))
+                    and not any(pulisci(c).lower().startswith("archiviat") for c in cs[2:])):
+                print(f"{nome_stato}:{i}: {pulisci(cs[0])} {corto(pulisci(cs[1]), 80)} · {corto(pulisci(cs[-1]), 40)}")
+    print("== ultime voci del diario")
+    for nome, i, riga in titoli[-3:]:
+        print(f"{nome}:{i}: {corto(riga, 160)}")
+
+
 # ---------------------------------------------------------------- avvio
 
 
@@ -624,16 +798,35 @@ def main() -> int:
                     help="controlla solo gli ESITO.md dei prototipi da N in poi (quelli scritti con i modelli nuovi)")
     ap.add_argument("--diario-da", default="", metavar="AAAA-MM-GG",
                     help="non segnalare il formato delle voci del diario precedenti a questa data")
+    ap.add_argument("--tetto-da", default=None, metavar="AAAA-MM-GG",
+                    help="non segnalare la lunghezza delle voci del diario precedenti a questa data (predefinita: --diario-da)")
     ap.add_argument("--progetto", default=str(Path(__file__).resolve().parent.parent / "progetto.md"),
                     help="progetto.md della skill, con il registro dei semi (predefinito: accanto a modelli/)")
     ap.add_argument("--openspec", default="openspec/changes", help="cartella delle change di OpenSpec, relativa alla radice")
+    ap.add_argument("--contesto", nargs="*", default=None, metavar="ID",
+                    help="stampa ciò che serve per cominciare un'iterazione (contatori, voci aperte, ultime voci del "
+                         "diario) o, con gli ID (Q12 D7 U3 P-041), dove sono citati, con file:riga; nessun controllo")
     a = ap.parse_args()
     radice = Path(a.radice).resolve()
     aff = radice / a.affinamento
 
     stato = leggi(aff / "stato.md", "stato")
     spec = leggi(radice / a.specifica, "specifica")
-    diario = leggi(aff / "diario.md", "diario")
+    mesi = (sorted(p for p in (aff / "diario").iterdir() if re.fullmatch(r"\d{4}-\d{2}\.md", p.name))
+            if (aff / "diario").is_dir() else [])  # solo i file per mese: ogni altro file lì non è diario
+    if a.contesto is not None:
+        def grezzo(p: Path) -> str:
+            return p.read_text(encoding="utf-8", errors="replace") if p.is_file() else ""
+
+        def nome(p: Path) -> str:
+            return str(p.relative_to(radice)) if p.is_relative_to(radice) else str(p)
+
+        contesto(a.contesto, [(nome(p), grezzo(p)) for p in (aff / "stato.md", aff / "stato-archivio.md", radice / a.specifica)],
+                 [(nome(p), grezzo(p)) for p in (*mesi, aff / "diario.md")])
+        return 0
+    corrente = leggi(aff / "diario.md", "diario")
+    vecchi = [t for p in mesi if (t := leggi(p, "diario")) is not None]
+    diario = "\n".join([*vecchi, corrente]) if corrente is not None else None
     archivio_p = aff / "stato-archivio.md"
     archivio = leggi(archivio_p, "archivio") if archivio_p.exists() else None
 
@@ -652,7 +845,7 @@ def main() -> int:
         rischi = prova("rischi accettati", controlla_rischi, stato) or set()
         prova("revisioni", controlla_revisioni, stato, aff / "revisioni")
         if diario is not None:
-            prova("diario", controlla_diario, stato, diario, a.diario_da)
+            prova("diario", controlla_diario, stato, diario, a.diario_da, corrente, a.tetto_da)
     if spec is not None:
         d = prova("registro delle decisioni", registro_d, spec) or {}
         if not d:
@@ -668,6 +861,8 @@ def main() -> int:
     progetto_p = Path(a.progetto)
     registro = prova("registro dei semi", registro_semi,
                      progetto_p.read_text(encoding="utf-8", errors="replace") if progetto_p.is_file() else None)
+    prova("registro dei semi", controlla_registro_semi,
+          progetto_p.read_text(encoding="utf-8", errors="replace") if progetto_p.is_file() else None)
     prova("ESITO.md", controlla_esiti, radice / a.prototipi, a.prototipi_da, registro)
 
     for x in info:

@@ -69,18 +69,18 @@ Tutto lo stato del metodo vive in file versionati nel repository: nessuna memori
 | --- | --- | --- |
 | `docs/architettura.md` | la specifica: scopo, principi, architettura, decisioni D numerate, questioni aperte, fuori ambito | l'agente; scopo e principi solo su decisione della persona |
 | `docs/affinamento/stato.md` | traguardi, backlog con il rischio di ogni questione (Q), domande per la persona (U), rischi accettati, piano delle change, contatori | l'agente |
-| `docs/affinamento/stato-archivio.md` | voci chiuse e domande decise, tolte da `stato.md` a ogni revisione di coerenza e, dopo LCA, a ogni archiviazione di una change, perché resti leggero | l'agente |
-| `docs/affinamento/diario.md` | una voce per iterazione o per evento fuori iterazione, solo in coda, mai riscritta | l'agente |
+| `docs/affinamento/stato-archivio.md` | voci chiuse e domande decise, tolte da `stato.md` a ogni revisione di coerenza e, dopo LCA, a ogni archiviazione di una change, perché resti leggero; si consulta per ID, mai per intero | l'agente |
+| `docs/affinamento/diario.md` | una voce per iterazione o per evento fuori iterazione, solo in coda, mai riscritta; tiene le ultime voci, e le più vecchie passano senza modifiche in `diario/AAAA-MM.md` a ogni revisione di coerenza | l'agente |
 | `docs/affinamento/revisioni/R<NN>.md` | revisioni d'impegno: una pagina per la persona a ogni revisione di coerenza | l'agente; la persona conferma |
 | `docs/affinamento/riferimento.md` | dove sta il sistema di riferimento, come si accede, cosa è permesso fare | la persona |
 | `docs/affinamento/parita.md` | inventario funzionale del riferimento e copertura nella specifica; dopo LCA anche nel prodotto (change e specifiche archiviate), aggiornata a ogni archiviazione | l'agente |
 | `prototipi/NNN-slug/` | codice del prototipo, `ESITO.md`, un comando unico per rieseguire | l'agente |
 | `prototipi/banco.csv` | se c'è: il banco di riferimento, cioè i dati usati da più prototipi in un solo file versionato (CSV o JSON), con una colonna che dice se la riga è di taratura o di verifica; prototipi e test del prodotto lo leggono, non lo ricopiano | l'agente |
 | `openspec/` | dopo LCA: le change (proposta, specifiche, design, task) e le specifiche di comportamento archiviate | l'agente, fuori dal ciclo; la persona conferma |
-| `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti) con le sue quattro parti lette solo quando servono (`dopo-lca.md`, `revisioni.md`, `deleghe.md`, `due-modi.md`), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` (con `controlla.py`, lo script di controllo) | la persona; evolve con le lezioni |
+| `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti) con le sue quattro parti lette solo quando servono (`dopo-lca.md`, `revisioni.md`, `deleghe.md`, `due-modi.md`), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` (con `controlla.py`, lo script di controllo, e `archivia-diario.py`) | la persona; evolve con le lezioni |
 | `HANDOFF.md` | nota di passaggio tra sessioni; per traguardi, backlog e domande rimanda a `stato.md` | l'agente, quando il ciclo si ferma |
 
-Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, semi di verifica contro il registro dei semi, `stato.md` che cresce (dice le sezioni più grandi) e, dopo LCA, il piano delle change, le condizioni di successo nella change che le misura, le change archiviate dall'ultima revisione di coerenza e i cancelli delle voci aperte. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza. In questo repository lo script ha i suoi test (`python3 tests/test_check.py`): un progetto minimo su cui deve passare e varianti rotte su cui deve fallire, in entrambe le lingue; una regola nuova nello script arriva con il suo caso.
+Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, semi di verifica contro il registro dei semi e un seme riusato tra prove o generatori, `stato.md` che cresce (dice le sezioni più grandi), `diario.md` o una voce del diario oltre il suo tetto e, dopo LCA, il piano delle change, le condizioni di successo nella change che le misura, le change archiviate dall'ultima revisione di coerenza e i cancelli delle voci aperte. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza. Il diario si legge su `diario.md` e sui suoi file per mese insieme. Con `--contesto` lo stesso script stampa ciò che serve per cominciare un'iterazione (contatori, voci aperte per priorità, change non archiviate, ultime voci del diario) o, dati alcuni ID, ogni riga che li cita con `file:riga`: la procedura legge per ID e non apre nessun archivio per intero. In questo repository lo script ha i suoi test (`python3 tests/test_check.py`): un progetto minimo su cui deve passare e varianti rotte su cui deve fallire, in entrambe le lingue; una regola nuova nello script arriva con il suo caso.
 
 ## Il ciclo di un'iterazione
 
@@ -157,7 +157,7 @@ Un'evidenza vale solo se il criterio di successo è stato scritto prima di racco
 
 **Portata del verdetto.** I difetti che il revisore trova sono di due specie. Un difetto di conteggio (un numero sbagliato, uno script che controlla meno di quanto dichiara) si corregge. Un difetto di portata dice che la prova dimostra meno di quanto chiede la domanda: stessi casi per tarare e verificare, esaminatore cambiato, correzioni provate fuori dal prodotto, campione al limite della soglia. O si ripete la misura togliendolo, oppure va nella riga «Portata» del verdetto, con la voce Q che lo chiude. Un revisore concorde non basta: per un traguardo o per la misura di una condizione di successo, un verdetto con un limite di portata vale «parziale» finché la voce non è chiusa o la persona non accetta il rischio. Le revisioni d'impegno contano le verifiche per specie: quante concordi, quante con difetti di conteggio, quante con limiti di portata, e quante revisioni del criterio l'hanno corretto prima dell'esecuzione.
 
-**Deleghe e livelli di modello.** Il giudizio resta al modello della sessione; il lavoro lungo e ben delimitato può andare a un sottoagente con un modello più economico. `progetto.md` associa tre livelli (economico, intermedio, principale) ai modelli e i compiti ai livelli. La lettura del riferimento, la ricerca su internet e, a criterio scritto, la scrittura e l'esecuzione del prototipo possono scendere di livello. La scelta della questione, il criterio, il verdetto, l'aggiornamento della specifica e le decisioni delle revisioni restano all'agente principale; la lettura di una revisione di coerenza può andare a un revisore nuovo. La revisione del criterio, la verifica indipendente e quella lettura non usano mai un modello più debole: un revisore più debole concorda più facilmente. I ruoli che tornano (revisore, chi misura, un'area del prodotto) si definiscono una volta come sottoagenti del progetto, con i limiti di sempre già scritti, così la consegna dice solo il compito. Un sottoagente riparte senza contesto, quindi si delega solo il lavoro lungo, e ciò che può fare lo script di controllo non si dà a un modello. Prima di usare un risultato delegato l'agente lo controlla a campione (alcuni `file:riga`, la fonte che decide la scelta, il comando del prototipo rieseguito; per un'implementazione delegata riesegue lui i test). Il diario registra ogni delega come usata, corretta o rifatta, e le revisioni d'impegno le contano per compito: due corrette o rifatte dalla revisione precedente portano quel compito al livello superiore.
+**Deleghe e livelli di modello.** Il giudizio resta al modello della sessione; il lavoro lungo e ben delimitato può andare a un sottoagente con un modello più economico. `progetto.md` associa tre livelli (economico, intermedio, principale) ai modelli e i compiti ai livelli. La lettura del riferimento, la ricerca su internet e, a criterio scritto, la scrittura e l'esecuzione del prototipo possono scendere di livello. La scelta della questione, il criterio, il verdetto, l'aggiornamento della specifica e le decisioni delle revisioni restano all'agente principale; la lettura di una revisione di coerenza può andare a un revisore nuovo. La revisione del criterio, la verifica indipendente e quella lettura non usano mai un modello più debole: un revisore più debole concorda più facilmente. I ruoli che tornano (revisore, chi misura, un'area del prodotto) si definiscono una volta come sottoagenti del progetto, con i limiti di sempre già scritti, così la consegna dice solo il compito. Un sottoagente riparte senza contesto, quindi si delega solo il lavoro lungo, e ciò che può fare lo script di controllo non si dà a un modello. La consegna è breve (il compito, ID e percorsi, che cosa restituire: non il testo di file che il sottoagente può aprire), e un sottoagente si sorveglia ogni 15-20 minuti invece di aspettarlo per ore. Prima di usare un risultato delegato l'agente lo controlla a campione (alcuni `file:riga`, la fonte che decide la scelta, il comando del prototipo rieseguito; per un'implementazione delegata riesegue lui i test). Il diario registra ogni delega come usata, corretta o rifatta, e le revisioni d'impegno le contano per compito: due corrette o rifatte dalla revisione precedente portano quel compito al livello superiore.
 Sezioni di `ESITO.md`: domanda; ipotesi e criterio di successo a punti; ricerca (fonti con URL e data); prototipo (comando, ambiente); risultati; verdetto, con il verdetto prima della verifica, i punti falliti e la portata; verifica indipendente; impatto sulla specifica; nuove questioni.
 
 ## Aggiornare la specifica
@@ -305,6 +305,8 @@ claude            # poi: /spirale           (una iterazione)
 cat docs/affinamento/stato.md         # traguardi, backlog, domande in attesa
 ls docs/affinamento/revisioni/        # revisioni d'impegno da confermare
 tail -30 docs/affinamento/diario.md   # ultime iterazioni
+python3 .claude/skills/spirale/modelli/controlla.py --contesto       # a che punto è il ciclo, in una pagina
+python3 .claude/skills/spirale/modelli/controlla.py --contesto Q12   # ogni riga che cita una voce
 python3 .claude/skills/spirale/modelli/controlla.py   # controllo meccanico di stato, diario, specifica ed esiti
 ```
 
@@ -319,7 +321,7 @@ Si copiano i tre file insieme alla skill (in questo repository la versione itali
 
 ## Riportare le lezioni
 
-Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.9), così ogni progetto sa con quale versione del metodo è stato condotto.
+Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.10), così ogni progetto sa con quale versione del metodo è stato condotto.
 
 ## Esperienza sui primi progetti
 
@@ -453,6 +455,40 @@ Da qui i correttivi della versione 1.8: la prova d'uso per IOC e prima, i due mo
 - **Ciò che nessun passo possiede invecchia.** Il file di istruzioni del progetto è stato segnalato non aggiornato da due revisioni di fila e corretto da nessuna; l'inventario di parità non è stato toccato dalle ultime dieci change archiviate, nessuna delle quali riguardava il riferimento; uno schema rigenerato a ogni iterazione portava uno stato che non gli serviva.
 
 Da qui i correttivi della versione 1.9: il criterio scritto e rivisto prima del codice nelle change che toccano garanzie, numeri o dati, limitato a ciò che la change può rompere, con l'esito nel design archiviato e le esecuzioni una dopo l'altra quando condividono una risorsa; la lettura della revisione di coerenza aperta a un revisore; i sottoagenti del progetto; un incremento con le sue voci dall'inizio e il suo IOC, e le sue condizioni di successo accettate dallo script prima che esistano le sue change; l'istanza della persona separata da una usa e getta per le prove; una decisione registrata dalla sessione che la sente; uno stato che accorcia la storia e non le voci aperte, con una soglia che conta solo ciò che si può accorciare (non le voci aperte, le domande aperte e le change non ancora archiviate); voci di diario più brevi; i file d'ingresso riallineati a ogni revisione.
+
+**Il primo progetto, il costo di un'iterazione** (14 dicembre 2026, metodo 1.9). Dopo 108 iterazioni, 92 eventi e 54 change archiviate, i file del metodo erano diventati il costo principale di ogni avvio: ciò che un'iterazione e ognuno dei suoi sottoagenti leggono prima di fare qualunque lavoro.
+
+| Misura | Valore |
+| --- | --- |
+| `diario.md` | 325 KB in un solo file: lo script di controllo contava le iterazioni solo lì, quindi nulla si poteva spostare |
+| Voci del diario | mediana 1,0 KB per un'iterazione e 1,3 KB per un evento; una su dieci oltre 3,4 KB, la più lunga 7,1 KB |
+| `stato.md` | 58 KB, di cui 21,5 accorciabili: le righe di 79 voci aperte tengono gran parte del resto |
+| `stato-archivio.md` e la specifica | 309 KB e 211 KB |
+| La skill letta a ogni avvio (`SKILL.md`, `dopo-lca.md`, `progetto.md`) | 43 KB |
+| Consegne delle 236 deleghe di quattro giorni | mediana 2,5 KB, una su dieci oltre 4,7 KB, la più lunga 13,5 KB |
+| Cancelli scritti fuori da «Dopo LCA», mai letti dallo script | quelli di 6 voci di un incremento |
+| Seme di verifica usato di nuovo con un secondo generatore, non visto dallo script | 1 |
+| Change che hanno tenuto ferma una sessione per ore | 2: un test appeso senza tempo massimo, una misura con un modello dentro la change |
+
+- **Un file che cresce soltanto si paga a ogni avvio.** Il diario è in sola aggiunta per scelta, e lo script legava il contatore delle iterazioni a quel solo file. Spostare una voce non è riscriverla: le voci più vecchie vanno in file per mese, byte per byte, e lo script conta su tutti.
+- **Una soglia che protegge le voci aperte lascia il file grande.** Dalla 1.9 il testo di una voce aperta non si accorcia per stare sotto una soglia, a ragione; così `stato.md` resta grande quanto il lavoro aperto. La risposta non è una soglia più stretta ma non leggere il file per intero: lo script stampa l'avvio di un'iterazione e le righe che citano un ID.
+- **Un archivio non costa nulla solo se nessuno lo legge per intero.** La procedura diceva dove vanno le voci chiuse, non come si rileggono.
+- **Una consegna si paga a ogni passo del sottoagente.** I ruoli scritti una volta hanno accorciato le consegne, ma quelle lunghe incollavano testo che il sottoagente poteva aprire da sé.
+- **Anche l'attesa è un costo.** Un test senza tempo massimo e una misura lunga dentro una change trasformano un passo piccolo in ore in cui la persona non può correggere la rotta.
+- **Lo script controllava meno di quanto diceva la regola.** Il cancello «Prima della change N» era letto solo in «Dopo LCA», e il registro dei semi confrontava un seme di verifica solo con i prototipi precedenti, non con le prove delle change né tra generatori.
+
+Da qui i correttivi della versione 1.10: il diario in file per mese (`archivia-diario.py`, a ogni revisione di coerenza) con i contatori letti su tutti; un tetto di 1500 caratteri per una voce del diario e di 30 KB per `diario.md`, come avvisi; le letture per ID scritte nella procedura, con `controlla.py --contesto` al posto di `stato.md` intero, e gli archivi consultati solo per ID; la consegna breve e la sorveglianza dei sottoagenti in `deleghe.md`; change piccole con un tempo massimo per test e comandi in `dopo-lca.md`; i cancelli controllati in ogni sezione di `stato.md`; un seme di verifica nuovo in tutto il registro, per ogni generatore, con il riuso dichiarato.
+
+Una stima sullo stesso progetto, in byte letti all'avvio di un'iterazione dopo LCA (circa 3,3 byte per token per il Markdown in italiano; le sezioni della specifica, lette per intervallo prima e dopo, restano fuori):
+
+| Letto all'avvio | 1.9 | 1.10 |
+| --- | --- | --- |
+| La skill (`SKILL.md`, `dopo-lca.md`, `progetto.md`) | 43 KB | 46 KB |
+| Stato | 58 KB, `stato.md` intero | 23 KB: `--contesto` (10 KB) e le righe che citano due ID (circa 6,5 KB ciascuno) |
+| Le ultime tre voci del diario | 6,5 KB in media, fino a 12 | 4,5 KB al più, quando sono voci scritte sotto il tetto |
+| Totale | 108 KB, circa 33 000 token | 74 KB, circa 22 000 token |
+
+Circa un terzo in meno a ogni avvio, e lo stesso per un sottoagente a cui serve lo stato: legge per ID invece di aprire `stato.md` e la coda di un diario di 325 KB. È una stima dalle dimensioni dei file, non una misura delle sessioni: la prossima revisione del progetto dirà se regge.
 
 ## Origini e parentele
 

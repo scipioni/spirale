@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.9, 2026-12-13.
+Method version 1.10, 2026-12-14.
 
 Each invocation runs **one complete iteration** and leaves the repository
 consistent, so the loop can be interrupted and resumed at any time. Do not ask
@@ -36,8 +36,9 @@ where it says something different from this file, `project.md` wins.
 | the specification | **the product of the loop**: scope, principles, architecture, decisions `D<n>`, open questions, out of scope |
 | `reference.md` | where the sources and instances of the reference software are and what is allowed (filled in by the user) |
 | `state.md` | milestones, backlog with risk, questions for the user, counters |
-| `state-archive.md` | closed entries and decided questions moved out of `state.md` |
-| `journal.md` | one entry per iteration or event, append-only, never rewritten |
+| `state-archive.md` | closed entries and decided questions moved out of `state.md`; looked up by ID, never read whole |
+| `journal.md` | one entry per iteration or event, append-only, never rewritten; it keeps the last entries |
+| `journal/YYYY-MM.md` | the older journal entries, moved there unchanged; looked up by ID, never read whole |
 | `parity.md` | functional inventory of the reference and how the specification covers it; after LCA, how the product covers it too |
 | `reviews/R<NN>.md` | commitment reviews for the user |
 | `prototypes/NNN-slug/` | prototype code and `OUTCOME.md` |
@@ -135,8 +136,22 @@ same footing as the reference.
    stop and report it.
 4. Integrate messages that arrived from other sessions (see "Multiple
    sessions").
-5. Read `state.md`, the last 3 journal entries and the relevant sections of
-   the specification. Do not reread the whole specification unless needed.
+5. Read what the iteration needs, not the files (see "Reading by ID").
+
+**Reading by ID.** Every file read whole is paid again at every iteration
+and by every subagent. The check script with `--context` prints the start:
+counters, milestones, open entries by priority, questions not decided,
+changes not archived, the last journal entries, each with `file:line`. Once
+the entry is chosen, `--context <ID …>` (Q, D, U, CS, P-NNN) gives its row
+and every line of state, archive, specification and journal that cites it.
+From there read those lines, the last 3 journal entries and the sections of
+the specification they point to (`grep -n '^#'` for the headings, then the
+range of lines). Never read whole: `state-archive.md`, the month files of the
+journal and the archived changes (only by ID or by name); the specification
+(only at a coherence review, where the reading can go to a reviewer);
+`state.md`, unless the iteration rewrites its structure (a coherence review,
+the change plan). The files of this skill read "when needed" are read when
+needed, not at every start.
 
 ### 1. Choosing the question
 
@@ -268,6 +283,8 @@ Decide with `criteria.md`.
   calibrate. A validation seed whose measure you have read is spent: for
   later runs it counts as calibration. The seed register of `project.md`
   gives the use and the run of every seed, and you update it on closing.
+  A number is spent for every generator of the project: a validation seed
+  is new in the whole register, and you reserve it there before the run.
   Validation cases get spent too: `project.md` keeps for every bench a
   stock of cases never used, and when it no longer suffices for a run,
   writing new ones is a backlog entry, before the next run that counts.
@@ -362,7 +379,9 @@ Then close:
    the iteration is a coherence review, reset the counter of archived
    changes; the seed register of `project.md`, if the run used a seed.
 2. `journal.md`: one appended entry (template in `templates/journal.md`),
-   with the "Delegations" line if you delegated.
+   with the "Delegations" line if you delegated. Within 1,500 characters:
+   verdict, what changed and the pointers; the detail is in `OUTCOME.md` or
+   in the archived design, and the next iteration pays for every line.
 3. The extra closing steps of `project.md`.
 4. `git status --short`: all expected files must be there, including the
    specification if the journal says it changed. Run the check script of
@@ -379,8 +398,8 @@ Then close:
 Long, well-bounded work (reading the reference, research, a prototype once
 the criterion is written) can go to a subagent on a cheaper model; judgement
 stays with you, and reviewers never use a model lower than yours. Before
-launching a subagent read `delegation.md`: tiers, brief, spot check, record
-in the journal.
+launching a subagent read `delegation.md`: tiers, a short brief, watching
+over the subagent, spot check, record in the journal.
 
 ## Multiple sessions
 

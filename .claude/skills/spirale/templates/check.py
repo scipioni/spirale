@@ -5,12 +5,22 @@ Read-only and standard library only (Python 3.10+). Run it from the project root
 
     python3 .claude/skills/spirale/templates/check.py [--root DIR] [--spec FILE]
         [--spirale DIR] [--prototypes DIR] [--prototypes-from N] [--journal-from YYYY-MM-DD] [--project FILE]
+        [--cap-from YYYY-MM-DD] [--context [ID ...]]
+
+The journal is journal.md plus the month files journal/YYYY-MM.md, where archive-journal.py moves the older
+entries: iterations, events and archived changes are counted on all of them, in order.
+--context prints what an iteration needs to start, instead of reading the files whole, and runs no check:
+with no ID the counters, the milestones, the open entries by priority, the questions not decided, the changes
+not archived and the last journal entries; with IDs (Q12 D7 U3 CS2 P-041) every line that cites them in state,
+archive and specification and the journal entries that cite them, each with file:line.
 
 Errors (exit 1): iteration counter different from the iteration entries of the journal; "event" entry without
 "Touches:"; [to verify] without an open Q entry or an accepted risk nearby; cited D or Q that does not exist;
 D in the decision log with no recognizable backing; success condition CS-n without a measure nor an entry
 covering it or, with the change plan, without a change that measures it on the product, an accepted risk or a
 tracked entry of an increment that carries it (before the increment's LCA its changes are not in the plan);
+validation seed that the seed register already
+lists for another run, with another generator too, unless its use declares it "validation (reused)";
 OUTCOME.md without criterion points, without the result of a point, without a verdict or, with the
 independent check, without "Verdict before the check" or without the "Scope" line; validation seed of an
 OUTCOME.md also used to calibrate, absent from the seed register of project.md or already used by an earlier
@@ -22,15 +32,22 @@ still "validation (in progress)"; accepted risk without a date or cited without 
 changes different from the journal, or coherence review overdue (more than three changes archived since the
 last one); incoherent change plan (D neither covered nor deferred, D or Q that does not exist, dependency on a
 change that does not come earlier, archived change that depends on one not archived, open Q entry assigned
-only to archived changes, open entry whose gate is an archived or unknown change, folder of a change present
+only to archived changes, open entry, in any section of state.md, whose gate is an archived or unknown change, folder of a change present
 but "to do" in the plan, unknown status).
 Warnings: what cannot be read, a change not yet archived with more than five open Q entries, state.md with more than 25 KB of
 text that can be shortened (history, closed entries, decided questions, surrounding text: the rows of entries not
 closed, of questions not decided and of changes not archived do not count; with its two largest sections) or with
-closed entries and decided questions to archive, journal entries that are neither iteration nor event,
+closed entries and decided questions to archive, journal.md over 30 KB (the older entries go to journal/ with
+archive-journal.py), journal entries of journal.md over 1,500 characters (dated from --cap-from on or, without
+it, from --journal-from on),
+journal entries that are neither iteration nor event,
 coherence review due at the third archived change or overdue by iteration count, open A entry without a gate,
 change "in progress" without its folder or archived with tasks to complete, more than one pending commitment
 review, open entries in state-archive.md.
+Limits of the reading: a gate is the phrase "before change N" (also "N, M and K") in the row of an entry, so
+prose that uses the same words for something else is read as a gate; the use of a seed is the first word of its
+cell ("validation", "calibration"); a reuse declared "validation (reused)" is listed, not compared with its
+OUTCOME.md; a U question counts as decided when its row has the word "decided".
 The part that takes judgment (a change that uses what is born in a later one, the quality of the evidence)
 stays with the coherence review.
 """
@@ -48,6 +65,8 @@ CLOSED_MAX = 30  # closed Q rows that may stay in state.md
 DECIDED_MAX = 10  # decided U questions that may stay in state.md
 REVIEW_CHANGES = 3  # changes archived since the last coherence review that make it due
 ENTRIES_MAX = 5  # open Q entries a change not yet archived may gather before it is split
+JOURNAL_MAX = 30_000  # bytes of journal.md before its older entries move to journal/YYYY-MM.md
+ENTRY_MAX = 1_500  # characters of a journal entry: the detail stays in OUTCOME.md or in the archived design
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -158,7 +177,31 @@ def change_refs(text: str) -> list[str]:
 # ---------------------------------------------------------------- checks
 
 
-def check_journal(state: str, journal: str, start: str = "") -> None:
+def entries(text: str) -> list[tuple[str, str]]:
+    """Journal entries in order: heading (without the hashes) and whole text, heading included."""
+    out: list[list[str]] = []
+    for line in text.splitlines():
+        if line.startswith("## "):
+            out.append([line[3:].strip(), line])
+        elif out:
+            out[-1][1] += "\n" + line
+    return [(h, t.rstrip()) for h, t in out]
+
+
+def check_journal(state: str, journal: str, start: str = "", current: str | None = None, cap_start: str | None = None) -> None:
+    """journal: the month files and journal.md, in order; current: journal.md alone, the part that is read;
+    start: entries dated before it keep the format of their time; cap_start: the same for their length."""
+    cap_start = start if cap_start is None else cap_start
+    if current is not None:
+        size = len(current.encode("utf-8"))
+        if size > JOURNAL_MAX:
+            warnings.append(f"journal.md: {size / 1000:.0f} KB, over {JOURNAL_MAX // 1000}: move the older entries to "
+                            f"journal/YYYY-MM.md with archive-journal.py (they are moved unchanged and still counted)")
+        long = [(h, len(t)) for h, t in entries(current)
+                if len(t) > ENTRY_MAX and ((date := re.match(r"\d{4}-\d{2}-\d{2}", h)) is None or date.group() >= cap_start)]
+        if long:
+            warnings.append(f'journal.md: {len(long)} entries over {ENTRY_MAX} characters, e.g. "{long[-1][0][:60]}" '
+                            f"({long[-1][1]}): an entry is a few lines that point to OUTCOME.md or to the archived design")
     m = re.search(r"Iterations run:\s*\**(\d+)", state)
     if not m:
         warnings.append('state.md: line "Iterations run: N" not found')
@@ -184,8 +227,8 @@ def check_journal(state: str, journal: str, start: str = "") -> None:
     if other:
         warnings.append(f'journal: {len(other)} entries neither "iteration N" nor "event" (old format?), '
                         f'e.g. "{other[0][:80]}"')
-    for heading, body in sections(journal).items():
-        if re.search(r"·\s*event\b", heading) and not re.search(r"Touches\s*:", body):
+    for heading, text in entries(journal):  # one by one: two entries may have the same heading
+        if re.search(r"·\s*event\b", heading) and not re.search(r"Touches\s*:", text.partition("\n")[2]):
             errors.append(f'journal: event without "Touches: …": "{heading[:80]}"')
     last = max((i for i, t in enumerate(headings) if "coherence review" in t.lower()), default=-1)
     # "event · change N `name` archived" (template since 1.2) or the earlier form "change N `name` archived";
@@ -395,9 +438,53 @@ def seed_register(project: str | None) -> list[tuple[str, str, set[int]]] | None
     body = section(project or "", "Seed register")
     if body is None:
         return None
-    _, rows = table(body)
-    return [(s, clean(r[1]).lower(), {int(n) for n in re.findall(r"P-0*(\d+)", r[2])})
-            for r in rows if len(r) >= 3 for s in re.findall(r"\d+", clean(r[0]))]
+    return [(s, use, {int(n) for n in re.findall(r"P-0*(\d+)", run)}) for seed, use, run in register_rows(body)
+            for s in seed]
+
+
+def register_rows(body: str) -> list[tuple[list[str], str, str]]:
+    """Rows of the seed register: seeds of the cell, use, run; the columns are found by their heading."""
+    head, rows = table(body)
+
+    def col(name: str, fallback: int) -> int:
+        return next((i for i, h in enumerate(head) if h.startswith(name)), fallback)
+
+    c_seed, c_use, c_run = col("seed", 0), col("use", 1), col("run", 2)
+    return [(re.findall(r"\d+", re.sub(r"\(.*?\)", "", clean(r[c_seed]))), clean(r[c_use]).lower(), clean(r[c_run]))
+            for r in rows if len(r) > max(c_seed, c_use, c_run)]
+
+
+def run_keys(run: str) -> set[str]:
+    """What identifies the run of a register row: its P-NNN and change numbers, or else its text."""
+    text = run.split("(")[0].strip() or run  # what the parentheses add (the generator, a note) is not the run
+    keys = {f"P{int(n)}" for n in re.findall(r"P-0*(\d+)", text)}
+    keys |= {f"C{int(n)}" for n in re.findall(r"\bchange\s+[A-Za-z]?(\d+)", text, re.I)}  # "change 8" is "C8"
+    return keys or {text.strip().lower()}
+
+
+def check_seed_register(project: str | None) -> None:
+    """A validation seed is new in the whole register: the number is spent for every generator."""
+    body = section(project or "", "Seed register")
+    if body is None:
+        return
+    seen: dict[str, list[tuple[set[str], str, str]]] = {}
+    declared: list[str] = []
+    for seed, use, run in register_rows(body):
+        keys = run_keys(run)
+        for s in seed:
+            # the same run may list its validation seed twice (a rerun); any other row spends the number
+            earlier = [text for k, u, text in seen.get(s, []) if not (k == keys and u.startswith("validation"))]
+            if use.startswith("validation") and earlier:
+                if re.search(r"\bre-?used\b", use):
+                    declared.append(s)
+                else:
+                    errors.append(f'seed register: seed {s} is validation for "{run[:60]}" but the register already has it '
+                                  f'for "{earlier[0][:60]}": a validation seed is new for every run, with another '
+                                  f'generator too; take a new one, or declare the use "validation (reused)", which '
+                                  f"counts as calibration")
+            seen.setdefault(s, []).append((keys, use, run))
+    info.append(f"seed register: {len(seen)} seeds"
+                + (f", reuses declared (they count as calibration): {', '.join(declared)}" if declared else ""))
 
 
 def list_item(body: str, start: str) -> str:
@@ -568,16 +655,22 @@ def check_plan(state: str, q: dict[str, str], d: dict[str, str], changes_dir: Pa
     done = sum(c["status"] == "archived" for c in plan)
     info.append(f"plan: {len(plan)} changes, {done} archived; {len(d)} decisions, {len(covered & set(d))} covered")
 
-    # gates: every A or B entry in "After LCA" says before which change it must close
+    # gates: an entry says before which change it must close ("Before change N"), in "After LCA" or in an increment
     by_id = {c["id"]: c for c in plan}
     by_name = {c["name"].lower(): c for c in plan}
     by_num = {num(c["id"]): c for c in plan}  # "change 8" finds the plan row "C8"
-    for ident, cs in q_rows(section(state, "After LCA") or ""):
+    rows, heading = [], ""
+    for line in state.splitlines():  # line by line: two sections may have the same heading
+        if line.startswith("## "):
+            heading = line[3:].strip()
+        elif m := re.match(r"\|\s*\**(Q\d+)\**\s*\|", line):
+            rows.append((heading, m.group(1), cells(line)))
+    for heading, ident, cs in rows:  # the gates of every section: backlog, "After LCA", increments
         if q_status(cs) not in Q_OPEN:
             continue
         gates = []
         for m in re.finditer(r"\bbefore\b[^.;|\n]{0,40}?\bchanges?\s+"
-                             r"((?:[A-Za-z]?\d+|`[^\x60]+`)(?:\s*(?:,|and)\s*(?:[A-Za-z]?\d+|`[^\x60]+`))*)", " ".join(cs), re.I):
+                             r"((?:[A-Za-z]?\d+|`[^\x60]+`)(?:\s*(?:,|and)\s*(?:[A-Za-z]?\d+(?![\d-])|`[^\x60]+`))*)", " ".join(cs), re.I):
             for x in change_refs(m.group(1)):
                 c = by_id.get(x) or by_name.get(x.lower()) or (by_num.get(num(x)) if x[-1].isdigit() else None)
                 if c is None:
@@ -586,7 +679,7 @@ def check_plan(state: str, q: dict[str, str], d: dict[str, str], changes_dir: Pa
                     gates.append(c)
         if gates and all(c["status"] == "archived" for c in gates):
             errors.append(f"{ident} is open but its gate (change {', '.join(c['id'] for c in gates)}) is archived")
-        elif not gates and priority(cs) == "A":
+        elif not gates and priority(cs) == "A" and heading.lower().startswith("after lca"):
             warnings.append(f"{ident}: open priority A entry without a gate (before which change it must close)")
 
     # change folders: "in progress" with its folder, no open task in the archive
@@ -611,6 +704,87 @@ def check_plan(state: str, q: dict[str, str], d: dict[str, str], changes_dir: Pa
                 warnings.append(f"archived change {p.name}: {open_tasks} tasks without their completion mark")
 
 
+# ---------------------------------------------------------------- context
+
+
+def context(ids: list[str], files: list[tuple[str, str]], journals: list[tuple[str, str]]) -> None:
+    """What an iteration needs to start, with file:line, so that no file is read whole. files: state, archive,
+    specification (name, raw text); journals: the month files and journal.md, in order."""
+    def short(line: str, n: int) -> str:
+        line = line.strip()
+        return line if len(line) <= n else line[:n] + " […]"
+
+    def blank(text: str) -> str:  # the formats in the comments are not entries; the line numbers stay
+        return re.sub(r"<!--.*?-->", lambda m: "\n" * m.group().count("\n"), text, flags=re.S)
+
+    files = [(name, blank(text)) for name, text in files]
+    journals = [(name, blank(text)) for name, text in journals]
+    heads = [(name, i, line) for name, text in journals
+             for i, line in enumerate(text.splitlines(), 1) if line.startswith("## ")]
+    ids = [x for x in ids if x.strip()]
+    if ids:
+        for ident in ids:
+            cite = re.compile(rf"(?<![\w-]){re.escape(ident)}(?![\w-]|\d)")
+            letter = re.fullmatch(r"([A-Z]+)\d+", ident)  # a range cites it too: "Q2-Q4" cites Q3
+
+            def cites(text: str) -> bool:
+                return bool(cite.search(text)) or (letter is not None and ident in expand(text, letter.group(1)))
+
+            print(f"== {ident}")
+            for name, text in files:
+                for i, line in enumerate(text.splitlines(), 1):
+                    if cites(line):
+                        own = re.match(rf"\|\s*\**{re.escape(ident)}\**\s*\|", line)  # its own row: whole
+                        print(f"{name}:{i}: {short(line, 4000 if own else 240)}")
+            for name, text in journals:
+                lines = text.splitlines()
+                starts = [i for i, line in enumerate(lines) if line.startswith("## ")]
+                for a, b in zip(starts, starts[1:] + [len(lines)]):
+                    if cites("\n".join(lines[a:b])):
+                        print(f"{name}:{a + 1}: {short(lines[a], 160)}")
+        return
+    state_name, state = files[0]
+    lines = state.splitlines()
+    print(f"== {state_name}: counters")
+    for line in lines:
+        if line.startswith("## "):
+            break
+        if line.strip() and not line.startswith("# "):
+            print(short(line, 240))
+    print("== milestones")
+    _, rows = table(section(state, "Milestones") or "")
+    for r in rows:
+        if r and clean(r[0]):
+            print(f"{clean(r[0])}: {short(clean(r[-1]), 100)}")
+    numbered = list(enumerate(lines, 1))
+    opened = [(priority(cells(line)) or "?", num(m.group(1)), i, m.group(1), cells(line)) for i, line in numbered
+              if (m := re.match(r"\|\s*\**(Q\d+)\**\s*\|", line)) and q_status(cells(line)) in Q_OPEN]
+    print(f"== open entries: {len(opened)}")
+    high = any(pri in ("A", "B") for pri, *_ in opened)  # with A or B entries open, the C ones are only named
+    for pri, _, i, ident, cs in sorted(opened):
+        if not (high and pri == "C"):
+            print(f"{state_name}:{i}: {ident} {pri} {q_status(cs)} · {short(clean(cs[1]), 110)}")
+    if high and any(pri == "C" for pri, *_ in opened):
+        print("C: " + ", ".join(ident for pri, _, _, ident, _ in sorted(opened) if pri == "C"))
+    print("== questions for the user not decided")
+    for i, line in numbered:
+        if (m := re.match(r"\|\s*\**(U\d+)", line)) and not re.search(r"\bdecided\b", line, re.I):
+            print(f"{state_name}:{i}: {m.group(1)} · {short(clean((cells(line) + [''])[1]), 110)}")
+    print("== changes not archived")
+    plan = False
+    for i, line in numbered:
+        if line.startswith("## "):
+            plan = line[3:].strip().lower().startswith("implementation")
+        elif plan and line.lstrip().startswith("|"):
+            cs = cells(line)
+            if (len(cs) > 1 and re.fullmatch(r"[A-Za-z]?\d+", clean(cs[0]))
+                    and not any(clean(c).lower().startswith("archived") for c in cs[2:])):
+                print(f"{state_name}:{i}: {clean(cs[0])} {short(clean(cs[1]), 80)} · {short(clean(cs[-1]), 40)}")
+    print("== last journal entries")
+    for name, i, line in heads[-3:]:
+        print(f"{name}:{i}: {short(line, 160)}")
+
+
 # ---------------------------------------------------------------- start
 
 
@@ -624,16 +798,35 @@ def main() -> int:
                     help="check only the OUTCOME.md of prototypes from N on (those written with the new templates)")
     ap.add_argument("--journal-from", default="", metavar="YYYY-MM-DD",
                     help="do not report the format of journal entries dated before this day")
+    ap.add_argument("--cap-from", default=None, metavar="YYYY-MM-DD",
+                    help="do not report the length of journal entries dated before this day (default: --journal-from)")
     ap.add_argument("--project", default=str(Path(__file__).resolve().parent.parent / "project.md"),
                     help="project.md of the skill, with the seed register (default: next to templates/)")
     ap.add_argument("--openspec", default="openspec/changes", help="OpenSpec changes folder, relative to the root")
+    ap.add_argument("--context", nargs="*", default=None, metavar="ID",
+                    help="print what an iteration needs to start (counters, open entries, last journal entries) or, "
+                         "with IDs (Q12 D7 U3 P-041), where they are cited, with file:line; no check is run")
     a = ap.parse_args()
     root = Path(a.root).resolve()
     spir = root / a.spirale
 
     state = read(spir / "state.md", "state")
     spec = read(root / a.spec, "specification")
-    journal = read(spir / "journal.md", "journal")
+    months = (sorted(p for p in (spir / "journal").iterdir() if re.fullmatch(r"\d{4}-\d{2}\.md", p.name))
+              if (spir / "journal").is_dir() else [])  # only the month files: any other file there is not journal
+    if a.context is not None:
+        def raw(p: Path) -> str:
+            return p.read_text(encoding="utf-8", errors="replace") if p.is_file() else ""
+
+        def name(p: Path) -> str:
+            return str(p.relative_to(root)) if p.is_relative_to(root) else str(p)
+
+        context(a.context, [(name(p), raw(p)) for p in (spir / "state.md", spir / "state-archive.md", root / a.spec)],
+                [(name(p), raw(p)) for p in (*months, spir / "journal.md")])
+        return 0
+    current = read(spir / "journal.md", "journal")
+    older = [t for p in months if (t := read(p, "journal")) is not None]
+    journal = "\n".join([*older, current]) if current is not None else None
     archive_p = spir / "state-archive.md"
     archive = read(archive_p, "archive") if archive_p.exists() else None
 
@@ -652,7 +845,7 @@ def main() -> int:
         risks = attempt("accepted risks", check_risks, state) or set()
         attempt("reviews", check_reviews, state, spir / "reviews")
         if journal is not None:
-            attempt("journal", check_journal, state, journal, a.journal_from)
+            attempt("journal", check_journal, state, journal, a.journal_from, current, a.cap_from)
     if spec is not None:
         d = attempt("decision log", decision_log, spec) or {}
         if not d:
@@ -668,6 +861,8 @@ def main() -> int:
     project_p = Path(a.project)
     register = attempt("seed register", seed_register,
                        project_p.read_text(encoding="utf-8", errors="replace") if project_p.is_file() else None)
+    attempt("seed register", check_seed_register,
+            project_p.read_text(encoding="utf-8", errors="replace") if project_p.is_file() else None)
     attempt("OUTCOME.md", check_outcomes, root / a.prototypes, a.prototypes_from, register)
 
     for x in info:

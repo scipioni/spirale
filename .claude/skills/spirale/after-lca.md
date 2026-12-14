@@ -74,6 +74,15 @@ allows. The two sides meet in `state.md`:
   (a port, a container, a GPU) go one after the other: a failure born of
   overlapping runs is repeated alone before it counts as a failure or is
   brought to the user as an exception.
+- **Small changes, short waits.** A change takes one entry, or one part of
+  it: the part in heavy mode apart from the light one, and a measurement
+  with a model as a step of its own, after the commit of the code it
+  measures. Targeted tests while working, the whole suite once at the end;
+  every test and every command has a time limit, so that one that hangs
+  fails on its own instead of holding the session. One independent check
+  per change: it is repeated only on a blocking finding, and limited to
+  it. A change that waits hours on a run is too large or has a test
+  without a limit: split it, or fix the test first.
 - **The change of the run.** The change that carries the run of a milestone
   (IOC, or the LCA of an increment) contains only the run: bench, criterion,
   measures. Fixes to the product and leftovers of earlier changes go in a

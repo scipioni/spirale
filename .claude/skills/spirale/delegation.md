@@ -28,12 +28,26 @@ If the section is missing, every subagent uses the session's model.
   date of every source, for the prototype the single command and the real
   output, not summarized. For the prototype it gets `OUTCOME.md` up to the
   criterion, which it does not change, and it does not assign the verdict.
+- **A short brief.** Every line of the brief is read again at each step of
+  the subagent. As a guide it stays within 1,500 characters: the task, the
+  IDs and the paths with `file:line`, what to return. Do not paste into it
+  the text of files the subagent can open: give the path and the IDs, and
+  it reads by ID as you do (`SKILL.md`, "Reading by ID"). Do not repeat
+  what the project's instructions or the subagent's definition already
+  say. Ask for a short answer: the conclusion with `file:line` in about
+  40 lines, the raw output in a file whose path it returns.
 - **Project subagents.** When the same roles come back (reviewer, measurer,
   an area of the product), the project defines them once
   (`.claude/agents/`, listed in `project.md`), each with its tier and the
   standing limits already written: git, secrets, confidentiality, spending
   cap, ways of working, tests before a commit, what to return. The brief
   then says only the task, and no limit is lost in a hurried brief.
+- **Watching over.** Do not wait hours for a subagent to finish. Its
+  commands have a time limit (a test that hangs must fail on its own), and
+  you look at what it has written every 15–20 minutes: one that loops, or
+  waits on a command that will not end, is stopped and relaunched with a
+  smaller task. Independent delegations run in parallel when they touch
+  neither the same files nor the same instance.
 - **Spot check** before using the result: open two or three `file:line`,
   the source of the version or licence that decides the choice, and rerun
   the prototype's single command (if the run spends, read the raw output

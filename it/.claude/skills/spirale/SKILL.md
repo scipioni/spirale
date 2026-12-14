@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.9, 2026-12-13.
+Metodo versione 1.10, 2026-12-14.
 
 Ogni invocazione esegue **una sola iterazione** completa e lascia il repository
 coerente, così il ciclo si può interrompere e riprendere in qualunque momento.
@@ -37,8 +37,9 @@ qualcosa di diverso da qui, vale `progetto.md`.
 | la specifica | **il prodotto del ciclo**: scopo, principi, architettura, decisioni `D<n>`, questioni aperte, fuori ambito |
 | `riferimento.md` | dove sono sorgenti e istanze del software di riferimento e cosa è permesso fare (lo compila l'utente) |
 | `stato.md` | traguardi, backlog con il rischio, domande per l'utente, contatori |
-| `stato-archivio.md` | voci chiuse e domande decise tolte da `stato.md` |
-| `diario.md` | una voce per iterazione o evento, solo in coda, mai riscritta |
+| `stato-archivio.md` | voci chiuse e domande decise tolte da `stato.md`; si consulta per ID, mai per intero |
+| `diario.md` | una voce per iterazione o evento, solo in coda, mai riscritta; tiene le ultime voci |
+| `diario/AAAA-MM.md` | le voci più vecchie del diario, spostate lì senza modifiche; si consultano per ID, mai per intero |
 | `parita.md` | inventario funzionale del riferimento e copertura nella specifica; dopo LCA anche nel prodotto |
 | `revisioni/R<NN>.md` | revisioni d'impegno per l'utente |
 | `prototipi/NNN-slug/` | codice del prototipo ed `ESITO.md` |
@@ -137,8 +138,22 @@ allo stesso titolo del riferimento.
 3. Git: lavora sul ramo di lavoro (crealo dal ramo principale se manca). Se
    l'albero di lavoro è sporco per modifiche non tue, fermati e segnalalo.
 4. Integra i messaggi arrivati da altre sessioni (vedi «Più sessioni»).
-5. Leggi `stato.md`, le ultime 3 voci del diario e le sezioni pertinenti della
-   specifica. Non rileggere l'intera specifica se non serve.
+5. Leggi ciò che serve all'iterazione, non i file (vedi «Letture per ID»).
+
+**Letture per ID.** Ogni file letto per intero si paga di nuovo a ogni
+iterazione e in ogni sottoagente. Lo script di controllo con `--contesto`
+stampa l'avvio: contatori, traguardi, voci aperte per priorità, domande non
+decise, change non archiviate, ultime voci del diario, ciascuna con
+`file:riga`. Scelta la voce, `--contesto <ID …>` (Q, D, U, CS, P-NNN) dà la
+sua riga e ogni riga di stato, archivio, specifica e diario che la cita. Da
+lì leggi quelle righe, le ultime 3 voci del diario e le sezioni della
+specifica a cui rimandano (`grep -n '^#'` per i titoli, poi l'intervallo di
+righe). Mai per intero: `stato-archivio.md`, i file per mese del diario e le
+change archiviate (solo per ID o per nome); la specifica (solo alla
+revisione di coerenza, dove la lettura può andare a un revisore);
+`stato.md`, se l'iterazione non ne riscrive la struttura (una revisione di
+coerenza, il piano delle change). I file di questa skill da leggere «quando
+servono» si leggono quando servono, non a ogni avvio.
 
 ### 1. Scelta della questione
 
@@ -268,7 +283,9 @@ Decidi con `criteri.md`.
   dichiarati in `progetto.md`, e un seme di verifica non serve mai a tarare.
   Un seme di verifica di cui hai letto la misura è consumato: per le prove
   successive vale come taratura. Il registro dei semi di `progetto.md` dice
-  per ogni seme l'uso e la prova, e lo aggiorni alla chiusura. Anche i
+  per ogni seme l'uso e la prova, e lo aggiorni alla chiusura. Un numero è
+  consumato per ogni generatore del progetto: un seme di verifica è nuovo
+  in tutto il registro, e lo prenoti lì prima della prova. Anche i
   casi di verifica si consumano: `progetto.md` tiene per ogni banco una
   scorta di casi mai usati, e quando non basta più per una prova scriverne
   di nuovi è una voce del backlog, prima della prossima prova che conta.
@@ -365,7 +382,9 @@ Poi chiudi:
    una revisione di coerenza, azzera il contatore delle change archiviate;
    il registro dei semi di `progetto.md`, se la prova ne ha usato uno.
 2. `diario.md`: una voce in coda (modello in `modelli/diario.md`), con la
-   riga «Deleghe» se hai delegato.
+   riga «Deleghe» se hai delegato. Entro 1500 caratteri: verdetto, che cosa
+   è cambiato e i rimandi; il dettaglio sta in `ESITO.md` o nel design
+   archiviato, e ogni riga la paga l'iterazione successiva.
 3. Passi di chiusura aggiuntivi di `progetto.md`.
 4. `git status --short`: devono esserci tutti i file attesi, specifica
    compresa se il diario dice di averla cambiata. Lancia lo script di
@@ -382,8 +401,8 @@ Poi chiudi:
 Il lavoro lungo e ben delimitato (lettura del riferimento, ricerca, prototipo
 a criterio scritto) può andare a un sottoagente con un modello più economico;
 il giudizio resta a te, e i revisori non usano mai un modello inferiore al
-tuo. Prima di lanciare un sottoagente leggi `deleghe.md`: livelli, consegna,
-controllo a campione, registro nel diario.
+tuo. Prima di lanciare un sottoagente leggi `deleghe.md`: livelli, consegna
+breve, sorveglianza, controllo a campione, registro nel diario.
 
 ## Più sessioni
 

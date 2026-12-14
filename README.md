@@ -69,18 +69,18 @@ All the state of the method lives in versioned files in the repository: no memor
 | --- | --- | --- |
 | `docs/architecture.md` | the specification: scope, principles, architecture, numbered decisions D, open questions, out of scope | the agent; scope and principles only on the person's decision |
 | `docs/spirale/state.md` | milestones, backlog with the risk of each question (Q), questions for the person (U), accepted risks, change plan, counters | the agent |
-| `docs/spirale/state-archive.md` | closed entries and decided questions, moved out of `state.md` at every coherence review and, after LCA, at every archived change, so that it stays light | the agent |
-| `docs/spirale/journal.md` | one entry per iteration or per event outside an iteration, append-only, never rewritten | the agent |
+| `docs/spirale/state-archive.md` | closed entries and decided questions, moved out of `state.md` at every coherence review and, after LCA, at every archived change, so that it stays light; looked up by ID, never read whole | the agent |
+| `docs/spirale/journal.md` | one entry per iteration or per event outside an iteration, append-only, never rewritten; it keeps the last entries, and the older ones move unchanged to `journal/YYYY-MM.md` at every coherence review | the agent |
 | `docs/spirale/reviews/R<NN>.md` | commitment reviews: one page for the person at every coherence review | the agent; the person confirms |
 | `docs/spirale/reference.md` | where the reference system is, how to access it, what is allowed | the person |
 | `docs/spirale/parity.md` | functional inventory of the reference and how the specification covers it; after LCA also how the product covers it (archived changes and specs), updated at every archived change | the agent |
 | `prototypes/NNN-slug/` | prototype code, `OUTCOME.md`, a single command to rerun | the agent |
 | `prototypes/bench.csv` | if any: the reference bench, that is the data used by several prototypes in a single versioned file (CSV or JSON), with a column that says whether the row is for calibration or validation; prototypes and product tests read it, they do not copy it | the agent |
 | `openspec/` | after LCA: the changes (proposal, specs, design, tasks) and the archived behavior specs | the agent, outside the loop; the person confirms |
-| `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project) with its four parts read only when needed (`after-lca.md`, `reviews.md`, `delegation.md`, `two-modes.md`), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` (with `check.py`, the check script) | the person; it evolves with the lessons |
+| `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project) with its four parts read only when needed (`after-lca.md`, `reviews.md`, `delegation.md`, `two-modes.md`), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` (with `check.py`, the check script, and `archive-journal.py`) | the person; it evolves with the lessons |
 | `HANDOFF.md` | handoff note between sessions; for milestones, backlog and questions it points to `state.md` | the agent, when the loop stops |
 
-The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, validation seeds against the seed register, a `state.md` that keeps growing (it names the largest sections) and, after LCA, the change plan, the success conditions in the change that measures them, the changes archived since the last coherence review and the gates of open entries. It exits with 1 on errors. The agent runs it before every commit and at every coherence review. In this repository the script has its own tests (`python3 tests/test_check.py`): a minimal project on which it must pass and broken variants on which it must fail, in both languages; a new rule in the script comes with its case.
+The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, validation seeds against the seed register and a seed reused across runs or generators, a `state.md` that keeps growing (it names the largest sections), a `journal.md` or a journal entry over its cap and, after LCA, the change plan, the success conditions in the change that measures them, the changes archived since the last coherence review and the gates of open entries. It exits with 1 on errors. The agent runs it before every commit and at every coherence review. The journal is read on `journal.md` and on its month files together. With `--context` the same script prints what an iteration needs to start (counters, open entries by priority, changes not archived, last journal entries) or, given some IDs, every line that cites them with `file:line`: the procedure reads by ID and opens no archive whole. In this repository the script has its own tests (`python3 tests/test_check.py`): a minimal project on which it must pass and broken variants on which it must fail, in both languages; a new rule in the script comes with its case.
 
 ## The loop of one iteration
 
@@ -157,7 +157,7 @@ Evidence counts only if the success criterion was written before collecting it.
 
 **Scope of the verdict.** The flaws the reviewer finds are of two kinds. A counting flaw (a wrong number, a script that checks less than it claims) is fixed. A scope flaw says the run proves less than the question asks: same cases to calibrate and to validate, a changed examiner, fixes tested outside the product, a sample at the edge of the threshold. Either the measurement is repeated without it, or it goes in the "Scope" line of the verdict, with the Q entry that closes it. A reviewer in agreement is not enough: for a milestone or for the measure of a success condition, a verdict with a scope limit counts as "partial" until the entry is closed or the person accepts the risk. The commitment reviews count the checks by kind: how many in agreement, how many with counting flaws, how many with scope limits, and how many criterion reviews fixed the criterion before the run.
 
-**Delegation and model tiers.** Judgement stays with the session's model; long, well-bounded work can go to a subagent on a cheaper model. `project.md` maps three tiers (cheap, middle, main) to models and tasks to tiers. Reading the reference, web research and, once the criterion is written, writing and running the prototype may go to a lower tier. The choice of the question, the criterion, the verdict, the update of the specification and the decisions of the reviews stay with the main agent; the reading of a coherence review may go to a fresh reviewer. The criterion review, the independent check and that reading never use a weaker model: a weaker reviewer agrees more easily. Roles that come back (reviewer, measurer, an area of the product) are defined once as subagents of the project, with the standing limits already written, so the brief says only the task. A subagent starts with no context, so only long work is delegated, and what the check script can do is not given to a model. Before using a delegated result the agent spot-checks it (a few `file:line`, the source that decides the choice, the prototype's command rerun; for delegated implementation it reruns the tests itself). The journal records every delegation as used, corrected or redone, and the commitment reviews count them per task: two corrected or redone since the previous review move that task one tier up.
+**Delegation and model tiers.** Judgement stays with the session's model; long, well-bounded work can go to a subagent on a cheaper model. `project.md` maps three tiers (cheap, middle, main) to models and tasks to tiers. Reading the reference, web research and, once the criterion is written, writing and running the prototype may go to a lower tier. The choice of the question, the criterion, the verdict, the update of the specification and the decisions of the reviews stay with the main agent; the reading of a coherence review may go to a fresh reviewer. The criterion review, the independent check and that reading never use a weaker model: a weaker reviewer agrees more easily. Roles that come back (reviewer, measurer, an area of the product) are defined once as subagents of the project, with the standing limits already written, so the brief says only the task. A subagent starts with no context, so only long work is delegated, and what the check script can do is not given to a model. The brief is short (the task, IDs and paths, what to return: not the text of files the subagent can open), and a subagent is watched every 15–20 minutes instead of awaited for hours. Before using a delegated result the agent spot-checks it (a few `file:line`, the source that decides the choice, the prototype's command rerun; for delegated implementation it reruns the tests itself). The journal records every delegation as used, corrected or redone, and the commitment reviews count them per task: two corrected or redone since the previous review move that task one tier up.
 Sections of `OUTCOME.md`: question; hypothesis and success criterion in points; research (sources with URL and date); prototype (command, environment); results; verdict, with the verdict before the check, the failed points and the scope; independent check; impact on the specification; new questions.
 
 ## Updating the specification
@@ -305,6 +305,8 @@ claude            # then: /spirale           (one iteration)
 cat docs/spirale/state.md           # milestones, backlog, pending questions
 ls docs/spirale/reviews/            # commitment reviews to confirm
 tail -30 docs/spirale/journal.md    # latest iterations
+python3 .claude/skills/spirale/templates/check.py --context       # where the loop stands, on one page
+python3 .claude/skills/spirale/templates/check.py --context Q12   # every line that cites an entry
 python3 .claude/skills/spirale/templates/check.py   # mechanical check of state, journal, specification and outcomes
 ```
 
@@ -321,7 +323,7 @@ Copy the three files along with the skill. If your project already has a `.claud
 
 ## Feeding lessons back
 
-The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.9), so every project knows which version of the method it was run with.
+The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.10), so every project knows which version of the method it was run with.
 
 ## Experience on the first projects
 
@@ -455,6 +457,40 @@ Hence the correctives of version 1.8: the usage test for IOC and before it, the 
 - **What no step owns goes stale.** The project's instruction file was reported out of date by two reviews in a row and fixed by neither; the parity inventory was not touched by the last ten archived changes, none of which concerned the reference; a diagram regenerated at every iteration carried state it did not need.
 
 Hence the correctives of version 1.9: the criterion written and reviewed before the code in the changes that touch guarantees, numbers or data, limited to what the change can break, with the outcome in the archived design and runs one after the other when they share a resource; the reading of the coherence review open to a reviewer; subagents of the project; an increment with its entries from the start and its own IOC, and its success conditions accepted by the script before its changes exist; the person's instance kept apart from a disposable one for tests; a decision recorded by the session that hears it; a state that shortens its history and not its open entries, with a threshold that counts only what can be shortened (not open entries, open questions and changes not yet archived); shorter journal entries; the entry files realigned at every review.
+
+**The first project, the cost of an iteration** (December 14, 2026, method 1.9). After 108 iterations, 92 events and 54 archived changes, the files of the method had become the main cost of every start: what an iteration and each of its subagents read before doing any work.
+
+| Measure | Value |
+| --- | --- |
+| `journal.md` | 325 KB in a single file: the check script counted the iterations only there, so nothing could be moved out |
+| Journal entries | median 1.0 KB for an iteration and 1.3 KB for an event; one in ten over 3.4 KB, the longest 7.1 KB |
+| `state.md` | 58 KB, of which 21.5 can be shortened: the rows of 79 open entries hold most of the rest |
+| `state-archive.md` and the specification | 309 KB and 211 KB |
+| The skill read at every start (`SKILL.md`, `after-lca.md`, `project.md`) | 43 KB |
+| Briefs of the 236 delegations of four days | median 2.5 KB, one in ten over 4.7 KB, the longest 13.5 KB |
+| Gates written outside "After LCA", never read by the script | those of 6 entries of an increment |
+| Validation seed used again with a second generator, unnoticed by the script | 1 |
+| Changes that held a session for hours | 2: a test that hung without a time limit, a measurement with a model inside the change |
+
+- **A file that only grows is paid at every start.** The journal is append-only by design, and the script tied the iteration counter to that one file. Moving an entry is not rewriting it: the older entries go to month files, byte for byte, and the script counts on all of them.
+- **A threshold that protects open entries leaves the file large.** Since 1.9 the text of an open entry is not shortened to stay under a threshold, rightly; so `state.md` stays at the size of its open work. The answer is not a tighter threshold but not reading the file whole: the script prints the start of an iteration and the lines that cite an ID.
+- **An archive costs nothing only if nobody reads it whole.** The procedure said where closed entries go, not how they are read back.
+- **A brief is paid at every step of the subagent.** Roles written once shortened the briefs, but the long ones pasted text the subagent could open by itself.
+- **Waiting is a cost too.** A test without a time limit and a long measurement inside a change turn a small step into hours in which the person cannot steer.
+- **The script checked less than its rule said.** The gate "Before change N" was read only in "After LCA", and the seed register compared a validation seed only with earlier prototypes, not with the runs of changes nor across generators.
+
+Hence the correctives of version 1.10: the journal in month files (`archive-journal.py`, at every coherence review) with the counters read on all of them; a cap of 1,500 characters on a journal entry and of 30 KB on `journal.md`, as warnings; reading by ID written in the procedure, with `check.py --context` in place of the whole `state.md`, and archives looked up only by ID; a short brief and watching over subagents in `delegation.md`; small changes with time limits on tests and commands in `after-lca.md`; gates checked in every section of `state.md`; a validation seed new in the whole register, for every generator, with a reuse declared.
+
+An estimate on the same project, in bytes read at the start of an iteration after LCA (about 3.3 bytes per token for Italian Markdown; the sections of the specification, read by range before and after, are left out):
+
+| Read at the start | 1.9 | 1.10 |
+| --- | --- | --- |
+| The skill (`SKILL.md`, `after-lca.md`, `project.md`) | 43 KB | 46 KB |
+| State | 58 KB, the whole `state.md` | 23 KB: `--context` (10 KB) and the lines that cite two IDs (about 6.5 KB each) |
+| The last three journal entries | 6.5 KB on average, up to 12 | 4.5 KB at most, once they are entries written under the cap |
+| Total | 108 KB, about 33,000 tokens | 74 KB, about 22,000 tokens |
+
+About a third less at every start, and the same for a subagent that needs the state: it reads by ID instead of opening `state.md` and the tail of a 325 KB journal. It is an estimate from file sizes, not a measurement of sessions: the next review of the project will say whether it holds.
 
 ## Origins and relatives
 

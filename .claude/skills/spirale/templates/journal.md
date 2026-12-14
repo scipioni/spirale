@@ -2,8 +2,11 @@
 
 One entry per iteration or per event, appended. Earlier entries are never
 rewritten. An event does not increment the iteration counter. An entry is a
-few lines: the detail of a run stays in `OUTCOME.md`, that of a change in
-its archived design, and the entry points to them.
+few lines, within 1,500 characters: the detail of a run stays in
+`OUTCOME.md`, that of a change in its archived design, and the entry points
+to them. This file keeps the last entries; the older ones are in
+`journal/YYYY-MM.md`, moved there unchanged by `archive-journal.py` at every
+coherence review, and are looked up by ID, never read whole.
 
 <!-- Format:
 ## YYYY-MM-DD · iteration N · P-NNN <question>

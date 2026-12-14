@@ -19,6 +19,7 @@ rules:
     - Citare le decisioni D, i principi P e le voci Q che la change implementa, e la sua riga nel piano delle change
     - "Se la change contraddice un P o una D, fermarsi: la questione rientra nella spirale con la regola d'ingresso dopo LCA, non si decide nella proposta"
     - Le voci di un incremento non diventano change prima del suo traguardo LCA
+    - "Una change prende una voce, o una sua parte (la parte in modo pesante separata da quella leggera); una misura con un modello è un passo a sé, dopo il commit del codice che misura"
     - "Prima di scrivere la proposta, controllare la sua riga nel piano (con lo script di controllo della skill spirale): le change da cui dipende sono archiviate, le voci Q assegnate sono chiuse o rinviate, nulla di ciò che usa nasce in una change successiva; altrimenti fermarsi e correggere il piano"
     - "Prima di scrivere la proposta lo script di controllo non deve dare l'avviso «revisione di coerenza scaduta»: se lo dà, la prossima azione è la revisione di coerenza della skill spirale"
     - "Una voce Q di priorità B si chiude solo con un'evidenza (ESITO.md o fonte) o si rinvia con il motivo; una voce C può chiudersi nel design della change. Ogni voce chiusa per annotazione ha la sua riga nel diario"
@@ -40,10 +41,11 @@ operations:
   apply:
     guidance:
       - Se un P o una D non regge, o emerge una scelta di prodotto, fermarsi e riportarlo (voce A, incremento o domanda U) invece di aggirarlo nel codice
+      - "Test mirati durante il lavoro, la suite intera una volta alla fine; ogni test e ogni comando ha un tempo massimo, così quello che resta appeso fallisce da solo; stato, archivio, specifica e diario si leggono per ID (script di controllo con --contesto), non per intero"
   archive:
     guidance:
       - "Prima di archiviare: confrontare ogni D citata dalla change con il codice scritto e aggiornare la riga D dove differisce; piano delle change e voci Q aggiornati in stato.md, nuove D nel registro; ciò che entra nella specifica porta il marcatore ([da verificare] con una voce Q, o la fonte)"
       - "Prima di archiviare: nessun task senza segno di completamento, o i task aperti passano come task a una change nominata, con la sua voce Q (la successiva che tocca lo stesso codice o una di consolidamento, non la change della prova di un traguardo); le voci Q chiuse e le domande U decise passano in stato-archivio.md; la copertura del prodotto in parita.md si aggiorna, se la change tocca una funzione dell'inventario del riferimento"
       - "Prima di archiviare una change con un criterio di accettazione: il design riporta l'esito punto per punto e le correzioni fatte al criterio strada facendo, con il motivo; le esecuzioni che condividono una risorsa (una porta, un container) si fanno una dopo l'altra, e un fallimento nato da esecuzioni sovrapposte si ripete da solo"
-      - "Dopo l'archiviazione: una voce «evento» nel diario dell'affinamento, con «Tocca: …» e le scelte provvisorie implementate, che rimanda all'esito nel design senza ricopiarlo; il contatore «Change archiviate dall'ultima revisione di coerenza» in stato.md aumenta di uno"
+      - "Dopo l'archiviazione: una voce «evento» nel diario dell'affinamento, con «Tocca: …» e le scelte provvisorie implementate, che rimanda all'esito nel design senza ricopiarlo, entro 1500 caratteri; il contatore «Change archiviate dall'ultima revisione di coerenza» in stato.md aumenta di uno"
       - "Alla terza change archiviata dall'ultima revisione di coerenza la prossima azione è la revisione di coerenza della skill spirale, prima di proporre altre change: dalla quarta lo script di controllo dà errore"

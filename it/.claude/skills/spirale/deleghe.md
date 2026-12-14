@@ -31,6 +31,15 @@ sezione manca, ogni sottoagente usa il modello della sessione.
   per la ricerca URL e data di ogni fonte, per il prototipo il comando unico
   e l'output reale, non riassunto. Per il prototipo riceve `ESITO.md` fino al
   criterio, che non modifica, e non assegna il verdetto.
+- **Una consegna breve.** Ogni riga della consegna si rilegge a ogni passo
+  del sottoagente. Come guida sta entro 1500 caratteri: il compito, gli ID
+  e i percorsi con `file:riga`, che cosa restituire. Non incollarvi il
+  testo di file che il sottoagente può aprire: dai il percorso e gli ID, e
+  legge per ID come te (`SKILL.md`, «Letture per ID»). Non ripetere ciò
+  che le istruzioni del progetto o la definizione del sottoagente dicono
+  già. Chiedi una risposta breve: la conclusione con `file:riga` in una
+  quarantina di righe, l'output grezzo in un file di cui restituisce il
+  percorso.
 - **Sottoagenti del progetto.** Quando gli stessi ruoli tornano (revisore,
   chi misura, un'area del prodotto), il progetto li definisce una volta
   (`.claude/agents/`, elencati in `progetto.md`), ognuno con il suo livello
@@ -38,6 +47,12 @@ sezione manca, ogni sottoagente usa il modello della sessione.
   spesa, modi di lavoro, prove prima di un commit, che cosa restituire. La
   consegna dice allora solo il compito, e nessun limite si perde in una
   consegna scritta in fretta.
+- **Sorveglianza.** Non si aspetta per ore la fine di un sottoagente. I suoi
+  comandi hanno un tempo massimo (un test appeso deve fallire da solo), e
+  ogni 15-20 minuti guardi che cosa ha scritto: quello che gira a vuoto, o
+  aspetta un comando che non finirà, si ferma e si rilancia con un compito
+  più piccolo. Le deleghe indipendenti vanno in parallelo quando non toccano
+  gli stessi file né la stessa istanza.
 - **Controllo a campione** prima di usare il risultato: apri due o tre
   `file:riga`, la fonte della versione o della licenza che decide la scelta,
   e riesegui il comando unico del prototipo (se la prova spende, leggi

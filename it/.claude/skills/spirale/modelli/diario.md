@@ -2,8 +2,11 @@
 
 Una voce per iterazione o per evento, in coda. Non si riscrivono le voci
 precedenti. Un evento non incrementa il contatore delle iterazioni. Una voce
-è di poche righe: il dettaglio di una prova resta in `ESITO.md`, quello di
-una change nel suo design archiviato, e la voce vi rimanda.
+è di poche righe, entro 1500 caratteri: il dettaglio di una prova resta in
+`ESITO.md`, quello di una change nel suo design archiviato, e la voce vi
+rimanda. Questo file tiene le ultime voci; le più vecchie stanno in
+`diario/AAAA-MM.md`, spostate lì senza modifiche da `archivia-diario.py` a
+ogni revisione di coerenza, e si consultano per ID, mai per intero.
 
 <!-- Formato:
 ## AAAA-MM-GG · iterazione N · P-NNN <questione>

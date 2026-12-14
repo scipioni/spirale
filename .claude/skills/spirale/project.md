@@ -10,7 +10,7 @@ to fill in when bringing the skill to a new project (together with
 | What | Where |
 |---|---|
 | Specification | `docs/architecture.md` |
-| Reference, state and its archive, journal, parity | `docs/spirale/` |
+| Reference, state and its archive, journal (with its month files in `journal/`), parity | `docs/spirale/` |
 | Commitment reviews | `docs/spirale/reviews/` |
 | Prototypes | `prototypes/NNN-slug/` |
 | Reference bench: data of several prototypes, CSV or JSON with the calibration or validation column; for a generated bench, the command that generates it and the calibration and validation seeds; data, not code | `<prototypes/bench.csv>`, if any |
@@ -69,8 +69,12 @@ state.md.>
 which the skill adds when it closes the iteration. A validation seed whose
 measure has been read is spent: for later runs it counts as calibration.
 While a run is "in progress" its seed is "validation (in progress)"; on
-closing it becomes "validation". The check script compares this table with
-the "Validation data" of every OUTCOME.md.>
+closing it becomes "validation". A number is spent for every generator: if
+the project has several, the run cell names the generator, and a validation
+seed is new in the whole table. A reuse found afterwards is declared
+"validation (reused)" and counts as calibration. The check script compares
+this table with the "Validation data" of every OUTCOME.md and reports a
+validation seed already listed for another run.>
 
 | Seed | Use | Run |
 |---|---|---|
@@ -149,10 +153,17 @@ root, with the paths of this page:
 
 `python3 .claude/skills/spirale/templates/check.py`
 
+With `--context [ID …]` it runs no check and prints what an iteration needs
+to start, or where the given IDs are cited, with `file:line`. Next to it,
+`archive-journal.py` moves the older journal entries to `journal/YYYY-MM.md`
+(same `--root` and `--spirale`; `--keep N`, `--dry-run`).
+
 <If the paths differ: `--spec`, `--spirale`, `--prototypes`, `--project`.
 If the project started with older templates: `--prototypes-from N`, with N
 the first prototype written with the current templates, and `--journal-from
-YYYY-MM-DD`, with the date of the first journal entry in the current format.>
+YYYY-MM-DD`, with the date of the first journal entry in the current format,
+and `--cap-from YYYY-MM-DD`, with the date from which the cap on the length
+of an entry counts (without it, from `--journal-from`).>
 
 ## Extra closing steps
 

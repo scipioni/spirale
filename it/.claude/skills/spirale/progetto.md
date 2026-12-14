@@ -10,7 +10,7 @@ ogni `<…>` e togli le sezioni che non servono.
 | Cosa | Dove |
 |---|---|
 | Specifica | `docs/architettura.md` |
-| Riferimento, stato e suo archivio, diario, parità | `docs/affinamento/` |
+| Riferimento, stato e suo archivio, diario (con i file per mese in `diario/`), parità | `docs/affinamento/` |
 | Revisioni d'impegno | `docs/affinamento/revisioni/` |
 | Prototipi | `prototipi/NNN-slug/` |
 | Banco di riferimento: dati di più prototipi, CSV o JSON con la colonna taratura o verifica; per un banco generato, il comando che lo genera e i semi di taratura e di verifica; un dato, non codice | `<prototipi/banco.csv>`, se c'è |
@@ -69,8 +69,12 @@ accettato da registrare in stato.md.>
 la skill aggiunge alla chiusura dell'iterazione. Un seme di verifica di cui
 si è letta la misura è consumato: per le prove successive vale come
 taratura. Finché una prova è «in corso» il suo seme è «verifica (in corso)»;
-alla chiusura diventa «verifica». Lo script di controllo confronta questa
-tabella con i «Dati di verifica» di ogni ESITO.md.>
+alla chiusura diventa «verifica». Un numero è consumato per ogni generatore:
+se il progetto ne ha più d'uno, la cella della prova nomina il generatore, e
+un seme di verifica è nuovo in tutta la tabella. Un riuso scoperto dopo si
+dichiara «verifica (riusato)» e vale come taratura. Lo script di controllo
+confronta questa tabella con i «Dati di verifica» di ogni ESITO.md e segnala
+un seme di verifica già elencato per un'altra prova.>
 
 | Seme | Uso | Prova |
 |---|---|---|
@@ -149,10 +153,18 @@ del progetto, con i percorsi di questa pagina:
 
 `python3 .claude/skills/spirale/modelli/controlla.py`
 
+Con `--contesto [ID …]` non esegue controlli e stampa ciò che serve per
+cominciare un'iterazione, o dove sono citati gli ID dati, con `file:riga`.
+Accanto, `archivia-diario.py` sposta le voci più vecchie del diario in
+`diario/AAAA-MM.md` (stessi `--radice` e `--affinamento`; `--tieni N`,
+`--prova`).
+
 <Se i percorsi sono diversi: `--specifica`, `--affinamento`, `--prototipi`,
 `--progetto`. Se il progetto è nato con modelli più vecchi: `--prototipi-da N`,
 con N il primo prototipo scritto con i modelli attuali, e `--diario-da
-AAAA-MM-GG`, con la data della prima voce del diario nel formato attuale.>
+AAAA-MM-GG`, con la data della prima voce del diario nel formato attuale, e
+`--tetto-da AAAA-MM-GG`, con la data da cui conta il tetto sulla lunghezza
+di una voce (se manca, da `--diario-da`).>
 
 ## Passi di chiusura aggiuntivi
 

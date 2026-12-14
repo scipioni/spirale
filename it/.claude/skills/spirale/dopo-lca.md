@@ -74,6 +74,15 @@ OpenSpec (`openspec/`), fuori da questa skill, fin dove lo consente
   condividono una risorsa (una porta, un container, una GPU) vanno una dopo
   l'altra: un fallimento nato da esecuzioni sovrapposte si ripete da solo
   prima di contare come fallimento o di arrivare all'utente come deroga.
+- **Change piccole, attese brevi.** Una change prende una voce, o una sua
+  parte: la parte in modo pesante separata da quella leggera, e una misura
+  con un modello come passo a sé, dopo il commit del codice che misura. Test
+  mirati durante il lavoro, la suite intera una volta alla fine; ogni test
+  e ogni comando ha un tempo massimo, così quello che resta appeso fallisce
+  da solo invece di tenere ferma la sessione. Una verifica indipendente per
+  change: si ripete solo su un difetto bloccante, e limitata a quello. Una
+  change che aspetta ore un'esecuzione è troppo grande o ha un test senza
+  limite: si divide, o si corregge prima il test.
 - **La change della prova.** La change che porta la prova di un traguardo
   (IOC, o il LCA di un incremento) contiene solo la prova: banco, criterio,
   misure. Le correzioni al prodotto e i residui delle change precedenti

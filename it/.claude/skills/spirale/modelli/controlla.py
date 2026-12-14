@@ -39,7 +39,8 @@ stato.md con più di 25 KB di testo che si può accorciare (storia, voci chiuse,
 le righe delle voci non chiuse, delle domande non decise e delle change non archiviate non contano; con le due
 sezioni più grandi) o con voci chiuse e domande decise da archiviare, diario.md oltre 30 KB (le voci più
 vecchie vanno in diario/ con archivia-diario.py), voci di diario.md oltre 1500 caratteri (datate da
---tetto-da in poi o, se manca, da --diario-da in poi), voci di diario né iterazione né
+--tetto-da in poi o, se manca, da --diario-da in poi), file versionati oltre 500 KB sotto i prototipi o le
+change (uscite grezze: letti da git, saltati fuori da un repository), voci di diario né iterazione né
 evento, revisione di coerenza dovuta alla terza change archiviata o superata per numero di iterazioni, voce A
 aperta senza cancello, change «in corso» senza cartella o archiviata con task da completare, più revisioni
 d'impegno in attesa, voci aperte in stato-archivio.md.
@@ -52,6 +53,7 @@ alla revisione di coerenza.
 """
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -66,6 +68,7 @@ REVISIONE_CHANGE = 3  # change archiviate dall'ultima revisione di coerenza che 
 VOCI_MAX = 5  # voci Q aperte che una change non archiviata può raccogliere prima di essere divisa
 DIARIO_MAX = 30_000  # byte di diario.md prima che le voci più vecchie passino in diario/AAAA-MM.md
 VOCE_MAX = 1_500  # caratteri di una voce del diario: il dettaglio resta in ESITO.md o nel design archiviato
+PESANTE_MAX = 500_000  # byte di un file versionato sotto i prototipi o le change: oltre, è un'uscita grezza
 
 errori: list[str] = []
 avvisi: list[str] = []
@@ -704,6 +707,24 @@ def controlla_piano(stato: str, q: dict[str, str], d: dict[str, str], dir_change
                 avvisi.append(f"change archiviata {p.name}: {aperti} task senza segno di completamento")
 
 
+def controlla_pesanti(radice: Path, cartelle: list[str]) -> None:
+    """Uscite grezze versionate: le paga ogni clone e ogni ricerca, e nessuno le legge per intero."""
+    try:
+        r = subprocess.run(["git", "-C", str(radice), "ls-files", "-z", "--", *cartelle], capture_output=True, timeout=30, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return
+    if r.returncode:  # non è un repository git: niente è versionato
+        return
+    pesanti = sorted(((p.stat().st_size, nome) for nome in r.stdout.decode("utf-8", errors="replace").split("\0")
+                      if nome and (p := radice / nome).is_file() and p.stat().st_size > PESANTE_MAX), reverse=True)
+    if pesanti:
+        mb = f"{sum(s for s, _ in pesanti) / 1e6:.1f}".replace(".", ",")
+        avvisi.append(f"{len(pesanti)} file versionati oltre {PESANTE_MAX // 1000} KB sotto {', '.join(cartelle)} "
+                      f"({mb} MB; i più grandi: {', '.join(n for _, n in pesanti[:3])}): un'uscita grezza va in "
+                      ".gitignore, e l'esito tiene il comando che la rigenera, la sua impronta e l'estratto che decide "
+                      "ogni punto (compressa, se rigenerarla costa)")
+
+
 # ---------------------------------------------------------------- contesto
 
 
@@ -864,6 +885,7 @@ def main() -> int:
     prova("registro dei semi", controlla_registro_semi,
           progetto_p.read_text(encoding="utf-8", errors="replace") if progetto_p.is_file() else None)
     prova("ESITO.md", controlla_esiti, radice / a.prototipi, a.prototipi_da, registro)
+    prova("file pesanti", controlla_pesanti, radice, [a.prototipi, a.openspec])
 
     for x in info:
         print("info:", x)

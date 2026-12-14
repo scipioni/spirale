@@ -42,6 +42,13 @@ If the section is missing, every subagent uses the session's model.
   standing limits already written: git, secrets, confidentiality, spending
   cap, ways of working, tests before a commit, what to return. The brief
   then says only the task, and no limit is lost in a hurried brief.
+- **What a delegation costs.** A subagent rereads its whole context at
+  every step: it costs its steps times its context, not the length of its
+  answer. Ask for one script that counts or searches instead of files
+  opened one by one, give the commands you already know, and for a reading
+  set a number of steps after which it reports what it has.
+  `templates/session-cost.py` measures it from the transcripts (requests
+  and tokens per subagent), and the commitment review reports it.
 - **Watching over.** Do not wait hours for a subagent to finish. Its
   commands have a time limit (a test that hangs must fail on its own), and
   you look at what it has written every 15–20 minutes: one that loops, or

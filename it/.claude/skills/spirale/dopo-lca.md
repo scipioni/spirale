@@ -82,7 +82,14 @@ OpenSpec (`openspec/`), fuori da questa skill, fin dove lo consente
   da solo invece di tenere ferma la sessione. Una verifica indipendente per
   change: si ripete solo su un difetto bloccante, e limitata a quello. Una
   change che aspetta ore un'esecuzione è troppo grande o ha un test senza
-  limite: si divide, o si corregge prima il test.
+  limite: si divide, o si corregge prima il test. Se `progetto.md` nomina
+  una prova a secco del prodotto dall'inizio alla fine (senza modelli a
+  pagamento), una change che ne tocca il percorso la supera prima di essere
+  archiviata: le parti funzionano insieme solo dove si eseguono insieme. Le
+  uscite grezze delle verifiche di una change seguono la regola dei
+  prototipi (`.gitignore`, e nel design l'estratto che decide ogni punto), e
+  il commit che l'archivia ha un oggetto di una riga, come quello di
+  un'iterazione.
 - **La change della prova.** La change che porta la prova di un traguardo
   (IOC, o il LCA di un incremento) contiene solo la prova: banco, criterio,
   misure. Le correzioni al prodotto e i residui delle change precedenti

@@ -77,10 +77,10 @@ All the state of the method lives in versioned files in the repository: no memor
 | `prototypes/NNN-slug/` | prototype code, `OUTCOME.md`, a single command to rerun | the agent |
 | `prototypes/bench.csv` | if any: the reference bench, that is the data used by several prototypes in a single versioned file (CSV or JSON), with a column that says whether the row is for calibration or validation; prototypes and product tests read it, they do not copy it | the agent |
 | `openspec/` | after LCA: the changes (proposal, specs, design, tasks) and the archived behavior specs | the agent, outside the loop; the person confirms |
-| `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project) with its four parts read only when needed (`after-lca.md`, `reviews.md`, `delegation.md`, `two-modes.md`), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` (with `check.py`, the check script, and `archive-journal.py`) | the person; it evolves with the lessons |
+| `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project) with its four parts read only when needed (`after-lca.md`, `reviews.md`, `delegation.md`, `two-modes.md`), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` (with `check.py`, the check script, `archive-journal.py` and `session-cost.py`) | the person; it evolves with the lessons |
 | `HANDOFF.md` | handoff note between sessions; for milestones, backlog and questions it points to `state.md` | the agent, when the loop stops |
 
-The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, validation seeds against the seed register and a seed reused across runs or generators, a `state.md` that keeps growing (it names the largest sections), a `journal.md` or a journal entry over its cap and, after LCA, the change plan, the success conditions in the change that measures them, the changes archived since the last coherence review and the gates of open entries. It exits with 1 on errors. The agent runs it before every commit and at every coherence review. The journal is read on `journal.md` and on its month files together. With `--context` the same script prints what an iteration needs to start (counters, open entries by priority, changes not archived, last journal entries) or, given some IDs, every line that cites them with `file:line`: the procedure reads by ID and opens no archive whole. In this repository the script has its own tests (`python3 tests/test_check.py`): a minimal project on which it must pass and broken variants on which it must fail, in both languages; a new rule in the script comes with its case.
+The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, validation seeds against the seed register and a seed reused across runs or generators, a `state.md` that keeps growing (it names the largest sections), a `journal.md` or a journal entry over its cap, versioned raw outputs over 500 KB and, after LCA, the change plan, the success conditions in the change that measures them, the changes archived since the last coherence review and the gates of open entries. It exits with 1 on errors. The agent runs it before every commit and at every coherence review. The journal is read on `journal.md` and on its month files together. With `--context` the same script prints what an iteration needs to start (counters, open entries by priority, changes not archived, last journal entries) or, given some IDs, every line that cites them with `file:line`: the procedure reads by ID and opens no archive whole. In this repository the script has its own tests (`python3 tests/test_check.py`): a minimal project on which it must pass and broken variants on which it must fail, in both languages; a new rule in the script comes with its case.
 
 ## The loop of one iteration
 
@@ -323,7 +323,7 @@ Copy the three files along with the skill. If your project already has a `.claud
 
 ## Feeding lessons back
 
-The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.10), so every project knows which version of the method it was run with.
+The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.11), so every project knows which version of the method it was run with.
 
 ## Experience on the first projects
 
@@ -491,6 +491,38 @@ An estimate on the same project, in bytes read at the start of an iteration afte
 | Total | 108 KB, about 33,000 tokens | 74 KB, about 22,000 tokens |
 
 About a third less at every start, and the same for a subagent that needs the state: it reads by ID instead of opening `state.md` and the tail of a 325 KB journal. It is an estimate from file sizes, not a measurement of sessions: the next review of the project will say whether it holds.
+
+**The first project, eighteen days measured** (December 14, 2026, method 1.10). After 108 iterations, 86 prototypes and 54 archived changes the question was no longer what to add but what the method had caught, what it had cost and where it had wasted. Counted on the journal, the outcomes, the archived designs, the git history and, for the first time, the transcripts of the sessions:
+
+| Measure | Value |
+| --- | --- |
+| Days, commits, hours of work (gaps between commits under two hours) | 18, 329, about 105 |
+| Product code and its tests | 62,700 and 55,700 lines |
+| Criterion reviews before the run or before the code | 25 (12 in prototypes, 13 in changes), all with findings; at least 150 blocking flaws fixed before anything ran |
+| Independent checks | 45; none without a finding; 4 changed the verdict, 12 the result of a point or a number, 6 failed the run and had it fixed |
+| Changes archived with neither of the two, before the rule of 1.9 | 34 of 53, at least 11 of them on guarantees and data |
+| Flaws found after a run or a change had passed them | 20, after 0 to 17 days; in 15 the bench was the cause (too small, beside the product's path, no real person) |
+| Changes born to fix another change | 23 of 72 |
+| LCA 1 back to "no" after LCA | 4 times, one never written in the state; three from a run that contradicted an earlier one |
+| Entries opened and closed; open C entries | 252 and 174; 47 open C entries, six of them from the first day |
+| Questions for the person | 84: 75 decided the same day, 7 the day after; about 45 as recommended |
+| Commitment reviews | 19, one a day on average |
+| Requests to the model; tokens read back from the cache, written to it, output | 66,800; 4.1 billion, 87 million, 21 million |
+| Subagents | 266, with 77% of the tokens read: 194 requests and 12 million tokens read each on average |
+| Versioned raw outputs over 500 KB | 12 files, 37 MB, in the checks of two changes |
+| Commit subjects | 88 characters at the median, one in ten over 389, the longest 1,020 |
+| Paid models | about $18 declared, against a cap the person raised from $20 to $50 |
+
+- **The review before the run is what pays most.** No criterion came out as it went in, and what it fixes costs nothing yet: a check that could not fail, an oracle that copied the rule of the code, a point built so that one side lost.
+- **The reviewer after the run seldom changes the verdict and always finds something.** Four verdicts in 45; the rest is points, numbers and scope. It is worth its cost on guarantees (an agent that could take a person's session name, phone numbers leaking through numeric columns) and little on a measure that only repeats the count.
+- **Three late flaws in four come from the bench.** A bench of six tables against 1,530, a wrapper beside the product's path, a simulated person in place of a real one. The flaws surfaced at the first run on the product's own path or at the scale of a real customer, up to seventeen days later.
+- **One change in three fixes another.** Unit tests archived each change; the parts were first run together by the dry and dress runs before IOC, which found five flaws of changes archived up to five days before.
+- **The cost is in the steps of the subagents.** A subagent rereads its context at every step: 194 steps on average. The brief had already been shortened; the number of steps had no rule and no measure.
+- **The person answers fast, and is asked a lot.** No question waited more than a day; more than half were decided as recommended, and a commitment review came every day.
+- **The tail of the backlog is never taken.** C entries opened on the first day were still open, and read at every start.
+- **What nobody rereads still gets versioned and written.** Raw outputs of megabytes in git; commit subjects as long as journal entries, reread with every git log.
+
+Hence the correctives of version 1.11: a bench on the product's path and at the scale of its first real use, declared in `project.md`, or a scope limit; the dry run of the product before a change on its path is archived; what a delegation costs (steps times context) in `delegation.md`, and `session-cost.py` to measure the sessions from the transcripts; flaws found late and the cost of the sessions among the measures of the commitment review; an open C entry without a gate closed, deferred or motivated after three reviews; raw outputs out of git, with a warning of the check script over 500 KB; a one-line commit subject. Left to the person of the project, because they change how the two work together: fewer commitment reviews, questions with an obvious answer as notices with a right of veto, a usage test earlier than IOC.
 
 ## Origins and relatives
 

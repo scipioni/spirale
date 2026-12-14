@@ -25,7 +25,12 @@ Alla cadenza del passo 1 di `SKILL.md`, al posto di una questione:
    ancora (la sua soglia conta solo ciò che si può accorciare, non le righe
    delle voci aperte, delle domande aperte e delle change non ancora
    archiviate), accorcia ciò che è storia (righe delle change archiviate,
-   traguardi raggiunti), non il testo di una voce aperta. Sposta le voci
+   traguardi raggiunti), non il testo di una voce aperta. Una voce C aperta
+   senza cancello, citata la prima volta prima delle ultime tre revisioni
+   d'impegno (`--contesto` dà la data), non resta com'è: chiudila con
+   un'annotazione, rinviala con il motivo (stato `rinviata`, in archivio)
+   o scrivi nella sua riga che cosa aspetta. Un backlog che nessuno
+   prenderà si rilegge lo stesso a ogni avvio. Sposta le voci
    più vecchie del diario nei file per mese con
    `modelli/archivia-diario.py`, che lascia le ultime cinque in `diario.md`
    e non modifica nessuna voce, poi rilancia lo script di controllo: i
@@ -39,7 +44,12 @@ Alla cadenza del passo 1 di `SKILL.md`, al posto di una questione:
    verifiche indipendenti: quante concordi, quante con difetti di conteggio,
    quante con limiti di portata; revisioni del criterio: quante l'hanno
    corretto prima dell'esecuzione; deleghe per compito e livello: quante
-   usate, corrette, rifatte). In
+   usate, corrette, rifatte; difetti trovati dopo: voci aperte da una prova
+   su ciò che una prova o una change precedente aveva dato per buono, con i
+   giorni passati e se la causa è il banco; sessioni dalla revisione
+   precedente, con `modelli/costo-sessioni.py --dal <data>` dove l'harness
+   conserva le trascrizioni: richieste, token letti, quota e media dei
+   sottoagenti). In
    `stato.md` la riga
    «Ultima revisione d'impegno confermata» la aggiorna l'utente, o tu quando
    conferma in questa sessione.

@@ -24,7 +24,12 @@ At the cadence of step 1 of `SKILL.md`, instead of a question:
    the script still warns (its threshold counts only what can be shortened,
    not the rows of open entries, of open questions and of changes not yet
    archived), shorten what is history (rows of archived changes, milestones
-   reached), not the text of an open entry. Move the older journal entries
+   reached), not the text of an open entry. An open C entry without a gate,
+   first cited before the last three commitment reviews (`--context` gives
+   the date), does not stay as it is: close it with a note, defer it with
+   the reason (status `deferred`, in the archive) or write in its row what
+   it waits for. A backlog nobody will take is still read at every start.
+   Move the older journal entries
    to the month files with `templates/archive-journal.py`, which leaves the
    last five in `journal.md` and changes no entry, then rerun the check
    script: the counters are read on all the files.
@@ -36,7 +41,12 @@ At the cadence of step 1 of `SKILL.md`, instead of a question:
    review, bytes of `journal.md`; independent checks: how many in agreement, how many with
    counting flaws, how many with scope limits; criterion reviews: how many
    fixed the criterion before the run; delegations per task and tier: how
-   many used, corrected, redone). In `state.md` the line
+   many used, corrected, redone; flaws found late: entries opened by a run
+   on what an earlier run or change had passed, with the days in between
+   and whether the bench was the cause; sessions since the previous review,
+   with `templates/session-cost.py --from <date>` where the harness keeps
+   transcripts: requests, tokens read, share and average of the subagents).
+   In `state.md` the line
    "Last confirmed commitment review" is updated by the user, or by you when
    they confirm in this session.
 

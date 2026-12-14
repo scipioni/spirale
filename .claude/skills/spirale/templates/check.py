@@ -40,7 +40,8 @@ closed, of questions not decided and of changes not archived do not count; with 
 closed entries and decided questions to archive, journal.md over 30 KB (the older entries go to journal/ with
 archive-journal.py), journal entries of journal.md over 1,500 characters (dated from --cap-from on or, without
 it, from --journal-from on),
-journal entries that are neither iteration nor event,
+journal entries that are neither iteration nor event, versioned files over 500 KB under the prototypes or the
+changes (raw outputs: read from git, skipped outside a repository),
 coherence review due at the third archived change or overdue by iteration count, open A entry without a gate,
 change "in progress" without its folder or archived with tasks to complete, more than one pending commitment
 review, open entries in state-archive.md.
@@ -53,6 +54,7 @@ stays with the coherence review.
 """
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -67,6 +69,7 @@ REVIEW_CHANGES = 3  # changes archived since the last coherence review that make
 ENTRIES_MAX = 5  # open Q entries a change not yet archived may gather before it is split
 JOURNAL_MAX = 30_000  # bytes of journal.md before its older entries move to journal/YYYY-MM.md
 ENTRY_MAX = 1_500  # characters of a journal entry: the detail stays in OUTCOME.md or in the archived design
+HEAVY_MAX = 500_000  # bytes of a versioned file under the prototypes or the changes: over it, it is a raw output
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -704,6 +707,23 @@ def check_plan(state: str, q: dict[str, str], d: dict[str, str], changes_dir: Pa
                 warnings.append(f"archived change {p.name}: {open_tasks} tasks without their completion mark")
 
 
+def check_heavy(root: Path, folders: list[str]) -> None:
+    """Versioned raw outputs: every clone and every search pays them, and nobody reads them whole."""
+    try:
+        r = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", *folders], capture_output=True, timeout=30, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return
+    if r.returncode:  # not a git repository: nothing is versioned
+        return
+    heavy = sorted(((p.stat().st_size, name) for name in r.stdout.decode("utf-8", errors="replace").split("\0")
+                    if name and (p := root / name).is_file() and p.stat().st_size > HEAVY_MAX), reverse=True)
+    if heavy:
+        warnings.append(f"{len(heavy)} versioned files over {HEAVY_MAX // 1000} KB under {', '.join(folders)} "
+                        f"({sum(s for s, _ in heavy) / 1e6:.1f} MB; the largest: {', '.join(n for _, n in heavy[:3])}): "
+                        "a raw output goes in .gitignore, and the outcome keeps the command that makes it again, its "
+                        "hash and the excerpt that decides each point (compressed, if making it again costs money)")
+
+
 # ---------------------------------------------------------------- context
 
 
@@ -864,6 +884,7 @@ def main() -> int:
     attempt("seed register", check_seed_register,
             project_p.read_text(encoding="utf-8", errors="replace") if project_p.is_file() else None)
     attempt("OUTCOME.md", check_outcomes, root / a.prototypes, a.prototypes_from, register)
+    attempt("heavy files", check_heavy, root, [a.prototypes, a.openspec])
 
     for x in info:
         print("info:", x)

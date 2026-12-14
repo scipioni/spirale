@@ -59,6 +59,11 @@ ed esecuzione in produzione». Dichiara anche:>
   permessi) e quelle che non attiva: una non attivata è un limite di portata.>
 - <Scorta dei casi di verifica: dove sta, quanti casi mai usati restano,
   quando si reintegra.>
+- <Scala del primo uso vero (tabelle, righe, file, persone) e scala del
+  banco: un ordine di grandezza in meno è un limite di portata.>
+- <Prova a secco del prodotto dall'inizio alla fine senza modelli a
+  pagamento, se c'è, e il suo comando: una change che ne tocca il percorso
+  la supera prima di essere archiviata.>
 
 <Un banco più piccolo di quello di una condizione di successo è un rischio
 accettato da registrare in stato.md.>
@@ -157,7 +162,8 @@ Con `--contesto [ID …]` non esegue controlli e stampa ciò che serve per
 cominciare un'iterazione, o dove sono citati gli ID dati, con `file:riga`.
 Accanto, `archivia-diario.py` sposta le voci più vecchie del diario in
 `diario/AAAA-MM.md` (stessi `--radice` e `--affinamento`; `--tieni N`,
-`--prova`).
+`--prova`), e `costo-sessioni.py` somma i token delle sessioni dalle
+trascrizioni dell'harness (`--dal AAAA-MM-GG`), per la revisione d'impegno.
 
 <Se i percorsi sono diversi: `--specifica`, `--affinamento`, `--prototipi`,
 `--progetto`. Se il progetto è nato con modelli più vecchi: `--prototipi-da N`,

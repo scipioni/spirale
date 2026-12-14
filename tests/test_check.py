@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Tests of the check script, in both languages: a minimal project on which it must pass, and broken variants
+"""Tests of the scripts of the method, in both languages: a minimal project on which it must pass, and broken variants
 on which it must fail with the expected message. The rule "the criterion passes its own test", applied to the
 script. Standard library only:
 
     python3 tests/test_check.py
 """
+import json
 import subprocess
 import sys
 import tempfile
@@ -613,6 +614,59 @@ class Journal(unittest.TestCase):
                 self.assertRegex(out, rf"{spec}:\d+: \| D1 \|")
                 self.assertRegex(out, rf"{journal}:\d+: ## .*1")  # the journal entry that cites D1, by its heading
                 self.assertNotIn("Q3", out.split("== D1")[0].replace("Q2, Q3", ""))
+
+    def test_a_versioned_raw_output_is_reported(self):
+        for lang, folder in ((EN, "prototypes/001-one-process"), (IT, "prototipi/001-un-processo")):
+            with self.subTest(script=lang["script"]), tempfile.TemporaryDirectory() as tmp:
+                build(lang, tmp)
+                heavy, ignored = Path(tmp) / folder / "raw.json", Path(tmp) / folder / "ignored.json"
+                heavy.parent.mkdir(parents=True, exist_ok=True)
+                heavy.write_bytes(b"0" * 600_000)
+                ignored.write_bytes(b"0" * 600_000)
+                code, out = self.check(lang, tmp)  # not a repository yet: nothing is versioned
+                self.assertIn(lang["clean"], out)
+                git = ["git", "-C", tmp, "-c", "init.defaultBranch=main"]
+                subprocess.run([*git, "init", "-q"], check=True, capture_output=True)
+                subprocess.run([*git, "add", str(heavy)], check=True, capture_output=True)
+                code, out = self.check(lang, tmp)
+                self.assertEqual(code, 0, out)
+                self.assertIn(f"{lang['labels'][1]}: 1 ", out)
+                self.assertIn("raw.json", out)
+                self.assertNotIn("ignored.json", out)
+
+    def test_the_session_cost_counts_each_answer_once(self):
+        def row(ident: str, day: str, read: int, side: bool = False, brief: str | None = None) -> str:
+            content = [dict(type="tool_use", name="Agent", input=dict(prompt=brief))] if brief is not None else []
+            return json.dumps(dict(timestamp=f"{day}T10:00:00.000Z", requestId="r" + ident, isSidechain=side,
+                                   message=dict(id=ident, content=content,
+                                                usage=dict(input_tokens=1, cache_creation_input_tokens=999,
+                                                           cache_read_input_tokens=read, output_tokens=500_000)))) + "\n"
+
+        for script, flags, words in (
+                (".claude/skills/spirale/templates/session-cost.py", ("--transcripts", "--from"),
+                 ("total", "75% of the tokens read", "delegations: 1, brief of 40 characters", "ERROR")),
+                ("it/.claude/skills/spirale/modelli/costo-sessioni.py", ("--trascrizioni", "--dal"),
+                 ("totale", "75% dei token letti", "deleghe: 1, consegna di 40 caratteri", "ERRORE"))):
+            with self.subTest(script=script), tempfile.TemporaryDirectory() as tmp:
+                main, sub = Path(tmp) / "s1.jsonl", Path(tmp) / "s1" / "subagents" / "agent-a.jsonl"
+                sub.parent.mkdir(parents=True)
+                first = row("m1", "2026-12-01", 1_000_000, brief="x" * 40)
+                main.write_text(first + first + "not json\n" + row("m0", "2026-11-30", 9_000_000), encoding="utf-8")
+                sub.write_text(row("m2", "2026-12-01", 2_000_000, True) + row("m3", "2026-12-02", 1_000_000, True), encoding="utf-8")
+                r = subprocess.run([sys.executable, str(ROOT / script), flags[0], tmp, flags[1], "2026-12-01"],
+                                   capture_output=True, text=True)
+                out = r.stdout + r.stderr
+                self.assertEqual(r.returncode, 0, out)
+                self.assertNotIn("2026-11-30", out)  # before the first day asked for
+                self.assertRegex(out, r"2026-12-01\s+2\s+0[.,]0M\s+3[.,]0M\s+1[.,]0M")  # the repeated answer once
+                self.assertRegex(out, rf"{words[0]}\s+3\s+0[.,]0M\s+4[.,]0M\s+1[.,]5M")
+                for fragment in words[1:3]:
+                    self.assertIn(fragment, out)
+                self.assertNotIn("xxxx", out)  # no text of the sessions
+                r = subprocess.run([sys.executable, str(ROOT / script), flags[0], str(Path(tmp) / "none")],
+                                   capture_output=True, text=True)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn(words[3], r.stdout)
 
 
 if __name__ == "__main__":

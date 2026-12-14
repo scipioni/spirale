@@ -77,10 +77,10 @@ Tutto lo stato del metodo vive in file versionati nel repository: nessuna memori
 | `prototipi/NNN-slug/` | codice del prototipo, `ESITO.md`, un comando unico per rieseguire | l'agente |
 | `prototipi/banco.csv` | se c'è: il banco di riferimento, cioè i dati usati da più prototipi in un solo file versionato (CSV o JSON), con una colonna che dice se la riga è di taratura o di verifica; prototipi e test del prodotto lo leggono, non lo ricopiano | l'agente |
 | `openspec/` | dopo LCA: le change (proposta, specifiche, design, task) e le specifiche di comportamento archiviate | l'agente, fuori dal ciclo; la persona conferma |
-| `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti) con le sue quattro parti lette solo quando servono (`dopo-lca.md`, `revisioni.md`, `deleghe.md`, `due-modi.md`), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` (con `controlla.py`, lo script di controllo, e `archivia-diario.py`) | la persona; evolve con le lezioni |
+| `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti) con le sue quattro parti lette solo quando servono (`dopo-lca.md`, `revisioni.md`, `deleghe.md`, `due-modi.md`), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` (con `controlla.py`, lo script di controllo, `archivia-diario.py` e `costo-sessioni.py`) | la persona; evolve con le lezioni |
 | `HANDOFF.md` | nota di passaggio tra sessioni; per traguardi, backlog e domande rimanda a `stato.md` | l'agente, quando il ciclo si ferma |
 
-Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, semi di verifica contro il registro dei semi e un seme riusato tra prove o generatori, `stato.md` che cresce (dice le sezioni più grandi), `diario.md` o una voce del diario oltre il suo tetto e, dopo LCA, il piano delle change, le condizioni di successo nella change che le misura, le change archiviate dall'ultima revisione di coerenza e i cancelli delle voci aperte. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza. Il diario si legge su `diario.md` e sui suoi file per mese insieme. Con `--contesto` lo stesso script stampa ciò che serve per cominciare un'iterazione (contatori, voci aperte per priorità, change non archiviate, ultime voci del diario) o, dati alcuni ID, ogni riga che li cita con `file:riga`: la procedura legge per ID e non apre nessun archivio per intero. In questo repository lo script ha i suoi test (`python3 tests/test_check.py`): un progetto minimo su cui deve passare e varianti rotte su cui deve fallire, in entrambe le lingue; una regola nuova nello script arriva con il suo caso.
+Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, semi di verifica contro il registro dei semi e un seme riusato tra prove o generatori, `stato.md` che cresce (dice le sezioni più grandi), `diario.md` o una voce del diario oltre il suo tetto, uscite grezze versionate oltre 500 KB e, dopo LCA, il piano delle change, le condizioni di successo nella change che le misura, le change archiviate dall'ultima revisione di coerenza e i cancelli delle voci aperte. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza. Il diario si legge su `diario.md` e sui suoi file per mese insieme. Con `--contesto` lo stesso script stampa ciò che serve per cominciare un'iterazione (contatori, voci aperte per priorità, change non archiviate, ultime voci del diario) o, dati alcuni ID, ogni riga che li cita con `file:riga`: la procedura legge per ID e non apre nessun archivio per intero. In questo repository lo script ha i suoi test (`python3 tests/test_check.py`): un progetto minimo su cui deve passare e varianti rotte su cui deve fallire, in entrambe le lingue; una regola nuova nello script arriva con il suo caso.
 
 ## Il ciclo di un'iterazione
 
@@ -321,7 +321,7 @@ Si copiano i tre file insieme alla skill (in questo repository la versione itali
 
 ## Riportare le lezioni
 
-Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.10), così ogni progetto sa con quale versione del metodo è stato condotto.
+Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.11), così ogni progetto sa con quale versione del metodo è stato condotto.
 
 ## Esperienza sui primi progetti
 
@@ -489,6 +489,38 @@ Una stima sullo stesso progetto, in byte letti all'avvio di un'iterazione dopo L
 | Totale | 108 KB, circa 33 000 token | 74 KB, circa 22 000 token |
 
 Circa un terzo in meno a ogni avvio, e lo stesso per un sottoagente a cui serve lo stato: legge per ID invece di aprire `stato.md` e la coda di un diario di 325 KB. È una stima dalle dimensioni dei file, non una misura delle sessioni: la prossima revisione del progetto dirà se regge.
+
+**Il primo progetto, diciotto giorni misurati** (14 dicembre 2026, metodo 1.10). Dopo 108 iterazioni, 86 prototipi e 54 change archiviate la domanda non era più che cosa aggiungere, ma che cosa il metodo aveva intercettato, quanto era costato e dove aveva sprecato. Contato sul diario, sugli esiti, sui design archiviati, sulla storia di git e, per la prima volta, sulle trascrizioni delle sessioni:
+
+| Misura | Valore |
+| --- | --- |
+| Giorni, commit, ore di lavoro (intervalli tra commit sotto le due ore) | 18, 329, circa 105 |
+| Codice del prodotto e suoi test | 62 700 e 55 700 righe |
+| Revisioni del criterio prima dell'esecuzione o prima del codice | 25 (12 nei prototipi, 13 nelle change), tutte con rilievi; almeno 150 difetti bloccanti corretti prima di eseguire qualcosa |
+| Verifiche indipendenti | 45; nessuna senza rilievi; 4 hanno cambiato il verdetto, 12 l'esito di un punto o un numero, 6 hanno bocciato la prova e l'hanno fatta correggere |
+| Change archiviate senza nessuna delle due, prima della regola della 1.9 | 34 su 53, almeno 11 delle quali su garanzie e dati |
+| Difetti trovati dopo che una prova o una change li aveva dati per buoni | 20, dopo 0-17 giorni; in 15 la causa è il banco (troppo piccolo, accanto al percorso del prodotto, senza una persona vera) |
+| Change nate per correggerne un'altra | 23 su 72 |
+| LCA 1 tornato «no» dopo LCA | 4 volte, una mai scritta nello stato; tre per una prova che ne contraddiceva una precedente |
+| Voci aperte e chiuse; voci C aperte | 252 e 174; 47 voci C aperte, sei delle quali dal primo giorno |
+| Domande per la persona | 84: 75 decise lo stesso giorno, 7 il giorno dopo; circa 45 come la raccomandazione |
+| Revisioni d'impegno | 19, in media una al giorno |
+| Richieste al modello; token riletti dalla cache, scritti in cache, in uscita | 66 800; 4,1 miliardi, 87 milioni, 21 milioni |
+| Sottoagenti | 266, con il 77% dei token letti: in media 194 richieste e 12 milioni di token letti ciascuno |
+| Uscite grezze versionate oltre 500 KB | 12 file, 37 MB, nelle verifiche di due change |
+| Oggetto dei commit | 88 caratteri alla mediana, uno su dieci oltre 389, il più lungo 1020 |
+| Modelli a pagamento | circa 18 $ dichiarati, su un tetto che la persona ha portato da 20 a 50 $ |
+
+- **La revisione prima di eseguire è ciò che rende di più.** Nessun criterio è uscito com'era entrato, e ciò che corregge non costa ancora nulla: un controllo che non poteva fallire, un oracolo che copiava la regola del codice, un punto costruito perché una parte perdesse.
+- **Il revisore a prova fatta cambia di rado il verdetto e trova sempre qualcosa.** Quattro verdetti su 45; il resto sono punti, numeri e portata. Vale il suo costo sulle garanzie (un agente che poteva prendere il nome di sessione di una persona, telefoni che uscivano da colonne numeriche) e poco su una misura di cui ripete solo il conteggio.
+- **Tre difetti tardivi su quattro vengono dal banco.** Un banco di sei tabelle contro 1530, un involucro accanto al percorso del prodotto, una persona simulata al posto di una vera. I difetti sono emersi alla prima prova sul percorso del prodotto o alla scala di un cliente vero, fino a diciassette giorni dopo.
+- **Una change su tre ne corregge un'altra.** I test di unità archiviavano ogni change; le parti sono state eseguite insieme per la prima volta dalle prove a secco e generali prima di IOC, che hanno trovato cinque difetti di change archiviate fino a cinque giorni prima.
+- **Il costo sta nei passi dei sottoagenti.** Un sottoagente rilegge il suo contesto a ogni passo: 194 passi in media. La consegna era già stata accorciata; il numero dei passi non aveva né regola né misura.
+- **La persona risponde in fretta, e le si chiede molto.** Nessuna domanda ha aspettato più di un giorno; più di metà sono state decise come la raccomandazione, e una revisione d'impegno è arrivata ogni giorno.
+- **La coda del backlog non si prende mai.** Voci C aperte il primo giorno erano ancora aperte, e rilette a ogni avvio.
+- **Ciò che nessuno rilegge si versiona e si scrive lo stesso.** Uscite grezze di megabyte in git; oggetti dei commit lunghi come voci di diario, riletti a ogni log di git.
+
+Da qui i correttivi della versione 1.11: un banco sul percorso del prodotto e alla scala del suo primo uso vero, dichiarata in `progetto.md`, oppure un limite di portata; la prova a secco del prodotto prima di archiviare una change che ne tocca il percorso; quanto costa una delega (passi per contesto) in `deleghe.md`, e `costo-sessioni.py` per misurare le sessioni dalle trascrizioni; i difetti trovati dopo e il costo delle sessioni tra le misure della revisione d'impegno; una voce C aperta senza cancello chiusa, rinviata o motivata dopo tre revisioni; le uscite grezze fuori da git, con un avviso dello script di controllo oltre 500 KB; l'oggetto del commit in una riga. Restano alla persona del progetto, perché cambiano il modo in cui i due lavorano insieme: meno revisioni d'impegno, le domande dalla risposta ovvia come avvisi con diritto di veto, una prova d'uso prima di IOC.
 
 ## Origini e parentele
 

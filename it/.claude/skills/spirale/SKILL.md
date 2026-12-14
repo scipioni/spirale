@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.10, 2026-12-14.
+Metodo versione 1.11, 2026-12-14.
 
 Ogni invocazione esegue **una sola iterazione** completa e lascia il repository
 coerente, così il ciclo si può interrompere e riprendere in qualunque momento.
@@ -222,6 +222,14 @@ stessi strumenti che usa una persona vera: un banco che le aggira misura un
 prodotto che non esiste. `progetto.md` elenca le garanzie che il banco
 attiva e quelle che non attiva; una garanzia non attivata che la misura
 tocca è un limite di portata del verdetto.
+Fedele vuol dire anche sul percorso del prodotto e alla sua scala. Quando il
+codice che la voce tocca esiste, il prototipo lo esegue nel percorso del
+prodotto (i suoi strumenti, la sua sandbox, i suoi strati di uscita), non in
+un involucro accanto: una misura fuori dal percorso è un limite di portata.
+`progetto.md` dichiara la scala che il prodotto deve reggere al primo uso
+vero (tabelle, righe, file, persone); un banco più piccolo di un ordine di
+grandezza è un limite di portata del verdetto, e la prima prova a quella
+scala è una voce del backlog, prima del traguardo che ne dipende.
 
 **Revisione del criterio.** Il revisore del passo 6 arriva a prova fatta,
 quando un difetto del criterio costa una ripetizione. Quando la prova conta
@@ -293,8 +301,11 @@ Decidi con `criteri.md`.
   fine iterazione non resta nulla in esecuzione.
 - **Tempo limitato**: al massimo 3 approcci diversi. Se nessuno funziona il
   verdetto è `non concluso` con il motivo: è un risultato valido.
-- File di dati e output pesanti in `.gitignore`. Nessuna operazione distruttiva
-  fuori da `prototipi/` e dalla scratchpad.
+- File di dati e output pesanti in `.gitignore`: l'esito tiene il comando che
+  li rigenera, la loro impronta e l'estratto che decide ogni punto; un output
+  che costa rigenerare si tiene compresso. Lo script di controllo avvisa sui
+  file versionati oltre 500 KB. Nessuna operazione distruttiva fuori da
+  `prototipi/` e dalla scratchpad.
 - **LLM nella prova**: a pagamento solo se l'utente l'ha autorizzato in questa
   sessione (modelli e tetti in `progetto.md`). Il tetto lo impone il codice,
   non il prompt; la chiave passa al solo processo, mai stampata, salvata o
@@ -392,7 +403,9 @@ Poi chiudi:
    prima di committare.
 5. Un **unico commit** sul ramo di lavoro con tutta l'iterazione:
    `affinamento P-NNN: <questione> → <verdetto>` e un corpo breve con le
-   modifiche alla specifica. Nessuna riga di attribuzione. Nessun push.
+   modifiche alla specifica. L'oggetto sta in una riga di un centinaio di
+   caratteri, perché il log di git si rilegge a ogni avvio: misure e
+   dettagli vanno nel corpo. Nessuna riga di attribuzione. Nessun push.
 6. Rispondi con 3–5 righe: questione, verdetto, cosa cambia nella specifica,
    prossima voce.
 

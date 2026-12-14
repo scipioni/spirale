@@ -47,6 +47,8 @@ Le prime 5 voci aperte per esposizione al rischio.
 | Verifiche indipendenti: concordi, con difetti di conteggio, con limiti di portata | | |
 | Revisioni del criterio: fatte, con il criterio corretto prima di eseguire | | |
 | Deleghe, per compito e livello: usate, corrette, rifatte | | |
+| Difetti trovati dopo (una prova o una change precedente li aveva dati per buoni): quanti, dopo quanti giorni, con il banco come causa | | |
+| Sessioni dalla revisione precedente (`costo-sessioni.py`): richieste, token letti, quota dei sottoagenti, richieste per sottoagente | | |
 | Condizioni di successo: misurate, con rischio accettato, scoperte | | |
 
 ## Proposta per il prossimo giro

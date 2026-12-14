@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.10, 2026-12-14.
+Method version 1.11, 2026-12-14.
 
 Each invocation runs **one complete iteration** and leaves the repository
 consistent, so the loop can be interrupted and resumed at any time. Do not ask
@@ -220,6 +220,14 @@ approvals) with the same tools a real person uses: a bench that bypasses
 them measures a product that does not exist. `project.md` lists the
 guarantees the bench triggers and those it does not; a guarantee not
 triggered that the measurement touches is a scope limit of the verdict.
+Faithful also means on the product's path and at its scale. Once the code
+an entry touches exists, the prototype runs it through the product's own
+path (its tools, its sandbox, its output layers), not through a wrapper
+beside it: a measure outside the path is a scope limit. `project.md`
+declares the scale the product must hold at its first real use (tables,
+rows, files, people); a bench an order of magnitude smaller is a scope
+limit of the verdict, and the first run at that scale is an entry of the
+backlog, before the milestone that depends on it.
 
 **Criterion review.** The reviewer of step 6 arrives when the run is done,
 when a flaw in the criterion costs a repetition. When the run counts for a
@@ -292,8 +300,11 @@ Decide with `criteria.md`.
   is left running at the end of the iteration.
 - **Time-boxed**: at most 3 different approaches. If none works the verdict is
   `inconclusive` with the reason: that is a valid result.
-- Data files and heavy outputs go in `.gitignore`. No destructive operation
-  outside `prototypes/` and the scratchpad.
+- Data files and heavy outputs go in `.gitignore`: the outcome keeps the
+  command that makes them again, their hash and the excerpt that decides
+  each point; an output that costs money to make again is kept compressed.
+  The check script warns on versioned files over 500 KB. No destructive
+  operation outside `prototypes/` and the scratchpad.
 - **An LLM in the test**: a paid one only if the user authorized it in this
   session (models and caps in `project.md`). The cap is enforced by code, not
   by the prompt; the key is passed only to the process, never printed, saved
@@ -389,7 +400,9 @@ Then close:
    before committing.
 5. A **single commit** on the working branch with the whole iteration:
    `spirale P-NNN: <question> → <verdict>` and a short body with the changes
-   to the specification. No attribution lines. No push.
+   to the specification. The subject stays on one line of about a hundred
+   characters, because the git log is reread at every start: measures and
+   detail go in the body. No attribution lines. No push.
 6. Reply in 3–5 lines: question, verdict, what changes in the specification,
    next entry.
 

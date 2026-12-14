@@ -59,6 +59,11 @@ production". Also declare:>
   and those it does not: one not triggered is a scope limit.>
 - <Stock of validation cases: where it is, how many unused cases are left,
   when it is refilled.>
+- <Scale of the first real use (tables, rows, files, people) and scale of
+  the bench: an order of magnitude less is a scope limit.>
+- <Dry run of the product from start to end with no paid model, if there
+  is one, and its command: a change that touches its path passes it before
+  it is archived.>
 
 <A bench smaller than a success condition's is an accepted risk to record in
 state.md.>
@@ -156,7 +161,9 @@ root, with the paths of this page:
 With `--context [ID …]` it runs no check and prints what an iteration needs
 to start, or where the given IDs are cited, with `file:line`. Next to it,
 `archive-journal.py` moves the older journal entries to `journal/YYYY-MM.md`
-(same `--root` and `--spirale`; `--keep N`, `--dry-run`).
+(same `--root` and `--spirale`; `--keep N`, `--dry-run`), and
+`session-cost.py` adds up the tokens of the sessions from the transcripts
+of the harness (`--from YYYY-MM-DD`), for the commitment review.
 
 <If the paths differ: `--spec`, `--spirale`, `--prototypes`, `--project`.
 If the project started with older templates: `--prototypes-from N`, with N

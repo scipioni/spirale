@@ -82,7 +82,13 @@ allows. The two sides meet in `state.md`:
   fails on its own instead of holding the session. One independent check
   per change: it is repeated only on a blocking finding, and limited to
   it. A change that waits hours on a run is too large or has a test
-  without a limit: split it, or fix the test first.
+  without a limit: split it, or fix the test first. If `project.md` names
+  a dry run of the product from start to end (no paid model), a change
+  that touches its path passes it before it is archived: the parts work
+  together only where they are run together. The raw outputs of a change's
+  checks follow the rule of the prototypes (`.gitignore`, and in the design
+  the excerpt that decides each point), and the commit that archives it
+  has a one-line subject, like the commit of an iteration.
 - **The change of the run.** The change that carries the run of a milestone
   (IOC, or the LCA of an increment) contains only the run: bench, criterion,
   measures. Fixes to the product and leftovers of earlier changes go in a

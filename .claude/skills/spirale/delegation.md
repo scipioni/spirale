@@ -13,13 +13,13 @@ model.
 - **May go to a lower tier**: reading the reference (step 3), web research
   (step 4), writing and running the prototype (step 5), only after the
   criterion is written in `OUTCOME.md`.
-- **Stay with you**: the choice of the question, `P` and `I`, the criterion,
-  the verdict, the update of the specification, the commitment review and
-  what the coherence review changes. Its reading may go to a fresh reviewer,
-  which returns the contradictions with `file:line`: you apply what holds
-  at the spot check and list the rest in the commitment review. The
-  criterion review, the independent check and this reading use a model no
-  lower than the session's: a weaker reviewer agrees more easily.
+- **Stay with you**: the choice of the question, `Prob.` and `Imp.`, the
+  criterion, the verdict, the update of the specification, the commitment
+  review and what the coherence review changes. Its reading may go to a
+  fresh reviewer, which returns the contradictions with `file:line`: you
+  apply what holds at the spot check and list the rest in the commitment
+  review. The criterion review, the independent check and this reading use
+  a model no lower than the session's: a weaker reviewer agrees more easily.
 - **Delegate only long work.** A subagent starts with no context: a C entry,
   research on a few sources, a one-script prototype you do yourself. What
   the check script can do, a model does not do.
@@ -55,9 +55,10 @@ model.
 - **A step limit, then a fresh subagent.** Size a delegation to end within
   about 100 steps: one question, one change, one measurement. A longer
   task is split before launching. Every delegation has its limit, in the
-  brief or, where the harness fixes it there, in the agent's definition (as
-  opencode's `steps`). Once the limit is reached, the subagent writes in a file what it
-  did, what is left and the commands it uses, and returns the path: the
+  brief or among the standing limits of the agent's definition. The limit
+  the harness enforces (opencode's `steps`, Claude Code's `maxTurns`) is a
+  guard set above it, because it cuts the subagent without a note. Once
+  its limit is reached, the subagent writes in a file what it did, what is left and the commands it uses, and returns the path: the
   work goes on with a fresh subagent that starts from that note, not by
   continuing the old one. `templates/session-cost.py` measures the steps
   from the transcripts (median, the longest, the share of the tokens in

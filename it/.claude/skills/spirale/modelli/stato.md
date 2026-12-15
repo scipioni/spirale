@@ -26,9 +26,11 @@
 ## Backlog
 
 Stati: `aperta`, `in corso`, `chiusa`, `bloccata`, `non conclusa`, `rinviata`.
-`RE = P × I` (P probabilità che l'ipotesi sia falsa, I impatto sulla specifica,
-entrambi da 1 a 3). Priorità: A se blocca altre voci o un criterio LCA, oppure `RE ≥ 6`, B se `RE` 3–4, C se
-`RE ≤ 2`. Una riga dice la questione, che cosa tocca e il suo cancello; alla chiusura l'esito è una frase con il rimando a `ESITO.md`: la storia della voce sta nel diario.
+`RE = Prob. × Imp.` (`Prob.` probabilità che l'ipotesi sia falsa, `Imp.`
+impatto sulla specifica, entrambi da 1 a 3). Priorità: A se blocca altre
+voci o un criterio LCA, oppure `RE ≥ 6`, B se `RE` 3–4, C se `RE ≤ 2`.
+Tipi: `inv`, `ric`, `pro`, `dif`, uniti da `+` (`SKILL.md`, Notazione).
+Una riga dice la questione, che cosa tocca e il suo cancello; alla chiusura l'esito è una frase con il rimando a `ESITO.md`: la storia della voce sta nel diario.
 A ogni revisione di coerenza, e dopo LCA a ogni archiviazione di una change,
 le voci chiuse e le domande decise passano in `stato-archivio.md`, con le
 stesse tabelle. La soglia dello script di controllo conta solo ciò che si
@@ -39,7 +41,7 @@ una change archiviata tiene nome, che cosa copre, dipendenze e stato; un
 traguardo raggiunto tiene data e rimando; il testo completo va
 nell'archivio), mai il testo di una voce aperta.
 
-| # | Questione | Tipo | P | I | RE | Pri. | Dipende da | Stato | Esito |
+| # | Questione | Tipo | Prob. | Imp. | RE | Pri. | Dipende da | Stato | Esito |
 |---|---|---|---|---|---|---|---|---|---|
 
 ## Implementazione

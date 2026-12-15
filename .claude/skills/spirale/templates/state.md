@@ -26,10 +26,11 @@
 ## Backlog
 
 Statuses: `open`, `in progress`, `closed`, `blocked`, `unresolved`, `deferred`.
-`RE = P × I` (P probability that the hypothesis is false, I impact on the
-specification, both from 1 to 3). Priority: A if it blocks other entries or an
-LCA criterion, or `RE ≥ 6`; B if `RE` is 3–4; C if `RE ≤ 2`.
-Types: I inventory, R research, P prototype, D differential.
+`RE = Prob. × Imp.` (`Prob.` probability that the hypothesis is false,
+`Imp.` impact on the specification, both from 1 to 3). Priority: A if it
+blocks other entries or an LCA criterion, or `RE ≥ 6`; B if `RE` is 3–4; C
+if `RE ≤ 2`. Types: `inv`, `res`, `pro`, `dif`, joined by `+` (`SKILL.md`,
+Notation).
 A row gives the question, what it touches and its gate; on closing, the
 result is one sentence pointing to `OUTCOME.md`: the history of the entry
 stays in the journal. At every coherence review, and after LCA at every archived
@@ -42,7 +43,7 @@ an archived change keeps name, what it covers, dependencies and status; a
 milestone reached keeps date and pointer; the full text goes to the
 archive), never the text of an open entry.
 
-| # | Question | Type | P | I | RE | Pri. | Depends on | Status | Result |
+| # | Question | Type | Prob. | Imp. | RE | Pri. | Depends on | Status | Result |
 |---|---|---|---|---|---|---|---|---|---|
 
 ## Implementation

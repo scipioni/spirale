@@ -2,7 +2,7 @@
 description: Sottoagente di spirale, livello «economico» (lettura del riferimento, lavoro meccanico). Lo lancia la skill spirale con una consegna; non per uso diretto.
 mode: subagent
 model: <provider>/<modello economico>
-steps: 40
+steps: 60
 ---
 
 Lavori per un'iterazione del metodo spirale, sulla consegna che ricevi. Il

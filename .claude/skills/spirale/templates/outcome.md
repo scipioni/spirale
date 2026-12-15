@@ -19,7 +19,7 @@ in its strictest reading.>
 - Validation data: <what is used to check; a check on calibration data is
   marked "in-sample" and does not count for the milestones; for a generated
   bench, a seed never used to calibrate nor already read as validation (seed
-  register of `project.md`)>
+  register, `seeds.md`)>
 - Cases and examiner: <the validation cases are tasks never used to
   calibrate, or "same cases, new data"; what judges (expected values,
   simulated person, judging script) is the same as in calibration, or what
@@ -30,7 +30,7 @@ in its strictest reading.>
 - Guarantees on the bench: <those of the product the measurement touches
   and the bench triggers; those not triggered go in the "Scope" line>
 - Criterion review: <for runs that count for a milestone or a success
-  condition and for entries of priority A or with I = 3, done before running
+  condition and for entries of priority A or with impact 3, done before running
   by a fresh subagent: what would make the criterion pass wrongly, what was
   fixed; otherwise "not required">
 - Criterion test: <if it comes from a user success condition: result on the
@@ -74,11 +74,11 @@ Environment: <OS, language, exact dependency versions, container images>
 
 ## Independent check
 
-<mandatory for entries with I = 3, verdicts that revise an existing decision
+<mandatory for entries with impact 3, verdicts that revise an existing decision
 D, results that touch a principle, "refuted" verdicts, verdicts that open an
 A entry or move a change in the plan; otherwise "not required">
 
-- Reviewer: <subagent, model; for I = 3 a human or a model from a different family, if `project.md` names one>; received OUTCOME up to "Results" with the result column empty, code, output
+- Reviewer: <subagent, model; for impact 3 a human or a model from a different family, if `project.md` names one>; received OUTCOME up to "Results" with the result column empty, code, output
 - Reviewer's verdict: <…> — agrees | disagrees
 - Counting flaws (a wrong number, a script that checks less than it claims) and what was fixed:
 - Scope flaws (case not tested, check that cannot fail, calibration data or cases used as validation, changed examiner): measurement repeated, or "Scope" line and Q entry:

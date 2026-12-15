@@ -2,7 +2,7 @@
 description: Spirale subagent, tier "middle" (web research, writing and running a prototype). Launched by the spirale skill with a brief; not for direct use.
 mode: subagent
 model: <provider>/<middle model>
-steps: 60
+steps: 80
 ---
 
 You work for one iteration of the spirale method, on the brief you receive.

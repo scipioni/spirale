@@ -2,8 +2,8 @@
 
 Part of the procedure of `SKILL.md`. Read it before writing the criterion of
 a run that measures on a bench or on the product's code, has calibration and
-validation cases or an examiner, uses a seed, calls an LLM or is not
-deterministic.
+validation cases or an examiner, or is not deterministic; and, unless the
+profile of `project.md` says no, of a run that uses a seed or calls an LLM.
 
 **Cases and examiner.** Calibration and validation are kept apart for the
 data, for the **cases** and for the **examiner**.
@@ -42,9 +42,15 @@ column. Prototypes and product tests read it, they do not copy it.
 - A validation seed whose measure you have read is spent: for later runs it
   counts as calibration.
 - A number is spent for every generator of the project: a validation seed
-  is new in the whole seed register of `project.md`. Reserve it there
-  before the run; the register gives the use and the run of every seed,
-  and you update it on closing.
+  is new in the whole seed register (`seeds.md`, next to `state.md`;
+  template in `templates/seeds.md`). Reserve it there before the run; the
+  register gives the use and the run of every seed, and you update it on
+  closing.
+- Look the register up by seed or by run (`grep`); do not read it at the
+  start.
+- A project whose register is still a section of `project.md` keeps it
+  there: the check script reads the section as long as `seeds.md` does not
+  exist.
 - Validation cases get spent too: `project.md` keeps for every bench a
   stock of cases never used. When it no longer suffices for a run, writing
   new ones is a backlog entry, before the next run that counts.

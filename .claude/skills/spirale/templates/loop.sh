@@ -1,0 +1,56 @@
+#!/bin/sh
+# The outer loop of the spirale skill: one iteration per session, until a reason to stop. Every iteration starts
+# from an empty context and rereads only the files: a long session rereads at every request all it has already
+# done. opencode has no loop of its own; with Claude Code this is the alternative to /loop /spirale. Run it from
+# the project root:
+#
+#     sh .claude/skills/spirale/templates/loop.sh [max iterations, default 20]
+#
+# It stops when check.py --context exits with 3 (the files show a reason to stop: its "STOP:" line), when an
+# iteration ends its answer with a line "STOP: <reason>" (a reason only the agent can judge), when an iteration
+# fails, or after the maximum. Environment: SPIRALE_AGENT, claude (default, runs claude -p) or opencode (runs
+# opencode run); CHECK_ARGS, the options of check.py for this project (project.md, "Check script"); CLAUDE_ARGS
+# or OPENCODE_ARGS, the agent's options (model, permissions: with nobody in front of it, permissions are given
+# here or in the project's settings).
+set -u
+max=${1:-20}
+skill=.claude/skills/spirale
+log=${TMPDIR:-/tmp}/spirale-loop.$$
+case ${SPIRALE_AGENT:-claude} in
+  claude|opencode) ;;
+  *) echo "SPIRALE_AGENT must be claude or opencode"; exit 2 ;;
+esac
+n=0
+while [ "$n" -lt "$max" ]; do
+  # shellcheck disable=SC2086
+  python3 "$skill/templates/check.py" --context ${CHECK_ARGS:-} > "$log" 2>&1
+  code=$?
+  if [ "$code" -eq 3 ]; then
+    grep '^STOP:' "$log"
+    rm -f "$log"
+    exit 0
+  fi
+  # shellcheck disable=SC2086
+  {
+    if [ "${SPIRALE_AGENT:-claude}" = opencode ]; then
+      opencode run ${OPENCODE_ARGS:-} "Load the spirale skill and run one iteration."
+    else
+      claude -p ${CLAUDE_ARGS:-} "Load the spirale skill and run one iteration."
+    fi
+    echo $? > "$log.exit"
+  } | tee "$log"
+  result=$(cat "$log.exit")
+  rm -f "$log.exit"
+  if [ "$result" -ne 0 ]; then
+    echo "the iteration failed (exit $result): loop stopped"
+    rm -f "$log"
+    exit 1
+  fi
+  if grep -q '^STOP:' "$log"; then
+    rm -f "$log"
+    exit 0
+  fi
+  n=$((n + 1))
+done
+rm -f "$log"
+echo "$max iterations run: loop stopped"

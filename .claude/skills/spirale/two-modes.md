@@ -1,7 +1,8 @@
 # Spirale: two modes and improvement cycles
 
-Part of the procedure of `SKILL.md`. Read it when `project.md` declares the
-ways of working and before opening an improvement cycle.
+Part of the procedure of `SKILL.md`. Read it when the profile of
+`project.md` declares the two ways of working: at the start and before
+opening an improvement cycle.
 
 **Why two modes.** The heavy mode (iterations, OpenSpec changes, runs with
 the criterion written first, reviews) protects where a mistake is costly and

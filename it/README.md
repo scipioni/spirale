@@ -19,7 +19,7 @@ flowchart LR
   end
   subgraph S["Spirale · un giro = un'iterazione = un commit"]
     direction LR
-    A["1 · Scelta<br/>la questione aperta più rischiosa<br/>RE = P × I"] --> B["2 · Criterio<br/>ipotesi e soglia,<br/>fissate prima di eseguire"]
+    A["1 · Scelta<br/>la questione aperta più rischiosa<br/>RE = Prob. × Imp."] --> B["2 · Criterio<br/>ipotesi e soglia,<br/>fissate prima di eseguire"]
     B --> C["3 · Evidenza<br/>inventario · ricerca ·<br/>prototipo · differenziale"]
     C --> D["4 · Verdetto<br/>verifica indipendente<br/>quando pesa"]
     D --> E["5 · Specifica<br/>da verificare → verificato,<br/>decisioni D, nuove questioni"]
@@ -74,13 +74,14 @@ Tutto lo stato del metodo vive in file versionati nel repository: nessuna memori
 | `docs/affinamento/revisioni/R<NN>.md` | revisioni d'impegno: una pagina per la persona a ogni revisione di coerenza | l'agente; la persona conferma |
 | `docs/affinamento/riferimento.md` | dove sta il sistema di riferimento, come si accede, cosa è permesso fare | la persona |
 | `docs/affinamento/parita.md` | inventario funzionale del riferimento e copertura nella specifica; dopo LCA anche nel prodotto (change e specifiche archiviate), aggiornata a ogni archiviazione | l'agente |
+| `docs/affinamento/semi.md` | se il banco è generato da un seme: il registro dei semi, una riga per seme e per prova con il suo uso (taratura o verifica); si consulta per seme o per prova, non si legge all'avvio | l'agente |
 | `prototipi/NNN-slug/` | codice del prototipo, `ESITO.md`, un comando unico per rieseguire | l'agente |
 | `prototipi/banco.csv` | se c'è: il banco di riferimento, cioè i dati usati da più prototipi in un solo file versionato (CSV o JSON), con una colonna che dice se la riga è di taratura o di verifica; prototipi e test del prodotto lo leggono, non lo ricopiano | l'agente |
 | `openspec/` | dopo LCA: le change (proposta, specifiche, design, task) e le specifiche di comportamento archiviate | l'agente, fuori dal ciclo; la persona conferma |
-| `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti) con le sue cinque parti lette solo quando servono (`dopo-lca.md`, `revisioni.md`, `banco.md`, `deleghe.md`, `due-modi.md`), `progetto.md` (ciò che è specifico del progetto), `criteri.md` (criteri di scelta tecnologica), `modelli/` (con `controlla.py`, lo script di controllo, `archivia-diario.py` e `costo-sessioni.py`) | la persona; evolve con le lezioni |
+| `.claude/skills/spirale/` | `SKILL.md` (la procedura, uguale per tutti i progetti) con le sue sei parti lette solo quando servono (`dopo-lca.md`, `revisioni.md`, `banco.md`, `deleghe.md`, `due-modi.md`, `sessioni.md`), `progetto.md` (ciò che è specifico del progetto; il suo profilo dice quali caratteristiche ha il progetto, e una riga «no» spegne le regole di quella caratteristica), `criteri.md` (criteri di scelta tecnologica), `modelli/` (con `controlla.py`, lo script di controllo, `archivia-diario.py` e `costo-sessioni.py`) | la persona; evolve con le lezioni |
 | `HANDOFF.md` | nota di passaggio tra sessioni; per traguardi, backlog e domande rimanda a `stato.md` | l'agente, quando il ciclo si ferma |
 
-Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, semi di verifica contro il registro dei semi e un seme riusato tra prove o generatori, `stato.md` che cresce (dice le sezioni più grandi), `diario.md` o una voce del diario oltre il suo tetto, uscite grezze versionate oltre 500 KB e, dopo LCA, il piano delle change, le condizioni di successo nella change che le misura, le change archiviate dall'ultima revisione di coerenza e i cancelli delle voci aperte. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza. Il diario si legge su `diario.md` e sui suoi file per mese insieme. Con `--contesto` lo stesso script stampa ciò che serve per cominciare un'iterazione (contatori, voci aperte per priorità, change non archiviate, ultime voci del diario) o, dati alcuni ID, ogni riga che li cita con `file:riga`: la procedura legge per ID e non apre nessun archivio per intero. Quando i file mostrano un motivo per fermare il ciclo (criteri LCA 1–4 soddisfatti, nulla di aperto e nessuna change da costruire, tre iterazioni senza progressi, una revisione d'impegno dovuta mentre aspetta la «proposta LCA»), `--contesto` chiude con una riga `STOP:` ed esce con 3: l'harness la traduce nel suo modo di fermarsi, e un ciclo esterno legge il codice d'uscita. In questo repository lo script ha i suoi test (`python3 tests/test_check.py`): un progetto minimo su cui deve passare e varianti rotte su cui deve fallire, in entrambe le lingue; una regola nuova nello script arriva con il suo caso.
+Lo **script di controllo** (`modelli/controlla.py`, solo libreria standard) verifica la parte meccanica: contatore delle iterazioni e voci del diario, ogni `[da verificare]` con la sua voce o un rischio accettato, D e Q citate esistenti e ogni D coperta, `ESITO.md` completi, semi di verifica contro il registro dei semi e un seme riusato tra prove o generatori, `stato.md` che cresce (dice le sezioni più grandi), `diario.md` o una voce del diario oltre il suo tetto, uscite grezze versionate oltre 500 KB e, dopo LCA, il piano delle change, le condizioni di successo nella change che le misura, le change archiviate dall'ultima revisione di coerenza e i cancelli delle voci aperte. Esce con 1 sugli errori. L'agente lo lancia prima di ogni commit e a ogni revisione di coerenza. Il diario si legge su `diario.md` e sui suoi file per mese insieme. Con `--contesto` lo stesso script stampa ciò che serve per cominciare un'iterazione (contatori, voci aperte per priorità, change non archiviate, ultime voci del diario) o, dati alcuni ID, ogni riga che li cita con `file:riga`: la procedura legge per ID e non apre nessun archivio per intero. Senza ID comincia con una riga `da leggere:` con le parti della skill da leggere ora: `dopo-lca.md` se LCA è confermato, `revisioni.md` se una revisione è dovuta o aspetta, `due-modi.md` e `sessioni.md` se il profilo di `progetto.md` non dice «no». Quando i file mostrano un motivo per fermare il ciclo (criteri LCA 1–4 soddisfatti, nulla di aperto e nessuna change da costruire, tre iterazioni senza progressi, una revisione d'impegno dovuta mentre aspetta la «proposta LCA»), `--contesto` chiude con una riga `STOP:` ed esce con 3: l'harness la traduce nel suo modo di fermarsi, e un ciclo esterno legge il codice d'uscita. In questo repository lo script ha i suoi test (`python3 tests/test_check.py`): un progetto minimo su cui deve passare e varianti rotte su cui deve fallire, in entrambe le lingue; una regola nuova nello script arriva con il suo caso.
 
 ## Il ciclo di un'iterazione
 
@@ -103,12 +104,12 @@ Ogni invocazione esegue una sola iterazione e lascia il repository coerente. Il 
 
 ## Rischio e priorità
 
-Ogni voce del backlog porta l'esposizione al rischio `RE = P × I`, stimata quando nasce e rivista a ogni revisione di coerenza.
+Ogni voce del backlog porta l'esposizione al rischio `RE = Prob. × Imp.`, stimata quando nasce e rivista a ogni revisione di coerenza.
 
 | | 1 | 2 | 3 |
 | --- | --- | --- | --- |
-| `P`: probabilità che l'ipotesi sia falsa | fonti concordi o già provato | indizi, ma nessuna prova sul caso | nessuna evidenza |
-| `I`: impatto sulla specifica se lo è | una riga | una sezione | architettura, principi o più decisioni |
+| `Prob.`: probabilità che l'ipotesi sia falsa | fonti concordi o già provato | indizi, ma nessuna prova sul caso | nessuna evidenza |
+| `Imp.`: impatto sulla specifica se lo è | una riga | una sezione | architettura, principi o più decisioni |
 
 | Priorità | Quando | Lavoro |
 | --- | --- | --- |
@@ -136,7 +137,7 @@ Un'evidenza vale solo se il criterio di successo è stato scritto prima di racco
 
 - **Prima di lavorare**, in `prototipi/NNN-slug/ESITO.md`: domanda, ipotesi e un criterio a **punti numerati**, ognuno misurabile con la sua soglia, con i dati che servono a stimare (taratura) e quelli che servono a controllare (verifica).
 - **Lettura più severa**: un punto ambiguo vale nella lettura più severa. Un criterio reinterpretato dopo aver visto i dati si dichiara in `ESITO.md` e porta il verdetto al più a «parziale».
-- **Taratura e verifica separate**: un controllo fatto sui dati usati per tarare è «in campione» e non conta per i traguardi. I dati di riferimento usati da più prototipi stanno nel banco versionato, una riga per dato, marcata di taratura o di verifica. Se il banco è generato da un seme, i semi di taratura e quelli di verifica sono dichiarati in `progetto.md`, e un seme di verifica non serve mai a tarare. Un seme di verifica di cui si è letta la misura è consumato: per le prove successive vale come taratura, e il registro dei semi di `progetto.md` lo dice.
+- **Taratura e verifica separate**: un controllo fatto sui dati usati per tarare è «in campione» e non conta per i traguardi. I dati di riferimento usati da più prototipi stanno nel banco versionato, una riga per dato, marcata di taratura o di verifica. Se il banco è generato da un seme, i semi di taratura e quelli di verifica sono dichiarati in `progetto.md`, e un seme di verifica non serve mai a tarare. Un seme di verifica di cui si è letta la misura è consumato: per le prove successive vale come taratura, e il registro dei semi (`semi.md`, accanto a `stato.md`) lo dice.
 - **Anche casi ed esaminatore**: la separazione vale per i compiti e per chi giudica, non solo per i dati. Se la misura usa gli stessi casi su cui si è tarato, con dati nuovi, il verdetto vale per dati nuovi e non per compiti nuovi. Ciò che giudica (valori attesi, persona simulata, script) resta lo stesso tra taratura e misura; se cambia, almeno una ripetizione usa l'originale.
 - **Banco fedele al prodotto**: il banco fa scattare le garanzie del prodotto che la misura tocca (controlli, contratti, permessi), con gli strumenti di una persona vera. `progetto.md` dice quali attiva e quali no; una garanzia non attivata è un limite di portata.
 - **Scorta di casi di verifica**: i casi si consumano come i semi. Ogni banco ha una scorta di casi mai usati; quando non basta più per una prova, scriverne di nuovi viene prima della prova.
@@ -283,7 +284,7 @@ Il lavoro umano sta quasi tutto all'inizio.
 
 - [ ] Scrivere la specifica iniziale: scopo, principi, glossario, architettura di massima, fuori ambito; ogni ipotesi tecnica marcata `[da verificare]`.
 - [ ] Scrivere **tutti** i principi che contano, anche quelli che sembrano ovvi, e le condizioni di successo: il ciclo ottimizza solo ciò che trova scritto.
-- [ ] Copiare la cartella `it/.claude/skills/spirale/` di questo repository nel proprio progetto e compilare `progetto.md`: percorsi, sezioni della specifica, ramo, riservatezza, ambiente dei prototipi, modelli autorizzati (anche un revisore di un'altra famiglia, se c'è), modelli per compito per il lavoro delegato, definizione della prova dall'inizio alla fine (banco, casi, ripetizioni per modello, soglia di ammissione, dati o semi di taratura e di verifica, registro dei semi, garanzie attivate dal banco, scorta dei casi di verifica), modi di lavoro, autonomia dopo LCA.
+- [ ] Copiare la cartella `it/.claude/skills/spirale/` di questo repository nel proprio progetto e compilare `progetto.md`: profilo (riferimento, LLM, banco da semi, più sessioni, due modi, interfaccia), percorsi, sezioni della specifica, ramo, riservatezza, ambiente dei prototipi, modelli autorizzati (anche un revisore di un'altra famiglia, se c'è), modelli per compito per il lavoro delegato, definizione della prova dall'inizio alla fine (banco, casi, ripetizioni per modello, soglia di ammissione, dati o semi di taratura e di verifica, garanzie attivate dal banco, scorta dei casi di verifica), modi di lavoro, autonomia dopo LCA.
 - [ ] Se c'è un sistema da replicare, compilare `riferimento.md`: dove sono sorgenti e istanze, come si accede in sola lettura, che cosa è vietato, con quali nomi anonimi citarle.
 - [ ] Creare il ramo di lavoro.
 - [ ] Lanciare una sola iterazione: inizializza traguardi, backlog e diario.
@@ -300,11 +301,12 @@ $EDITOR .claude/skills/spirale/progetto.md
 
 git switch -c affinamento
 claude            # poi: /spirale           (una iterazione)
-                  #  oppure: /loop /spirale   (ciclo autonomo)
+                  #  oppure: /loop /spirale   (ciclo autonomo, una sessione sola)
+sh .claude/skills/spirale/modelli/ciclo.sh   # ciclo autonomo, una sessione per iterazione (claude -p), fino a STOP
 # con opencode invece: gli agenti dei livelli e il corredo, poi il ciclo esterno
 mkdir -p .opencode/agents && cp ../spirale/it/.claude/skills/spirale/modelli/opencode/agents/*.md .opencode/agents/
 cp -rn ../spirale/it/.opencode/commands ../spirale/it/.opencode/plugins .opencode/   # facoltativo: nota di passaggio
-sh .claude/skills/spirale/modelli/opencode/ciclo.sh   # una sessione per iterazione, fino a STOP
+SPIRALE_AGENT=opencode sh .claude/skills/spirale/modelli/ciclo.sh   # lo stesso ciclo, con opencode run
 cat docs/affinamento/stato.md         # traguardi, backlog, domande in attesa
 ls docs/affinamento/revisioni/        # revisioni d'impegno da confermare
 tail -30 docs/affinamento/diario.md   # ultime iterazioni
@@ -324,7 +326,7 @@ Si copiano i tre file insieme alla skill (in questo repository la versione itali
 
 ## Riportare le lezioni
 
-Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.13), così ogni progetto sa con quale versione del metodo è stato condotto.
+Il metodo migliora con i progetti che lo usano. Quando un progetto chiude un traguardo (LCA, IOC o quello di un incremento), le proposte per il metodo si scrivono in un file del progetto, con le evidenze che le motivano, e tornano in questo repository: qui si valutano e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa una riga di versione (ora 1.14), così ogni progetto sa con quale versione del metodo è stato condotto.
 
 ## Esperienza sui primi progetti
 
@@ -541,6 +543,10 @@ Da qui i correttivi della versione 1.11: un banco sul percorso del prodotto e al
 
 Da qui i correttivi della versione 1.13: `SKILL.md` riscritta con una regola per punto, tabelle per le regole con più condizioni e un paragrafo per la notazione, più corta di un decimo, con un test che fallisce oltre un tetto; le regole del banco, dei semi e dei modelli nella prova in `banco.md`, letto prima del criterio di una prova che ne ha bisogno; `dopo-lca.md` in sezioni; le letture di un passo lanciate insieme; un limite di passi per ogni delega, un centinaio, e oltre un sottoagente nuovo che parte da una nota scritta; i passi dei sottoagenti tra le misure di `costo-sessioni.py`. Il limite è un'ipotesi: la riga dei passi alla prossima revisione d'impegno dirà se regge.
 
+**Il primo progetto, il limite che la prosa non tiene** (15 dicembre 2026, metodo 1.13). Il limite di passi della 1.13 era una frase nella consegna. Lo stesso giorno tre deleghe l'hanno ricevuta, scritta per esteso, per modificare questo stesso metodo: sono finite dopo 81, 140 e 118 passi. Due su tre hanno superato un limite che avevano letto. Nel primo progetto, nei due giorni precedenti, 21 deleghe oltre i 200 passi avevano preso l'84% dei token dei sottoagenti.
+
+Da qui i correttivi della versione 1.14: il limite di passi imposto dall'harness dove si può (`maxTurns` nella definizione di un sottoagente di Claude Code, `steps` in opencode), messo sopra il limite della consegna, come riparo; un solo ciclo esterno, `modelli/ciclo.sh`, per Claude Code e opencode, una sessione per iterazione, così il contesto di chi dirige riparte vuoto ogni volta; un profilo in `progetto.md` che spegne le regole che al progetto non servono, e `controlla.py --contesto` che nomina le parti della skill da leggere all'avvio, da aprire insieme; le regole per più sessioni in `sessioni.md`; il registro dei semi in un file suo, `semi.md`, consultato per seme e non più letto a ogni avvio; un simbolo, un significato: le colonne del backlog sono `Prob.` e `Imp.`, i tipi d'iterazione hanno codici di tre lettere. I progetti in corso non migrano nulla: lo script di controllo legge il registro vecchio e i nomi di colonna vecchi.
+
 ## Origini e parentele
 
 Il metodo non ha un nome proprio in letteratura: è la spirale di Boehm eseguita da un agente, con i registri delle decisioni e la preregistrazione dei criteri, applicata alla specifica invece che al codice.
@@ -549,7 +555,7 @@ Il metodo non ha un nome proprio in letteratura: è la spirale di Boehm eseguita
 | --- | --- | --- |
 | A ogni giro la questione più rischiosa, risolta con un prototipo | modello a spirale di Barry Boehm (1986–88) | il rischio guida il processo; ogni giro lo riduce prima di impegnarsi |
 | Traguardi LCO e LCA, revisione d'impegno, condizioni di successo | anchor point e invarianti della spirale (Boehm, 1996–2000); spirale WinWin | traguardi che dicono quando passare oltre; impegno degli stakeholder a ogni giro |
-| Esposizione al rischio `P × I` | gestione del rischio software (Boehm, 1991) | priorità calcolate da probabilità e danno |
+| Esposizione al rischio `Prob. × Imp.` | gestione del rischio software (Boehm, 1991) | priorità calcolate da probabilità e danno |
 | Architettura solo dove il rischio lo giustifica | risk-driven architecture, George Fairbanks, *Just Enough Software Architecture* (2010) | lavoro architetturale proporzionato al rischio |
 | Prototipi minimi e usa e getta | spike di Extreme Programming (Kent Beck); tracer bullet di *The Pragmatic Programmer* | esperimenti brevi per una domanda tecnica, poi buttati |
 | Decisioni D numerate, con il perché | Architecture Decision Records, Michael Nygard (2011) | una decisione per voce, con contesto e motivazione |

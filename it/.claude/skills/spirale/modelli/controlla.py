@@ -13,6 +13,10 @@ vecchie: iterazioni, eventi e change archiviate si contano su tutti, in ordine.
 esegue controlli: senza ID i contatori, i traguardi, le voci aperte per priorità, le domande non decise, le
 change non archiviate e le ultime voci del diario; con gli ID (Q12 D7 U3 CS2 P-041) ogni riga che li cita in
 stato, archivio e specifica e le voci del diario che li citano, ciascuna con file:riga.
+Senza ID comincia con una riga «da leggere: <file>» con le parti della skill da leggere ora: dopo-lca.md se LCA è
+confermato (LCA 5 a «sì» nei traguardi), revisioni.md se la revisione di coerenza è dovuta o una revisione
+d'impegno aspetta la conferma, due-modi.md e sessioni.md se il profilo di progetto.md (--progetto) li dichiara.
+Una riga del profilo a «no» spegne la caratteristica; ogni altro valore, o la sezione «Profilo» assente, vale sì.
 Senza ID chiude con una riga «STOP: <motivi>» ed esce con 3 quando i file mostrano un motivo per fermare il
 ciclo: criteri LCA 1-4 soddisfatti e LCA non confermato; nessuna voce aperta o in corso e nessuna change da
 costruire; tre iterazioni di fila senza progressi; una revisione d'impegno dovuta mentre la «proposta LCA» o due
@@ -26,7 +30,8 @@ con il piano delle change, senza una change che la misuri sul prodotto, un risch
 tracciata di un incremento che la porti (prima del LCA dell'incremento le sue change non sono nel piano);
 ESITO.md senza punti del criterio, senza esito di un punto, senza verdetto o, con la verifica indipendente,
 senza «Verdetto prima della verifica» o senza la riga «Portata»; seme di verifica di un ESITO.md usato anche
-per tarare, assente dal registro dei semi di progetto.md o già usato da una prova precedente; seme di verifica
+per tarare, assente dal registro dei semi (semi.md accanto a stato.md o, se quel file non c'è, la sezione
+«Registro dei semi» di progetto.md) o già usato da una prova precedente; seme di verifica
 che il registro dei semi elenca già per un'altra prova, anche con un altro generatore, se l'uso non lo dichiara
 «verifica (riusato)»; ESITO.md che
 dichiara «Stato: in corso» (criterio scritto, esecuzione non conclusa: esiti, verdetto, verifica e registro
@@ -440,9 +445,23 @@ def semi(testo: str) -> set[str]:
     return {n for gruppo in SEMI.findall(testo) for n in re.findall(r"\d+", gruppo)}
 
 
-def registro_semi(progetto: str | None) -> list[tuple[str, str, set[int]]] | None:
-    """Righe del «Registro dei semi» di progetto.md: seme, uso, numeri delle prove P-NNN."""
-    corpo = sezione(progetto or "", "Registro dei semi")
+def corpo_registro(aff: Path, progetto_p: Path) -> tuple[str | None, str]:
+    """Testo del registro dei semi e file in cui sta: semi.md accanto a stato.md o, se manca, la sezione di
+    progetto.md (un progetto che non ha spostato il registro)."""
+    progetto = progetto_p.read_text(encoding="utf-8", errors="replace") if progetto_p.is_file() else ""
+    vecchio = sezione(progetto, "Registro dei semi")
+    suo = aff / "semi.md"
+    if not suo.is_file():
+        return vecchio, progetto_p.name
+    if vecchio is not None:
+        avvisi.append(f"registro dei semi: si legge {suo.name} e non la sezione «Registro dei semi» di {progetto_p.name}: "
+                      f"sposta le sue righe in {suo.name} e togli la sezione")
+    # il formato nel commento del modello non conta
+    return re.sub(r"<!--.*?-->", "", suo.read_text(encoding="utf-8", errors="replace"), flags=re.S), suo.name
+
+
+def registro_semi(corpo: str | None) -> list[tuple[str, str, set[int]]] | None:
+    """Righe del registro dei semi: seme, uso, numeri delle prove P-NNN."""
     if corpo is None:
         return None
     return [(s, uso, {int(n) for n in re.findall(r"P-0*(\d+)", prova)}) for semi_riga, uso, prova in righe_registro(corpo)
@@ -469,9 +488,8 @@ def chiavi_prova(prova: str) -> set[str]:
     return chiavi or {testo.strip().lower()}
 
 
-def controlla_registro_semi(progetto: str | None) -> None:
+def controlla_registro_semi(corpo: str | None) -> None:
     """Un seme di verifica è nuovo in tutto il registro: il numero è consumato per ogni generatore."""
-    corpo = sezione(progetto or "", "Registro dei semi")
     if corpo is None:
         return
     visti: dict[str, list[tuple[set[str], str, str]]] = {}
@@ -502,7 +520,8 @@ def voce_elenco(corpo: str, inizio: str) -> str:
     return ""
 
 
-def controlla_esiti(dir_p: Path, da: int, registro: list[tuple[str, str, set[int]]] | None = None) -> None:
+def controlla_esiti(dir_p: Path, da: int, registro: list[tuple[str, str, set[int]]] | None = None,
+                    dove: str = "progetto.md") -> None:
     if not dir_p.is_dir():
         avvisi.append(f"prototipi: {dir_p} non trovato")
         return
@@ -564,7 +583,7 @@ def controlla_esiti(dir_p: Path, da: int, registro: list[tuple[str, str, set[int
                     errori.append(f"{nome}: prova conclusa ma il seme {s} è ancora «verifica (in corso)» nel registro "
                                   f"dei semi: aggiornare la riga a «verifica»")
                 elif not any(seme == s and "verifica" in uso and n in prove for seme, uso, prove in registro):
-                    errori.append(f"{nome}: il seme di verifica {s} non è nel registro dei semi di progetto.md "
+                    errori.append(f"{nome}: il seme di verifica {s} non è nel registro dei semi di {dove} "
                                   f"come verifica di P-{n:03d}")
     info.append(f"ESITO.md controllati: {len(esiti)}")
 
@@ -736,13 +755,65 @@ def controlla_pesanti(radice: Path, cartelle: list[str]) -> None:
 USCITA_STOP = 3  # codice d'uscita di --contesto quando vale un motivo per fermare il ciclo
 
 
+def criteri_lca(stato: str) -> list[bool]:
+    """I cinque criteri LCA della tabella dei traguardi: vero dove lo stato comincia con «sì». LCA è confermato
+    quando lo è il quinto."""
+    _, tab = tabella(sezione(stato, "Traguardi") or "")
+    esito = {re.sub(r"\s+", " ", pulisci(r[0])): pulisci(r[-1]).lower() for r in tab if r and pulisci(r[0])}
+    return [bool(re.match(r"s[iì]\b", esito.get(f"LCA {n}", ""))) for n in range(1, 6)]
+
+
+def revisione_dovuta(stato: str) -> bool:
+    """La revisione di coerenza è dovuta: le iterazioni eseguite hanno raggiunto quella dichiarata, o le change
+    archiviate dall'ultima revisione sono tre."""
+    eseguite = re.search(r"Iterazioni eseguite:\s*\**(\d+)", stato)
+    alla = re.search(r"Prossima revisione di coerenza:[^\n]*?iterazione\s+(\d+)", stato)
+    archiviate = re.search(r"Change archiviate dall'ultima revisione di coerenza:\s*\**(\d+)", stato)
+    return (bool(eseguite and alla and int(eseguite.group(1)) >= int(alla.group(1)))
+            or bool(archiviate and int(archiviate.group(1)) >= 3))
+
+
+def revisioni_in_attesa(stato: str, cartella_revisioni: Path) -> list[Path]:
+    """Le revisioni d'impegno scritte dopo l'ultima confermata."""
+    if not cartella_revisioni.is_dir():
+        return []
+    confermata = re.search(r"Ultima revisione d'impegno confermata:\s*\**R?(\d+)", stato)
+    ultima = int(confermata.group(1)) if confermata else 0
+    return sorted(p for p in cartella_revisioni.glob("R*.md") if num(p.stem) > ultima)
+
+
+def profilo(progetto: str) -> dict[str, bool]:
+    """Le caratteristiche del profilo di progetto.md che decidono una parte da leggere. Una riga a «no» la spegne;
+    ogni altro valore (un segnaposto <…>), la riga o la sezione assente valgono sì: i progetti esistenti non migrano."""
+    righe = {"due modi": r"due modi", "sessioni": r"sessioni"}
+    attive = dict.fromkeys(righe, True)
+    for r in tabella(sezione(progetto, "Profilo") or "")[1]:
+        for chiave, caratteristica in righe.items():
+            if len(r) > 1 and re.search(caratteristica, pulisci(r[0]), re.I) and re.match(r"no\b", pulisci(r[1]), re.I):
+                attive[chiave] = False
+    return attive
+
+
+def da_leggere(stato: str, cartella_revisioni: Path | None, progetto: str) -> list[str]:
+    """Le parti della skill da leggere all'avvio di questa iterazione (SKILL.md, tabella delle parti a richiesta)."""
+    parti = []
+    if criteri_lca(stato)[4]:
+        parti.append("dopo-lca.md")
+    if revisione_dovuta(stato) or (cartella_revisioni is not None and revisioni_in_attesa(stato, cartella_revisioni)):
+        parti.append("revisioni.md")
+    attive = profilo(progetto)
+    if attive["due modi"]:
+        parti.append("due-modi.md")
+    if attive["sessioni"]:
+        parti.append("sessioni.md")
+    return parti
+
+
 def motivi_stop(stato: str, cartella_revisioni: Path) -> list[str]:
     """I motivi per fermare il ciclo che i file mostrano (SKILL.md, «Arresto del ciclo»). Un problema che richiede
     l'utente (riferimento non configurato, branch in conflitto) resta all'agente: nessun file lo mostra."""
     motivi = []
-    _, tab = tabella(sezione(stato, "Traguardi") or "")
-    esito = {re.sub(r"\s+", " ", pulisci(r[0])): pulisci(r[-1]).lower() for r in tab if r and pulisci(r[0])}
-    si = [bool(re.match(r"s[iì]\b", esito.get(f"LCA {n}", ""))) for n in range(1, 6)]
+    si = criteri_lca(stato)
     if all(si[:4]) and not si[4]:
         motivi.append("criteri LCA 1-4 soddisfatti: scrivi la revisione d'impegno «proposta LCA» e proponi "
                       "l'implementazione")
@@ -755,15 +826,8 @@ def motivi_stop(stato: str, cartella_revisioni: Path) -> list[str]:
     m = re.search(r"senza progressi:\s*\**(\d+)", stato)
     if m and int(m.group(1)) >= 3:
         motivi.append(f"{m.group(1)} iterazioni di fila senza progressi")
-    eseguite = re.search(r"Iterazioni eseguite:\s*\**(\d+)", stato)
-    alla = re.search(r"Prossima revisione di coerenza:[^\n]*?iterazione\s+(\d+)", stato)
-    archiviate = re.search(r"Change archiviate dall'ultima revisione di coerenza:\s*\**(\d+)", stato)
-    dovuta = (bool(eseguite and alla and int(eseguite.group(1)) >= int(alla.group(1)))
-              or bool(archiviate and int(archiviate.group(1)) >= 3))
-    confermata = re.search(r"Ultima revisione d'impegno confermata:\s*\**R?(\d+)", stato)
-    if dovuta and cartella_revisioni.is_dir():
-        ultima = int(confermata.group(1)) if confermata else 0
-        in_attesa = sorted(p for p in cartella_revisioni.glob("R*.md") if num(p.stem) > ultima)
+    if revisione_dovuta(stato):
+        in_attesa = revisioni_in_attesa(stato, cartella_revisioni)
         proposta = [p.stem for p in in_attesa
                     if re.search(r"proposta LCA", p.read_text(encoding="utf-8", errors="replace"), re.I)]
         if len(in_attesa) > 1 or proposta:
@@ -773,9 +837,10 @@ def motivi_stop(stato: str, cartella_revisioni: Path) -> list[str]:
 
 
 def contesto(ids: list[str], file: list[tuple[str, str]], diari: list[tuple[str, str]],
-             cartella_revisioni: Path | None = None) -> int:
+             cartella_revisioni: Path | None = None, progetto: str = "") -> int:
     """Ciò che serve per cominciare un'iterazione, con file:riga, così nessun file si legge intero. file: stato,
-    archivio, specifica (nome, testo grezzo); diari: i file per mese e diario.md, in ordine. Senza ID chiude con
+    archivio, specifica (nome, testo grezzo); diari: i file per mese e diario.md, in ordine; progetto: il testo di
+    progetto.md, per il profilo. Senza ID comincia con le parti della skill da leggere, se ce ne sono, e chiude con
     i motivi per fermare il ciclo, se ce ne sono, in una riga «STOP:», e restituisce USCITA_STOP."""
     def corto(riga: str, n: int) -> str:
         riga = riga.strip()
@@ -812,6 +877,9 @@ def contesto(ids: list[str], file: list[tuple[str, str]], diari: list[tuple[str,
         return 0
     nome_stato, stato = file[0]
     righe = stato.splitlines()
+    parti = da_leggere(stato, cartella_revisioni, vuota(progetto))
+    if parti:
+        print("da leggere: " + ", ".join(parti))
     print(f"== {nome_stato}: contatori")
     for riga in righe:
         if riga.startswith("## "):
@@ -873,7 +941,8 @@ def main() -> int:
     ap.add_argument("--tetto-da", default=None, metavar="AAAA-MM-GG",
                     help="non segnalare la lunghezza delle voci del diario precedenti a questa data (predefinita: --diario-da)")
     ap.add_argument("--progetto", default=str(Path(__file__).resolve().parent.parent / "progetto.md"),
-                    help="progetto.md della skill, con il registro dei semi (predefinito: accanto a modelli/)")
+                    help="progetto.md della skill, con il profilo e con il registro dei semi di un progetto che non ha "
+                         "semi.md accanto a stato.md (predefinito: accanto a modelli/)")
     ap.add_argument("--openspec", default="openspec/changes", help="cartella delle change di OpenSpec, relativa alla radice")
     ap.add_argument("--contesto", nargs="*", default=None, metavar="ID",
                     help="stampa ciò che serve per cominciare un'iterazione (contatori, voci aperte, ultime voci del "
@@ -895,7 +964,8 @@ def main() -> int:
 
         return contesto(a.contesto,
                         [(nome(p), grezzo(p)) for p in (aff / "stato.md", aff / "stato-archivio.md", radice / a.specifica)],
-                        [(nome(p), grezzo(p)) for p in (*mesi, aff / "diario.md")], aff / "revisioni")
+                        [(nome(p), grezzo(p)) for p in (*mesi, aff / "diario.md")], aff / "revisioni",
+                        grezzo(Path(a.progetto)))
     corrente = leggi(aff / "diario.md", "diario")
     vecchi = [t for p in mesi if (t := leggi(p, "diario")) is not None]
     diario = "\n".join([*vecchi, corrente]) if corrente is not None else None
@@ -930,12 +1000,10 @@ def main() -> int:
         prova("rischi accettati delle voci", controlla_rischi_voci, stato, rischi)
     if spec is not None and stato is not None:
         prova("condizioni di successo", controlla_condizioni, spec, stato, q)
-    progetto_p = Path(a.progetto)
-    registro = prova("registro dei semi", registro_semi,
-                     progetto_p.read_text(encoding="utf-8", errors="replace") if progetto_p.is_file() else None)
-    prova("registro dei semi", controlla_registro_semi,
-          progetto_p.read_text(encoding="utf-8", errors="replace") if progetto_p.is_file() else None)
-    prova("ESITO.md", controlla_esiti, radice / a.prototipi, a.prototipi_da, registro)
+    corpo, dove = prova("registro dei semi", corpo_registro, aff, Path(a.progetto)) or (None, "progetto.md")
+    registro = prova("registro dei semi", registro_semi, corpo)
+    prova("registro dei semi", controlla_registro_semi, corpo)
+    prova("ESITO.md", controlla_esiti, radice / a.prototipi, a.prototipi_da, registro, dove)
     prova("file pesanti", controlla_pesanti, radice, [a.prototipi, a.openspec])
 
     for x in info:

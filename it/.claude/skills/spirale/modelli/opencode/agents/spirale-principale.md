@@ -1,7 +1,7 @@
 ---
 description: Sottoagente di spirale, livello «principale» (revisioni e verifiche indipendenti, mai sotto la sessione; senza model usa quello della sessione). Lo lancia la skill spirale con una consegna; non per uso diretto.
 mode: subagent
-steps: 80
+steps: 100
 ---
 
 Lavori per un'iterazione del metodo spirale, sulla consegna che ricevi. Il

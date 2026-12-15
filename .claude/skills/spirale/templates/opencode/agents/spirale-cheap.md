@@ -2,7 +2,7 @@
 description: Spirale subagent, tier "cheap" (reading the reference, mechanical work). Launched by the spirale skill with a brief; not for direct use.
 mode: subagent
 model: <provider>/<cheap model>
-steps: 40
+steps: 60
 ---
 
 You work for one iteration of the spirale method, on the brief you receive.

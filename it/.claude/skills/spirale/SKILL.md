@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.13, 2026-12-14.
+Metodo versione 1.14, 2026-12-15.
 
 Ogni invocazione esegue **una sola iterazione** completa di una spirale
 guidata dal rischio: si affronta la questione più rischiosa, la si risolve
@@ -34,6 +34,9 @@ ambiente, autorizzazioni di spesa, harness, modelli per compito, passi
 aggiuntivi di chiusura. Leggilo a ogni avvio; dove dice qualcosa di diverso
 da qui, vale `progetto.md`.
 
+Il suo **profilo** dice quali caratteristiche ha il progetto. Una riga «no»
+spegne le regole di quella caratteristica; senza la sezione valgono tutte.
+
 | File | Ruolo |
 |---|---|
 | la specifica | **il prodotto del ciclo**: scopo, principi, architettura, decisioni, questioni aperte, fuori ambito |
@@ -55,20 +58,25 @@ queste.
 |---|---|
 | `dopo-lca.md` | quando LCA è confermato: a ogni iterazione e a ogni evento |
 | `revisioni.md` | quando l'iterazione è una revisione di coerenza; quando l'utente conferma una revisione d'impegno |
-| `banco.md` | prima di scrivere il criterio di una prova che misura su un banco o sul codice del prodotto, ha casi di taratura e di verifica o un esaminatore, usa un seme, chiama un LLM o non è deterministica |
+| `banco.md` | prima di scrivere il criterio di una prova che misura su un banco o sul codice del prodotto, ha casi di taratura e di verifica o un esaminatore, o non è deterministica; e, se il profilo non dice no, di una prova che usa un seme o chiama un LLM |
 | `deleghe.md` | prima di lanciare un sottoagente, revisore compreso: livelli, consegna, limite di passi, controllo a campione, registrazione. Il giudizio resta a te; un revisore non usa mai un modello inferiore al tuo |
-| `due-modi.md` | quando `progetto.md` dichiara i modi di lavoro; prima di aprire un ciclo di miglioramento |
+| `due-modi.md` | se il profilo dichiara i due modi di lavoro: all'avvio; prima di aprire un ciclo di miglioramento |
+| `sessioni.md` | se il profilo dichiara più sessioni sullo stesso repository: all'avvio |
 | `criteri.md` | quando l'iterazione comporta una scelta tecnologica |
 
 I modelli dei file sono in `modelli/`, anche per `riferimento.md` e per una
 specifica iniziale.
 
-**Notazione.** `Q<n>` voce di backlog; `U<n>` domanda per l'utente; `D<n>`
-decisione, una riga del registro delle decisioni; `CS<n>` condizione di
-successo; `P-NNN` prototipo o prova, in `prototipi/NNN-slug/`; `P<n>`
-principio della specifica; `R<NN>` revisione d'impegno. `P`, `I` e `RE` da
-soli sono la probabilità, l'impatto e l'esposizione al rischio di una voce
-di backlog (passo 1).
+**Notazione.** Un simbolo, un significato. `Q<n>` voce
+di backlog; `U<n>` domanda per l'utente; `D<n>` decisione, una riga del
+registro delle decisioni; `CS<n>` condizione di successo; `P-NNN`
+prototipo o prova, in `prototipi/NNN-slug/`; `P<n>` principio della
+specifica; `R<NN>` revisione d'impegno; `A`, `B`, `C` priorità di una
+voce. Nel backlog `Prob.`, `Imp.` e `RE` sono la probabilità, l'impatto e
+l'esposizione al rischio di una voce (passo 1); i suoi tipi sono `inv`
+inventario, `ric` ricerca, `pro` prototipo, `dif` differenziale, uniti
+da `+`. Un backlog con i nomi di colonna precedenti e i tipi di una
+lettera resta valido così com'è.
 
 ## Traguardi
 
@@ -81,9 +89,9 @@ successo** confermati dall'utente.
   riesca per ciascuno stakeholder. Sono numerate (`CS1`, `CS2`…) e nella
   specifica portano la loro misura. Se la specifica non le ha, proponile
   come domanda U con una bozza provvisoria.
-- Se il prodotto ha un'interfaccia, almeno una riguarda l'uso: è una voce di
-  backlog con il suo `RE`, e il prototipo d'interfaccia si fa solo se il
-  rischio lo giustifica.
+- Se il profilo dichiara un'interfaccia utente, almeno una riguarda l'uso: è
+  una voce di backlog con il suo `RE`, e il prototipo d'interfaccia si fa
+  solo se il rischio lo giustifica.
 - A LCA ogni condizione di successo ha un test, un banco o una prova
   `P-NNN`, oppure un rischio accettato; lo script di controllo lo verifica.
 
@@ -138,25 +146,32 @@ revisione, l'archiviazione di una change, una correzione del piano.
 
 ### 0. Avvio
 
-1. Leggi `progetto.md`; se LCA è confermato, anche `dopo-lca.md`.
+1. Leggi `progetto.md` e lancia lo script di controllo con `--contesto`: la
+   riga «da leggere:» elenca le parti da leggere ora (`dopo-lca.md` se LCA è
+   confermato). Leggile insieme, nella stessa richiesta.
 2. Se `stato.md` non esiste, **inizializza**, e questa è tutta
-   l'iterazione: crea `stato.md`, `parita.md` e `diario.md` dai modelli;
+   l'iterazione: crea `stato.md` e `diario.md` dai modelli, `parita.md` se
+   il profilo dichiara un riferimento, `semi.md` se dichiara un banco
+   generato da semi;
    metti nel backlog ogni punto **[da verificare]** e ogni questione aperta
-   della specifica, con `P` e `I` stimati; se `riferimento.md` è compilato,
-   aggiungi una voce «Inventario funzionale: <area>» per ogni area del
-   riferimento; valuta LCO e, se mancano le condizioni di successo,
-   proponile come domanda U. Registra nel diario e chiudi (passo 7).
+   della specifica, con `Prob.` e `Imp.` stimati; se il profilo dichiara un
+   riferimento e `riferimento.md` è compilato, aggiungi una voce
+   «Inventario funzionale: <area>» per ogni area del riferimento; valuta
+   LCO e, se mancano le condizioni di successo, proponile come domanda U.
+   Registra nel diario e chiudi (passo 7).
 3. Git: lavora sul ramo di lavoro (crealo dal ramo principale se manca). Se
    l'albero di lavoro è sporco per modifiche non tue, fermati e segnalalo.
-4. Integra i messaggi arrivati da altre sessioni («Più sessioni»).
+   Non toccare i file non tracciati o modificati che non sono tuoi.
+4. Se il profilo dichiara più sessioni, integra i messaggi arrivati da altre
+   sessioni (`sessioni.md`).
 5. Leggi ciò che serve all'iterazione, per ID.
 
 **Letture per ID.** Ogni file letto per intero si paga di nuovo a ogni
 iterazione e in ogni sottoagente.
 
-- Lo script di controllo con `--contesto` stampa l'avvio: contatori,
-  traguardi, voci aperte per priorità, domande non decise, change non
-  archiviate, ultime voci del diario, ciascuna con `file:riga`.
+- Lo script di controllo con `--contesto` stampa l'avvio: parti da leggere,
+  contatori, traguardi, voci aperte per priorità, domande non decise, change
+  non archiviate, ultime voci del diario, ciascuna con `file:riga`.
 - Scelta la voce, `--contesto <ID …>` (Q, D, U, CS, P-NNN) dà la sua riga e
   ogni riga di stato, archivio, specifica e diario che la cita. Leggi
   quelle righe, le ultime 3 voci del diario e le sezioni della specifica a
@@ -182,13 +197,13 @@ Un'iterazione mirata (`/spirale <voce>`) rimanda di una sola iterazione la
 revisione contata sulle iterazioni; quella contata sulle change non si
 rimanda.
 
-Ogni voce porta l'**esposizione al rischio** `RE = P × I`, stimata quando
-nasce e rivista a ogni revisione di coerenza:
+Ogni voce porta l'**esposizione al rischio** `RE = Prob. × Imp.`, stimata
+quando nasce e rivista a ogni revisione di coerenza:
 
-- `P` (1–3): probabilità che l'ipotesi sia falsa o la scelta sbagliata
+- `Prob.` (1–3): probabilità che l'ipotesi sia falsa o la scelta sbagliata
   (1 = fonti concordi o già provato, 3 = nessuna evidenza);
-- `I` (1–3): impatto sulla specifica se lo è (1 = una riga, 2 = una sezione,
-  3 = architettura, principi o più decisioni D).
+- `Imp.` (1–3): impatto sulla specifica se lo è (1 = una riga, 2 = una
+  sezione, 3 = architettura, principi o più decisioni D).
 
 | Priorità | Quando | Lavoro, proporzionato al rischio |
 |---|---|---|
@@ -227,15 +242,16 @@ l'ipotesi e il criterio di successo.
   fonte di riferimento e fallire su un modello palesemente sbagliato; se
   no, domanda U.
 - Se la prova misura su un banco o sul codice del prodotto, ha casi di
-  taratura e di verifica o un esaminatore, usa un seme, chiama un LLM o non
-  è deterministica, leggi prima `banco.md`: taratura e verifica separate
-  anche per casi ed esaminatore, un banco fedele al prodotto, semi e casi
-  che si consumano, LLM nella prova, misure ripetute.
+  taratura e di verifica o un esaminatore, o non è deterministica, oppure
+  se usa un seme o chiama un LLM (a meno che il profilo dica no), leggi
+  prima `banco.md`: taratura e
+  verifica separate anche per casi ed esaminatore, un banco fedele al
+  prodotto, semi e casi che si consumano, LLM nella prova, misure ripetute.
 
 **Revisione del criterio.** Un difetto del criterio trovato a prova fatta
 costa una ripetizione. Quando la prova conta per un traguardo (LCA 4, IOC,
 la misura di una condizione di successo) o la voce è di priorità A o ha
-`I = 3`:
+`Imp.` = 3:
 
 - prima di eseguire lancia un sottoagente nuovo, con un modello non
   inferiore al tuo (`deleghe.md`), con `ESITO.md` fino al criterio;
@@ -248,6 +264,9 @@ la misura di una condizione di successo) o la voce è di priorità A o ha
 Dopo la prima esecuzione il criterio non si tocca più.
 
 ### 3. Studio del riferimento (se pertinente)
+
+Questo passo, `parita.md` e i tipi `inv` e `dif` valgono solo se il
+profilo dichiara un riferimento da replicare.
 
 Leggi `riferimento.md` e **rispetta i suoi limiti**. In ogni caso:
 
@@ -319,7 +338,7 @@ dati si dichiara e porta il verdetto al più a `parziale`.
 stesso agente: sui verdetti che pesano serve una seconda lettura. È
 obbligatoria quando vale una di queste, facoltativa negli altri casi:
 
-- la voce ha `I = 3`;
+- la voce ha `Imp.` = 3;
 - il verdetto rivede una decisione D esistente, o tocca un principio;
 - il verdetto è `smentita`;
 - il verdetto apre una voce di priorità A o sposta una change nel piano.
@@ -328,7 +347,7 @@ Come:
 
 1. Scrivi in `ESITO.md` il tuo «Verdetto prima della verifica».
 2. Lancia un sottoagente nuovo, con un modello non inferiore al tuo. Per
-   `I = 3` il revisore è un umano o un modello di un'altra famiglia, se
+   `Imp.` = 3 il revisore è un umano o un modello di un'altra famiglia, se
    `progetto.md` ne indica uno.
 3. Dagli `ESITO.md` fino a «Risultati» compreso con la colonna esito vuota,
    il codice e l'output, **non il tuo verdetto**.
@@ -364,7 +383,8 @@ cambia non ha prodotto nulla. Modifiche chirurgiche:
 - una nuova scelta tecnica è una riga nel registro delle decisioni (`D<n>`,
   decisione, perché, rimando a `P-NNN`); una decisione rivista aggiorna la
   sua riga, e il diario dice cosa è cambiato e perché;
-- le nuove questioni vanno nella specifica e nel backlog, con `P` e `I`;
+- le nuove questioni vanno nella specifica e nel backlog, con `Prob.` e
+  `Imp.`;
 - lo stato in testa («bozza N», data) si aggiorna a ogni modifica.
 
 **Limiti dell'autonomia.** Decidi da solo le scelte **tecniche** (librerie,
@@ -380,8 +400,8 @@ Poi chiudi:
    `rinviata` con il motivo), nuove voci, contatore delle iterazioni e di
    quelle senza progressi (azzeralo se la specifica è migliorata), traguardi
    se sono cambiati; se l'iterazione è una revisione di coerenza, azzera il
-   contatore delle change archiviate. Aggiorna il registro dei semi di
-   `progetto.md`, se la prova ne ha usato uno.
+   contatore delle change archiviate. Aggiorna il registro dei semi
+   (`semi.md`), se la prova ne ha usato uno.
 2. `diario.md`: una voce in coda (modello in `modelli/diario.md`), con la
    riga «Deleghe» se hai delegato. Entro 1500 caratteri: verdetto, che cosa
    è cambiato e i rimandi. Il dettaglio sta in `ESITO.md` o nel design
@@ -398,22 +418,6 @@ Poi chiudi:
    dettagli vanno nel corpo. Nessuna riga di attribuzione. Nessun push.
 6. Rispondi con 3–5 righe: questione, verdetto, cosa cambia nella
    specifica, prossima voce.
-
-## Più sessioni
-
-Un'altra sessione può fare da regia con l'utente: manda messaggi a questa,
-oppure la lancia come suo sottoagente.
-
-- Integra ogni messaggio all'inizio dell'iterazione successiva, nel suo
-  commit: nuove voci di backlog con `P` e `I` stimati da te.
-- Una **decisione dell'utente** presa nella sessione di regia la scrive la
-  regia stessa (evento nel diario, domanda U decisa, in un suo commit) e
-  vale come decisa. Una che ti arriva solo come messaggio è «riferita»: la
-  scelta resta provvisoria finché la regia non la registra o l'utente non la
-  conferma in questa sessione.
-- **Spese e credenziali** non si autorizzano per messaggio: la voce resta
-  `bloccata` finché l'utente non conferma qui.
-- Non toccare i file non tracciati o modificati che non sono tuoi.
 
 ## Arresto del ciclo
 

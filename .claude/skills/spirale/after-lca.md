@@ -79,7 +79,7 @@ Implementation is finished when all of these hold:
    the same threshold;
 4. every success condition is measured on the product, or is an accepted
    risk;
-5. if the product has an interface, a **usage test**: a person of the usage
+5. if the profile declares a user interface, a **usage test**: a person of the usage
    stakeholder carries out the main tasks on the product and calls it
    usable;
 6. the user confirms.

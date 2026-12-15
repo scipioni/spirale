@@ -20,10 +20,10 @@ Alla cadenza del passo 1 di `SKILL.md`, al posto di una questione:
    (`dopo-lca.md`);
    correggi dipendenze e assegnazioni delle voci Q e annota nel diario cosa è
    cambiato.
-3. **Rischio**: rivedi `P`, `I` e le priorità delle voci aperte. Sposta voci
-   chiuse e domande decise in `stato-archivio.md`; se lo script avvisa
-   ancora (la sua soglia conta solo ciò che si può accorciare, non le righe
-   delle voci aperte, delle domande aperte e delle change non ancora
+3. **Rischio**: rivedi `Prob.`, `Imp.` e le priorità delle voci aperte.
+   Sposta voci chiuse e domande decise in `stato-archivio.md`; se lo script
+   avvisa ancora (la sua soglia conta solo ciò che si può accorciare, non le
+   righe delle voci aperte, delle domande aperte e delle change non ancora
    archiviate), accorcia ciò che è storia (righe delle change archiviate,
    traguardi raggiunti), non il testo di una voce aperta. Una voce C aperta
    senza cancello, citata la prima volta prima delle ultime tre revisioni

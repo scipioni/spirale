@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.13, 2026-12-14.
+Method version 1.14, 2026-12-15.
 
 One invocation runs **one complete iteration** of a risk-driven spiral: take
 the riskiest open question, settle it with evidence, update the
@@ -33,6 +33,9 @@ environment, spending authorizations, harness, models per task, extra
 closing steps. Read it at every start; where it differs from this file,
 `project.md` wins.
 
+Its **profile** says which features the project has. A "no" row turns off
+the rules of that feature; without the section all of them hold.
+
 | File | Role |
 |---|---|
 | the specification | **the product of the loop**: scope, principles, architecture, decisions, open questions, out of scope |
@@ -53,19 +56,24 @@ condition holds, not at every start; their rules count as much as these.
 |---|---|
 | `after-lca.md` | once LCA is confirmed: at every iteration and at every event |
 | `reviews.md` | when the iteration is a coherence review; when the user confirms a commitment review |
-| `bench.md` | before writing the criterion of a run that measures on a bench or on the product's code, has calibration and validation cases or an examiner, uses a seed, calls an LLM or is not deterministic |
+| `bench.md` | before writing the criterion of a run that measures on a bench or on the product's code, has calibration and validation cases or an examiner, or is not deterministic; and, unless the profile says no, of a run that uses a seed or calls an LLM |
 | `delegation.md` | before launching a subagent, a reviewer included: tiers, brief, step limit, spot check, record. Judgement stays with you; a reviewer never uses a model lower than yours |
-| `two-modes.md` | when `project.md` declares the ways of working; before opening an improvement cycle |
+| `two-modes.md` | if the profile declares the two ways of working: at the start; before opening an improvement cycle |
+| `sessions.md` | if the profile declares multiple sessions on the same repository: at the start |
 | `criteria.md` | when the iteration involves a technology choice |
 
 File templates are in `templates/`, including one for `reference.md` and one
 for an initial specification.
 
-**Notation.** `Q<n>` backlog entry; `U<n>` question for the user; `D<n>`
-decision, a row of the decision log; `CS<n>` success condition; `P-NNN`
-prototype or run, in `prototypes/NNN-slug/`; `P<n>` principle of the
-specification; `R<NN>` commitment review. `P`, `I` and `RE` alone are the
-probability, impact and risk exposure of a backlog entry (step 1).
+**Notation.** One symbol, one meaning. `Q<n>` backlog
+entry; `U<n>` question for the user; `D<n>` decision, a row of the
+decision log; `CS<n>` success condition; `P-NNN` prototype or run, in
+`prototypes/NNN-slug/`; `P<n>` principle of the specification; `R<NN>`
+commitment review; `A`, `B`, `C` priority of an entry. In the backlog,
+`Prob.`, `Imp.` and `RE` are the probability, impact and risk exposure
+of an entry (step 1); its types are `inv` inventory, `res` research,
+`pro` prototype, `dif` differential, joined by `+`. A backlog with the
+earlier column names and one-letter types stays valid as it is.
 
 ## Milestones
 
@@ -78,9 +86,9 @@ conditions** confirmed by the user.
   each stakeholder. They are numbered (`CS1`, `CS2`…) and carry their
   measure in the specification. If the specification lacks them, propose
   them as a U question with a provisional draft.
-- If the product has an interface, at least one is about its use: it is a
-  backlog entry with its own `RE`, and the interface prototype is built only
-  if the risk justifies it.
+- If the profile declares a user interface, at least one is about its use:
+  it is a backlog entry with its own `RE`, and the interface prototype is
+  built only if the risk justifies it.
 - At LCA each success condition has a test, a bench or a run `P-NNN`, or else an accepted
   risk; the check script verifies it.
 
@@ -132,28 +140,32 @@ review, the archiving of a change, a correction of the plan.
 
 ### 0. Start
 
-1. Read `project.md`; if LCA is confirmed, `after-lca.md` too.
+1. Read `project.md` and run the check script with `--context`: its
+   "read:" line lists the parts to read now (`after-lca.md` if LCA is
+   confirmed). Read them together, in the same request.
 2. If `state.md` does not exist, **initialize**, and that is the whole
-   iteration: create `state.md`, `parity.md` and `journal.md` from the
-   templates; put in the backlog every **[to verify]** point and every open
-   question of the specification, with `P` and `I` estimated; if
-   `reference.md` is filled in, add an entry "Functional inventory: <area>"
-   for each area of the reference; assess LCO and, if success conditions
-   are missing, propose them as a U question. Record it in the journal and
-   close (step 7).
+   iteration: create `state.md` and `journal.md` from the templates,
+   `parity.md` if the profile declares a reference, `seeds.md` if it
+   declares a bench generated from seeds; put in the backlog every **[to verify]** point and every open
+   question of the specification, with `Prob.` and `Imp.` estimated; if
+   the profile declares a reference and `reference.md` is filled in, add an
+   entry "Functional inventory: <area>" for each area of the reference;
+   assess LCO and, if success conditions are missing, propose them as a U
+   question. Record it in the journal and close (step 7).
 3. Git: work on the working branch (create it from the main branch if
    missing). If the working tree is dirty with changes that are not yours,
-   stop and report it.
-4. Integrate the messages that arrived from other sessions ("Multiple
-   sessions").
+   stop and report it. Do not touch untracked or modified files that are
+   not yours.
+4. If the profile declares multiple sessions, integrate the messages that
+   arrived from other sessions (`sessions.md`).
 5. Read what the iteration needs, by ID.
 
 **Reading by ID.** A file read whole is paid again at every iteration and
 by every subagent.
 
-- The check script with `--context` prints the start: counters, milestones,
-  open entries by priority, questions not decided, changes not archived,
-  the last journal entries, each with `file:line`.
+- The check script with `--context` prints the start: parts to read,
+  counters, milestones, open entries by priority, questions not decided,
+  changes not archived, the last journal entries, each with `file:line`.
 - Once the entry is chosen, `--context <ID …>` (Q, D, U, CS, P-NNN) gives
   its row and every line of state, archive, specification and journal that
   cites it. Read those lines, the last 3 journal entries and the sections
@@ -180,12 +192,12 @@ A targeted iteration (`/spirale <entry>`) postpones by one iteration only
 the review counted on iterations; the one counted on changes is never
 postponed.
 
-Each entry carries its **risk exposure** `RE = P × I`, estimated when the
-entry is created and revised at every coherence review:
+Each entry carries its **risk exposure** `RE = Prob. × Imp.`, estimated
+when the entry is created and revised at every coherence review:
 
-- `P` (1–3): probability that the hypothesis is false or the choice wrong
-  (1 = sources agree or already proven, 3 = no evidence);
-- `I` (1–3): impact on the specification if it is (1 = a line, 2 = a
+- `Prob.` (1–3): probability that the hypothesis is false or the choice
+  wrong (1 = sources agree or already proven, 3 = no evidence);
+- `Imp.` (1–3): impact on the specification if it is (1 = a line, 2 = a
   section, 3 = architecture, principles or several decisions D).
 
 | Priority | When | Work, proportional to risk |
@@ -224,15 +236,16 @@ question, the hypothesis and the success criterion.
 - A criterion taken from a success condition must first pass on the
   reference source and fail on a plainly wrong model; if not, U question.
 - If the run measures on a bench or on the product's code, has calibration
-  and validation cases or an examiner, uses a seed, calls an LLM or is not
-  deterministic, read `bench.md` first: calibration and validation kept
-  apart for cases and examiner too, a bench faithful to the product, seeds
-  and cases that get spent, LLMs in the test, repeated
+  and validation cases or an examiner, or is not deterministic, or if it
+  uses a seed or calls an LLM (unless the profile says no), read
+  `bench.md` first: calibration
+  and validation kept apart for cases and examiner too, a bench faithful to
+  the product, seeds and cases that get spent, LLMs in the test, repeated
   measures.
 
 **Criterion review.** A flaw in the criterion found after the run costs a
 repetition. When the run counts for a milestone (LCA 4, IOC, the measure of
-a success condition) or the entry has priority A or `I = 3`:
+a success condition) or the entry has priority A or `Imp.` = 3:
 
 - before running, launch a fresh subagent, on a model no lower than yours
   (`delegation.md`), with `OUTCOME.md` up to the criterion;
@@ -245,6 +258,9 @@ a success condition) or the entry has priority A or `I = 3`:
 After the first run the criterion is not touched again.
 
 ### 3. Studying the reference (if relevant)
+
+This step, `parity.md` and the entry types `inv` and `dif` apply only if
+the profile declares a reference to replicate.
 
 Read `reference.md` and **respect its limits**. In any case:
 
@@ -316,7 +332,7 @@ and caps the verdict at `partial`.
 and judges it: verdicts that matter need a second reading. It is mandatory
 when any of these holds, optional otherwise:
 
-- the entry has `I = 3`;
+- the entry has `Imp.` = 3;
 - the verdict revises an existing decision D, or touches a principle;
 - the verdict is `refuted`;
 - the verdict opens an entry of priority A or moves a change in the plan.
@@ -324,8 +340,8 @@ when any of these holds, optional otherwise:
 How:
 
 1. Write in `OUTCOME.md` your "Verdict before the check".
-2. Launch a fresh subagent, on a model no lower than yours. For `I = 3` the
-   reviewer is a human or a model from a different family, if `project.md`
+2. Launch a fresh subagent, on a model no lower than yours. For `Imp.` = 3
+   the reviewer is a human or a model from a different family, if `project.md`
    names one.
 3. Give it `OUTCOME.md` up to and including "Results" with the result
    column empty, the code and the output, **not your verdict**.
@@ -361,8 +377,8 @@ not change it produced nothing. Surgical edits:
 - a new technical choice is a row in the decision log (`D<n>`, decision,
   why, pointer to `P-NNN`); a revised decision updates its row, and the
   journal says what changed and why;
-- new questions go in the specification and in the backlog, with `P` and
-  `I`;
+- new questions go in the specification and in the backlog, with `Prob.`
+  and `Imp.`;
 - the status at the top ("draft N", date) is updated on every change.
 
 **Limits of autonomy.** You decide the **technical** choices on your own
@@ -380,7 +396,7 @@ Then close:
    of iterations without progress (reset it if the specification
    improved), milestones if they changed; if the iteration is a coherence
    review, reset the counter of archived changes. Update the seed register
-   of `project.md`, if the run used a seed.
+   (`seeds.md`), if the run used a seed.
 2. `journal.md`: one appended entry (template in `templates/journal.md`),
    with the "Delegations" line if you delegated. Within 1,500 characters:
    verdict, what changed and the pointers. The detail is in `OUTCOME.md` or
@@ -397,22 +413,6 @@ Then close:
    measures and detail go in the body. No attribution lines. No push.
 6. Reply in 3–5 lines: question, verdict, what changes in the
    specification, next entry.
-
-## Multiple sessions
-
-Another session may act as director with the user: it sends messages to
-this one, or launches it as its subagent.
-
-- Integrate each message at the start of the next iteration, in its commit:
-  new backlog entries with `P` and `I` estimated by you.
-- A **user decision** taken in the director session is written by the
-  director itself (event in the journal, U question decided, in a commit of
-  its own) and counts as decided. One that reaches you only as a message is
-  "relayed": the choice stays provisional until the director records it or
-  the user confirms it in this session.
-- **Spending and credentials** are never authorized by message: the entry
-  stays `blocked` until the user confirms here.
-- Do not touch untracked or modified files that are not yours.
 
 ## Stopping the loop
 

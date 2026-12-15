@@ -78,7 +78,7 @@ L'implementazione è finita quando valgono tutte:
    banco e la stessa soglia;
 4. ogni condizione di successo è misurata sul prodotto, o è un rischio
    accettato;
-5. se il prodotto ha un'interfaccia, una **prova d'uso**: una persona dello
+5. se il profilo dichiara un'interfaccia utente, una **prova d'uso**: una persona dello
    stakeholder d'uso svolge i compiti principali sul prodotto e lo dice
    usabile;
 6. l'utente conferma.

@@ -2,7 +2,7 @@
 description: Sottoagente di spirale, livello «intermedio» (ricerca su internet, scrittura ed esecuzione di un prototipo). Lo lancia la skill spirale con una consegna; non per uso diretto.
 mode: subagent
 model: <provider>/<modello intermedio>
-steps: 60
+steps: 80
 ---
 
 Lavori per un'iterazione del metodo spirale, sulla consegna che ricevi. Il

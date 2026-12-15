@@ -1,7 +1,8 @@
 # Spirale: due modi e cicli di miglioramento
 
-Parte della procedura di `SKILL.md`. Si legge quando `progetto.md`
-dichiara i modi di lavoro e prima di aprire un ciclo di miglioramento.
+Parte della procedura di `SKILL.md`. Si legge quando il profilo di
+`progetto.md` dichiara i due modi di lavoro: all'avvio e prima di aprire un
+ciclo di miglioramento.
 
 **Perché due modi.** Il modo pesante (iterazioni, change OpenSpec, prove con
 criterio scritto prima, revisioni) protegge dove un errore costa caro e non

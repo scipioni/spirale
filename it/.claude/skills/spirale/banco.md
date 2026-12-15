@@ -2,8 +2,9 @@
 
 Parte della procedura di `SKILL.md`. Si legge prima di scrivere il criterio
 di una prova che misura su un banco o sul codice del prodotto, ha casi di
-taratura e di verifica o un esaminatore, usa un seme, chiama un LLM o non è
-deterministica.
+taratura e di verifica o un esaminatore, o non è deterministica; e, se il
+profilo di `progetto.md` non dice no, di una prova che usa un seme o chiama
+un LLM.
 
 **Casi ed esaminatore.** La separazione tra taratura e verifica vale per i
 dati, per i **casi** e per l'**esaminatore**.
@@ -43,9 +44,15 @@ verifica. Prototipi e test del prodotto lo leggono, non lo ricopiano.
 - Un seme di verifica di cui hai letto la misura è consumato: per le prove
   successive vale come taratura.
 - Un numero è consumato per ogni generatore del progetto: un seme di
-  verifica è nuovo in tutto il registro dei semi di `progetto.md`. Lo
-  prenoti lì prima della prova; il registro dice per ogni seme l'uso e la
-  prova, e lo aggiorni alla chiusura.
+  verifica è nuovo in tutto il registro dei semi (`semi.md`, accanto a
+  `stato.md`; modello in `modelli/semi.md`). Lo prenoti lì prima della
+  prova; il registro dice per ogni seme l'uso e la prova, e lo aggiorni
+  alla chiusura.
+- Il registro si consulta per seme o per prova (`grep`); non si legge
+  all'avvio.
+- Un progetto con il registro ancora in una sezione di `progetto.md` lo
+  tiene lì: lo script di controllo legge la sezione finché `semi.md` non
+  esiste.
 - Anche i casi di verifica si consumano: `progetto.md` tiene per ogni banco
   una scorta di casi mai usati. Quando non basta più per una prova,
   scriverne di nuovi è una voce del backlog, prima della prossima prova che

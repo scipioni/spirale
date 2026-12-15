@@ -13,6 +13,10 @@ entries: iterations, events and archived changes are counted on all of them, in 
 with no ID the counters, the milestones, the open entries by priority, the questions not decided, the changes
 not archived and the last journal entries; with IDs (Q12 D7 U3 CS2 P-041) every line that cites them in state,
 archive and specification and the journal entries that cite them, each with file:line.
+Without IDs it starts with one "read: <files>" line, the parts of the skill to read now: after-lca.md if LCA is
+confirmed (LCA 5 at "yes" in the milestones), reviews.md if the coherence review is due or a commitment review
+waits for confirmation, two-modes.md and sessions.md if the profile of project.md (--project) declares them.
+A profile row at "no" turns the feature off; any other value, or no "Profile" section, counts as yes.
 Without IDs it ends with one "STOP: <reasons>" line and exit 3 when the files show a reason to stop the loop: LCA
 criteria 1-4 met and LCA not confirmed; no entry open or in progress and no change left to build; three
 iterations in a row without progress; a commitment review due while the "LCA proposal" or two reviews wait for
@@ -27,8 +31,8 @@ validation seed that the seed register already
 lists for another run, with another generator too, unless its use declares it "validation (reused)";
 OUTCOME.md without criterion points, without the result of a point, without a verdict or, with the
 independent check, without "Verdict before the check" or without the "Scope" line; validation seed of an
-OUTCOME.md also used to calibrate, absent from the seed register of project.md or already used by an earlier
-run; OUTCOME.md that declares "Status: in progress" (criterion written, run not finished: results, verdict,
+OUTCOME.md also used to calibrate, absent from the seed register (seeds.md next to state.md or, if that file
+does not exist, the "Seed register" section of project.md) or already used by an earlier run; OUTCOME.md that declares "Status: in progress" (criterion written, run not finished: results, verdict,
 check and seed register are checked on closing) but already has the result of a point or a verdict, or with
 its seed in the register with a use other than "validation (in progress)"; finished OUTCOME.md with its seed
 still "validation (in progress)"; accepted risk without a date or cited without the
@@ -440,9 +444,23 @@ def seeds(text: str) -> set[str]:
     return {n for group in SEEDS.findall(text) for n in re.findall(r"\d+", group)}
 
 
-def seed_register(project: str | None) -> list[tuple[str, str, set[int]]] | None:
-    """Rows of the "Seed register" of project.md: seed, use, numbers of the runs P-NNN."""
-    body = section(project or "", "Seed register")
+def register_body(spir: Path, project_p: Path) -> tuple[str | None, str]:
+    """Text of the seed register and the file it is in: seeds.md next to state.md or, without it, the section of
+    project.md (a project that has not moved its register)."""
+    project = project_p.read_text(encoding="utf-8", errors="replace") if project_p.is_file() else ""
+    old = section(project, "Seed register")
+    own = spir / "seeds.md"
+    if not own.is_file():
+        return old, project_p.name
+    if old is not None:
+        warnings.append(f'seed register: {own.name} is read and the "Seed register" section of {project_p.name} is not: '
+                        f"move its rows to {own.name} and remove the section")
+    # the format in the template's comment does not count
+    return re.sub(r"<!--.*?-->", "", own.read_text(encoding="utf-8", errors="replace"), flags=re.S), own.name
+
+
+def seed_register(body: str | None) -> list[tuple[str, str, set[int]]] | None:
+    """Rows of the seed register: seed, use, numbers of the runs P-NNN."""
     if body is None:
         return None
     return [(s, use, {int(n) for n in re.findall(r"P-0*(\d+)", run)}) for seed, use, run in register_rows(body)
@@ -469,9 +487,8 @@ def run_keys(run: str) -> set[str]:
     return keys or {text.strip().lower()}
 
 
-def check_seed_register(project: str | None) -> None:
+def check_seed_register(body: str | None) -> None:
     """A validation seed is new in the whole register: the number is spent for every generator."""
-    body = section(project or "", "Seed register")
     if body is None:
         return
     seen: dict[str, list[tuple[set[str], str, str]]] = {}
@@ -502,7 +519,8 @@ def list_item(body: str, start: str) -> str:
     return ""
 
 
-def check_outcomes(proto_dir: Path, start: int, register: list[tuple[str, str, set[int]]] | None = None) -> None:
+def check_outcomes(proto_dir: Path, start: int, register: list[tuple[str, str, set[int]]] | None = None,
+                   where: str = "project.md") -> None:
     if not proto_dir.is_dir():
         warnings.append(f"prototypes: {proto_dir} not found")
         return
@@ -564,7 +582,7 @@ def check_outcomes(proto_dir: Path, start: int, register: list[tuple[str, str, s
                     errors.append(f'{name}: run finished but seed {s} is still "validation (in progress)" in the seed '
                                   f'register: update the row to "validation"')
                 elif not any(seed == s and "validation" in use and n in runs for seed, use, runs in register):
-                    errors.append(f"{name}: validation seed {s} is not in the seed register of project.md "
+                    errors.append(f"{name}: validation seed {s} is not in the seed register of {where} "
                                   f"as validation of P-{n:03d}")
     info.append(f"OUTCOME.md checked: {len(outcomes)}")
 
@@ -734,13 +752,65 @@ def check_heavy(root: Path, folders: list[str]) -> None:
 STOP_EXIT = 3  # exit code of --context when a reason to stop the loop holds
 
 
+def lca_criteria(state: str) -> list[bool]:
+    """The five LCA criteria of the milestones table: true where the status starts with "yes". LCA is confirmed
+    when the fifth is."""
+    _, rows = table(section(state, "Milestones") or "")
+    status = {re.sub(r"\s+", " ", clean(r[0])): clean(r[-1]).lower() for r in rows if r and clean(r[0])}
+    return [status.get(f"LCA {n}", "").startswith("yes") for n in range(1, 6)]
+
+
+def review_due(state: str) -> bool:
+    """The coherence review is due: the iterations run have reached the declared one, or the changes archived
+    since the last review are three."""
+    run = re.search(r"Iterations run:\s*\**(\d+)", state)
+    due_at = re.search(r"Next coherence review:[^\n]*?iteration\s+(\d+)", state)
+    archived = re.search(r"Changes archived since the last coherence review:\s*\**(\d+)", state)
+    return (bool(run and due_at and int(run.group(1)) >= int(due_at.group(1)))
+            or bool(archived and int(archived.group(1)) >= 3))
+
+
+def pending_reviews(state: str, reviews_dir: Path) -> list[Path]:
+    """The commitment reviews written after the last confirmed one."""
+    if not reviews_dir.is_dir():
+        return []
+    confirmed = re.search(r"Last confirmed commitment review:\s*\**R?(\d+)", state)
+    last = int(confirmed.group(1)) if confirmed else 0
+    return sorted(p for p in reviews_dir.glob("R*.md") if num(p.stem) > last)
+
+
+def profile(project: str) -> dict[str, bool]:
+    """The features of the profile of project.md that decide a part to read. A row at "no" turns it off; any
+    other value (a placeholder <…>), a missing row or a missing section count as yes: existing projects do not migrate."""
+    rows = {"two modes": r"two (modes|ways)", "sessions": r"sessions"}
+    active = dict.fromkeys(rows, True)
+    for r in table(section(project, "Profile") or "")[1]:
+        for key, feature in rows.items():
+            if len(r) > 1 and re.search(feature, clean(r[0]), re.I) and re.match(r"no\b", clean(r[1]), re.I):
+                active[key] = False
+    return active
+
+
+def to_read(state: str, reviews_dir: Path | None, project: str) -> list[str]:
+    """The parts of the skill to read at the start of this iteration (SKILL.md, table of the parts read on request)."""
+    parts = []
+    if lca_criteria(state)[4]:
+        parts.append("after-lca.md")
+    if review_due(state) or (reviews_dir is not None and pending_reviews(state, reviews_dir)):
+        parts.append("reviews.md")
+    active = profile(project)
+    if active["two modes"]:
+        parts.append("two-modes.md")
+    if active["sessions"]:
+        parts.append("sessions.md")
+    return parts
+
+
 def stop_reasons(state: str, reviews_dir: Path) -> list[str]:
     """The reasons to stop the loop that the files show (SKILL.md, "Stopping the loop"). A problem that needs the
     user (reference not configured, branch in conflict) stays with the agent: no file shows it."""
     reasons = []
-    _, rows = table(section(state, "Milestones") or "")
-    status = {re.sub(r"\s+", " ", clean(r[0])): clean(r[-1]).lower() for r in rows if r and clean(r[0])}
-    yes = [status.get(f"LCA {n}", "").startswith("yes") for n in range(1, 6)]
+    yes = lca_criteria(state)
     if all(yes[:4]) and not yes[4]:
         reasons.append("LCA criteria 1-4 met: write the commitment review \"LCA proposal\" and propose implementation")
     entries = [q_status(cells(line)) for line in state.splitlines() if re.match(r"\|\s*\**Q\d+\**\s*\|", line)]
@@ -752,14 +822,8 @@ def stop_reasons(state: str, reviews_dir: Path) -> list[str]:
     m = re.search(r"without progress:\s*\**(\d+)", state)
     if m and int(m.group(1)) >= 3:
         reasons.append(f"{m.group(1)} iterations in a row without progress")
-    run = re.search(r"Iterations run:\s*\**(\d+)", state)
-    due_at = re.search(r"Next coherence review:[^\n]*?iteration\s+(\d+)", state)
-    archived = re.search(r"Changes archived since the last coherence review:\s*\**(\d+)", state)
-    due = bool(run and due_at and int(run.group(1)) >= int(due_at.group(1))) or bool(archived and int(archived.group(1)) >= 3)
-    confirmed = re.search(r"Last confirmed commitment review:\s*\**R?(\d+)", state)
-    if due and reviews_dir.is_dir():
-        last = int(confirmed.group(1)) if confirmed else 0
-        pending = sorted(p for p in reviews_dir.glob("R*.md") if num(p.stem) > last)
+    if review_due(state):
+        pending = pending_reviews(state, reviews_dir)
         proposal = [p.stem for p in pending if re.search(r"LCA proposal", p.read_text(encoding="utf-8", errors="replace"), re.I)]
         if len(pending) > 1 or proposal:
             which = ", ".join(proposal) if proposal else ", ".join(p.stem for p in pending)
@@ -768,9 +832,10 @@ def stop_reasons(state: str, reviews_dir: Path) -> list[str]:
 
 
 def context(ids: list[str], files: list[tuple[str, str]], journals: list[tuple[str, str]],
-            reviews_dir: Path | None = None) -> int:
+            reviews_dir: Path | None = None, project: str = "") -> int:
     """What an iteration needs to start, with file:line, so that no file is read whole. files: state, archive,
-    specification (name, raw text); journals: the month files and journal.md, in order. Without IDs it ends with
+    specification (name, raw text); journals: the month files and journal.md, in order; project: the text of
+    project.md, for the profile. Without IDs it starts with the parts of the skill to read, if any, and ends with
     the reasons to stop the loop, if any, one "STOP:" line, and returns STOP_EXIT."""
     def short(line: str, n: int) -> str:
         line = line.strip()
@@ -807,6 +872,9 @@ def context(ids: list[str], files: list[tuple[str, str]], journals: list[tuple[s
         return 0
     state_name, state = files[0]
     lines = state.splitlines()
+    parts = to_read(state, reviews_dir, blank(project))
+    if parts:
+        print("read: " + ", ".join(parts))
     print(f"== {state_name}: counters")
     for line in lines:
         if line.startswith("## "):
@@ -868,7 +936,8 @@ def main() -> int:
     ap.add_argument("--cap-from", default=None, metavar="YYYY-MM-DD",
                     help="do not report the length of journal entries dated before this day (default: --journal-from)")
     ap.add_argument("--project", default=str(Path(__file__).resolve().parent.parent / "project.md"),
-                    help="project.md of the skill, with the seed register (default: next to templates/)")
+                    help="project.md of the skill, with the profile and with the seed register of a project that has no "
+                         "seeds.md next to state.md (default: next to templates/)")
     ap.add_argument("--openspec", default="openspec/changes", help="OpenSpec changes folder, relative to the root")
     ap.add_argument("--context", nargs="*", default=None, metavar="ID",
                     help="print what an iteration needs to start (counters, open entries, last journal entries) or, "
@@ -890,7 +959,8 @@ def main() -> int:
 
         return context(a.context,
                        [(name(p), raw(p)) for p in (spir / "state.md", spir / "state-archive.md", root / a.spec)],
-                       [(name(p), raw(p)) for p in (*months, spir / "journal.md")], spir / "reviews")
+                       [(name(p), raw(p)) for p in (*months, spir / "journal.md")], spir / "reviews",
+                       raw(Path(a.project)))
     current = read(spir / "journal.md", "journal")
     older = [t for p in months if (t := read(p, "journal")) is not None]
     journal = "\n".join([*older, current]) if current is not None else None
@@ -925,12 +995,10 @@ def main() -> int:
         attempt("accepted risks of the entries", check_risk_entries, state, risks)
     if spec is not None and state is not None:
         attempt("success conditions", check_conditions, spec, state, q)
-    project_p = Path(a.project)
-    register = attempt("seed register", seed_register,
-                       project_p.read_text(encoding="utf-8", errors="replace") if project_p.is_file() else None)
-    attempt("seed register", check_seed_register,
-            project_p.read_text(encoding="utf-8", errors="replace") if project_p.is_file() else None)
-    attempt("OUTCOME.md", check_outcomes, root / a.prototypes, a.prototypes_from, register)
+    body, where = attempt("seed register", register_body, spir, Path(a.project)) or (None, "project.md")
+    register = attempt("seed register", seed_register, body)
+    attempt("seed register", check_seed_register, body)
+    attempt("OUTCOME.md", check_outcomes, root / a.prototypes, a.prototypes_from, register, where)
     attempt("heavy files", check_heavy, root, [a.prototypes, a.openspec])
 
     for x in info:

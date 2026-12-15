@@ -9,8 +9,8 @@ sys.dont_write_bytecode = True
 import a3
 
 # Bump these when the content of the schemas changes: A4 and A3 share them.
-VERSION = "1.12"
-DATE = (2026, 12, 14)
+VERSION = "1.14"
+DATE = (2026, 12, 15)
 MONTHS = {"en": "January February March April May June July August September October November December".split(),
           "it": "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()}
 
@@ -28,7 +28,7 @@ T = {
   p1=dict(label="PHASE 1 · SPECIFICATION", title="The spiral: deciding the architecture with evidence",
           facts=["**Question** which architecture holds?   **Proof** a throwaway prototype",
                  "**Writes** specification, journal, prototypes   **Does not touch** openspec/, product code"]),
-  steps=[("1 · Choose", "the riskiest open question (Q) in the backlog: risk RE = P × I"),
+  steps=[("1 · Choose", "the riskiest open question (Q) in the backlog: risk RE = Prob. × Imp."),
          ("2 · Fix the criterion", "threshold written before the run, never changed; reviewed first for a milestone"),
          ("3 · Gather evidence", "a minimal prototype, primary sources, or a comparison with the old system"),
          ("4 · Judge and update", "each point yes or no, confirmed only if all are; independent check and its scope; decision (D) in the spec; one commit")],
@@ -58,7 +58,7 @@ T = {
      ("m", "[documented: source]", "checked on primary sources"),
      ("m", "[provisional]", "awaits a decision of the person")]),
     ("Risk decides the work", VIOLET, 60, "Every question Q has a priority", [
-      ("b", "RE = P × I", "chance the hypothesis is false × impact on the specification, each 1 to 3"),
+      ("b", "RE", "Prob. × Imp.: chance the hypothesis is false × impact on the specification, each 1 to 3"),
       ("b", "priority A", "blocks other entries or a milestone criterion or RE ≥ 6: prototype or comparison"),
      ("b", "priority B", "RE 3–4: research, a prototype if sources are not enough"),
      ("b", "priority C", "RE ≤ 2: a note, no prototype")]),
@@ -82,7 +82,7 @@ T = {
   p1=dict(label="FASE 1 · SPECIFICA", title="La spirale: decidere l'architettura con le prove",
           facts=["**Domanda** quale architettura regge?   **Prova** un prototipo usa e getta",
                  "**Scrive** specifica, diario, prototipi   **Non tocca** openspec/, codice del prodotto"]),
-  steps=[("1 · Scegli", "la questione aperta (Q) più rischiosa del backlog: rischio RE = P × I"),
+  steps=[("1 · Scegli", "la questione aperta (Q) più rischiosa del backlog: rischio RE = Prob. × Imp."),
          ("2 · Fissa il criterio", "soglia scritta prima di eseguire, mai cambiata; rivista prima per un traguardo"),
          ("3 · Raccogli l'evidenza", "un prototipo minimo, fonti primarie o il confronto con il sistema da replicare"),
          ("4 · Giudica e aggiorna", "punti sì o no, confermata solo se tutti sì; verifica indipendente e sua portata; decisione (D) nella specifica; un commit")],
@@ -112,7 +112,7 @@ T = {
      ("m", "[documentato: fonte]", "controllata su fonti primarie"),
      ("m", "[provvisorio]", "attende una decisione della persona")]),
     ("Il rischio decide il lavoro", VIOLET, 60, "Ogni questione Q ha una priorità", [
-      ("b", "RE = P × I", "probabilità che l'ipotesi sia falsa × impatto sulla specifica, ciascuno da 1 a 3"),
+      ("b", "RE", "Prob. × Imp.: probabilità che l'ipotesi sia falsa × impatto sulla specifica, da 1 a 3"),
       ("b", "priorità A", "blocca altre voci o un criterio del traguardo o RE ≥ 6: prototipo o confronto"),
      ("b", "priorità B", "RE 3–4: ricerca, prototipo se le fonti non bastano"),
      ("b", "priorità C", "RE ≤ 2: un'annotazione, nessun prototipo")]),

@@ -6,6 +6,7 @@ script. Standard library only:
     python3 tests/test_check.py
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -19,7 +20,7 @@ EN = dict(
     labels=("ERROR", "WARNING"), clean="0 errors, 0 warnings",
     paths=dict(spec="docs/architecture.md", state="docs/spirale/state.md", journal="docs/spirale/journal.md",
                review="docs/spirale/reviews/R01.md", outcome="prototypes/001-one-process/OUTCOME.md",
-               project="project.md", month="docs/spirale/journal/2026-12.md",
+               project="project.md", seeds="docs/spirale/seeds.md", month="docs/spirale/journal/2026-12.md",
                note="docs/spirale/journal/README.md"),
     tool=(".claude/skills/spirale/templates/archive-journal.py", "--spirale", "docs/spirale", "--keep", "--dry-run", "--context"),
     words=dict(iteration="iteration", entries="open entries: 2", last="last journal entries"),
@@ -222,11 +223,15 @@ p95 0.4 s
         ("reuse of a seed declared", [("project", "| 2 | validation | P-001 |", "| 2 | validation | P-001 |\n| 2 | validation (reused) | change 2 `export` (generator `gen.py`) |")], "OK", ""),
         ("spent validation seed used to calibrate", [("project", "| 2 | validation | P-001 |", "| 2 | validation | P-001 |\n| 2 | calibration | P-002 (spent as validation by P-001) |")], "OK", ""),
         ("seed that calibrates and validates the same run", [("project", "| 2 | validation | P-001 |", "| 2 | validation | P-001 |\n| 1 | validation | P-001 |")], "E", "seed register: seed 1 is validation"),
+        ("seed register in its file and still in project.md", [("seeds", "", "# Seed register\n\n| Seed | Use | Run |\n|---|---|---|\n| 1 | calibration | P-001 |\n| 2 | validation | P-001 |\n")], "W", "seeds.md is read and the"),
         ("the same run lists its validation seed twice", [("project", "| 2 | validation | P-001 |", "| 2 | validation | P-001 |\n| 2 | validation | P-001 (rerun after a fix) |")], "OK", ""),
         ("a date after the gate is not a change", [("state", "Before change 2", "Before change 2 and 2026-12-20")], "OK", ""),
         ("event without touches behind an entry with the same heading", [("journal", "- Touches: D1\n", "- Touches: D1\n\n## 2026-12-03 · event · U1 decided\n- Touches: D2\n"),
                                                                          ("month", "", "## 2026-12-03 · event · U1 decided\n- Updated: D2\n")], "E", 'event without "Touches'),
         ("a file in the journal folder that is not a month is not journal", [("note", "", "## 2026-12-01 · iteration 9 · a note\n")], "OK", ""),
+        ("backlog with the columns Prob. and Imp. and three-letter types", [("state", "| Type | P | I | RE |", "| Type | Prob. | Imp. | RE |"), ("state", "| prototype | 2 |", "| pro | 2 |"),
+                                                                            ("state", "| research | 1 |", "| res+pro | 1 |")], "OK", ""),
+        ("backlog with the earlier columns P and I and one-letter types", [("state", "| prototype | 2 |", "| P | 2 |"), ("state", "| research | 1 |", "| R+P | 1 |")], "OK", ""),
     ])
 
 IT = dict(
@@ -234,7 +239,7 @@ IT = dict(
     labels=("ERRORE", "AVVISO"), clean="0 errori, 0 avvisi",
     paths=dict(spec="docs/architettura.md", state="docs/affinamento/stato.md", journal="docs/affinamento/diario.md",
                review="docs/affinamento/revisioni/R01.md", outcome="prototipi/001-un-processo/ESITO.md",
-               project="progetto.md", month="docs/affinamento/diario/2026-12.md",
+               project="progetto.md", seeds="docs/affinamento/semi.md", month="docs/affinamento/diario/2026-12.md",
                note="docs/affinamento/diario/README.md"),
     tool=("it/.claude/skills/spirale/modelli/archivia-diario.py", "--affinamento", "docs/affinamento", "--tieni", "--prova", "--contesto"),
     words=dict(iteration="iterazione", entries="voci aperte: 2", last="ultime voci del diario"),
@@ -437,11 +442,15 @@ p95 0,4 s
         ("riuso di un seme dichiarato", [("project", "| 2 | verifica | P-001 |", "| 2 | verifica | P-001 |\n| 2 | verifica (riusato) | change 2 `esporta` (generatore `genera.py`) |")], "OK", ""),
         ("seme di verifica consumato usato per tarare", [("project", "| 2 | verifica | P-001 |", "| 2 | verifica | P-001 |\n| 2 | taratura | P-002 (consumato come verifica da P-001) |")], "OK", ""),
         ("seme che tara e verifica la stessa prova", [("project", "| 2 | verifica | P-001 |", "| 2 | verifica | P-001 |\n| 1 | verifica | P-001 |")], "E", "registro dei semi: il seme 1 è di verifica"),
+        ("registro dei semi nel suo file e ancora in progetto.md", [("seeds", "", "# Registro dei semi\n\n| Seme | Uso | Prova |\n|---|---|---|\n| 1 | taratura | P-001 |\n| 2 | verifica | P-001 |\n")], "W", "si legge semi.md e non la"),
         ("la stessa prova elenca due volte il suo seme di verifica", [("project", "| 2 | verifica | P-001 |", "| 2 | verifica | P-001 |\n| 2 | verifica | P-001 (ripetizione dopo una correzione) |")], "OK", ""),
         ("una data dopo il cancello non è una change", [("state", "Prima della change 2", "Prima della change 2 e 2026-12-20")], "OK", ""),
         ("evento senza tocca dietro una voce con lo stesso titolo", [("journal", "- Tocca: D1\n", "- Tocca: D1\n\n## 2026-12-03 · evento · U1 deciso\n- Tocca: D2\n"),
                                                                      ("month", "", "## 2026-12-03 · evento · U1 deciso\n- Aggiornati: D2\n")], "E", "evento senza «Tocca"),
         ("un file nella cartella del diario che non è un mese non è diario", [("note", "", "## 2026-12-01 · iterazione 9 · una nota\n")], "OK", ""),
+        ("backlog con le colonne Prob. e Imp. e i tipi di tre lettere", [("state", "| Tipo | P | I | RE |", "| Tipo | Prob. | Imp. | RE |"), ("state", "| prototipo | 2 |", "| pro | 2 |"),
+                                                                         ("state", "| ricerca | 1 |", "| ric+pro | 1 |")], "OK", ""),
+        ("backlog con le colonne precedenti P e I e i tipi di una lettera", [("state", "| prototipo | 2 |", "| P | 2 |"), ("state", "| ricerca | 1 |", "| R+P | 1 |")], "OK", ""),
     ])
 
 
@@ -476,20 +485,40 @@ class Check(unittest.TestCase):
                 self.assertEqual(code, 0, out)
                 self.assertIn(lang["clean"], out)
 
+    def expect(self, lang: dict, kind: str, fragment: str, code: int, out: str) -> None:
+        if kind == "OK":
+            self.assertEqual(code, 0, out)
+            self.assertIn(lang["clean"], out)
+            return
+        label = lang["labels"][0 if kind == "E" else 1]
+        hits = [l for l in out.splitlines() if l.startswith(label + ":") and fragment in l]
+        self.assertTrue(hits, f"no {label} with {fragment!r} in:\n{out}")
+        self.assertEqual(code, 1 if kind == "E" else 0, out)
+
     def test_broken_variants(self):
         for lang in (EN, IT):
-            error, warning = lang["labels"]
             for name, edits, kind, fragment, *extra in lang["cases"]:
                 with self.subTest(script=lang["script"], case=name):
-                    code, out = run(lang, edits, *extra)
-                    if kind == "OK":
-                        self.assertEqual(code, 0, out)
-                        self.assertIn(lang["clean"], out)
-                        continue
-                    label = error if kind == "E" else warning
-                    hits = [l for l in out.splitlines() if l.startswith(label + ":") and fragment in l]
-                    self.assertTrue(hits, f"no {label} with {fragment!r} in:\n{out}")
-                    self.assertEqual(code, 1 if kind == "E" else 0, out)
+                    self.expect(lang, kind, fragment, *run(lang, edits, *extra))
+
+    def test_the_seed_register_in_its_own_file(self):
+        """The register next to state.md gives what the section of project.md gave, and the messages name that file."""
+        for lang in (EN, IT):
+            register = lang["files"]["project"].partition("## ")[2]
+            move = [("project", "## " + register, ""), ("seeds", "", "# " + register)]
+            old, new = (Path(lang["paths"][k]).name for k in ("project", "seeds"))
+            with self.subTest(script=lang["script"], case="minimal"):
+                self.expect(lang, "OK", "", *run(lang, move))
+            cases = [c for c in lang["cases"] if any(key == "project" for key, _, _ in c[1])]
+            self.assertGreater(len(cases), 5)
+            for name, edits, kind, fragment, *extra in cases:
+                with self.subTest(script=lang["script"], case=name):
+                    code, out = run(lang, move + [("seeds" if key == "project" else key, a, b) for key, a, b in edits], *extra)
+                    self.expect(lang, kind, fragment, code, out)
+                    self.assertNotIn(old, out)
+            code, out = run(lang, move + [("seeds", "| 2 |", "| 9 |")])  # the validation seed of the run is not there
+            self.assertEqual(code, 1, out)
+            self.assertIn(new, out)
 
     def test_the_two_languages_have_the_same_cases(self):
         self.assertEqual(len(EN["cases"]), len(IT["cases"]))
@@ -655,6 +684,46 @@ class Journal(unittest.TestCase):
                     code, out = self.check(lang, tmp, flag, "Q2")  # with IDs: no stop line
                     self.assertEqual(code, 0, out)
 
+    def test_context_names_the_parts_to_read(self):
+        table = {"EN": "## Profile\n\n| Feature | yes/no |\n|---|---|\n| Reference to replicate | no |\n| Multiple sessions on the same repository | %s |\n| Two ways of working | %s |\n\n",
+                 "IT": "## Profilo\n\n| Caratteristica | sì/no |\n|---|---|\n| Riferimento da replicare | no |\n| Più sessioni sullo stesso repository | %s |\n| Due modi di lavoro | %s |\n\n"}
+        for lang, key, head, word, parts, section, due, lca in (
+                (EN, "EN", "read: ", "no", ("after-lca.md", "reviews.md", "two-modes.md", "sessions.md"), "## Seed register",
+                 ("after iteration 5", "after iteration 2"), "| LCA 5 | review confirmed | yes |\n"),
+                (IT, "IT", "da leggere: ", "no", ("dopo-lca.md", "revisioni.md", "due-modi.md", "sessioni.md"), "## Registro dei semi",
+                 ("dopo l'iterazione 5", "dopo l'iterazione 2"), "| LCA 5 | revisione confermata | sì |\n")):
+            flag = lang["tool"][5]
+            after, reviews, modes, sessions = parts
+            milestone = "| LCA 4 |"
+            cases = [
+                ("no profile", [], [modes, sessions]),  # an existing project: every feature counts as yes
+                ("two modes and sessions off", [("project", section, table[key] % (word, word) + section)], []),
+                ("a placeholder counts as yes", [("project", section, table[key] % (word, "<…>") + section)], [modes]),
+                ("LCA confirmed", [("state", milestone, lca + milestone)], [after, modes, sessions]),
+                ("LCA confirmed, features off", [("state", milestone, lca + milestone),
+                                                 ("project", section, table[key] % (word, word) + section)], [after]),
+                ("coherence review due", [("state", *due)], [reviews, modes, sessions]),
+            ]
+            for name, edits, expected in cases:
+                with self.subTest(script=lang["script"], case=name), tempfile.TemporaryDirectory() as tmp:
+                    build(lang, tmp, edits)
+                    code, out = self.check(lang, tmp, flag)
+                    self.assertIn(code, (0, 3), out)
+                    first = out.splitlines()[0]
+                    if expected:
+                        self.assertEqual(first, head + ", ".join(expected), out)
+                    else:
+                        self.assertNotIn(head, out)
+                    for part in expected:  # a part the script names is a file of the skill
+                        self.assertTrue((ROOT / lang["script"]).parent.parent.joinpath(part).is_file(), part)
+                    code, out = self.check(lang, tmp, flag, "Q2")  # with IDs: no line
+                    self.assertNotIn(head, out)
+            with self.subTest(script=lang["script"], case="a commitment review waits"), tempfile.TemporaryDirectory() as tmp:
+                build(lang, tmp)
+                (Path(tmp) / lang["paths"]["review"]).with_name("R02.md").write_text("# R02\n", encoding="utf-8")
+                code, out = self.check(lang, tmp, flag)
+                self.assertEqual(out.splitlines()[0], head + ", ".join([reviews, modes, sessions]), out)
+
     def test_a_versioned_raw_output_is_reported(self):
         for lang, folder in ((EN, "prototypes/001-one-process"), (IT, "prototipi/001-un-processo")):
             with self.subTest(script=lang["script"]), tempfile.TemporaryDirectory() as tmp:
@@ -756,6 +825,45 @@ class Journal(unittest.TestCase):
                 r = subprocess.run([sys.executable, str(ROOT / script), "--opencode", str(Path(tmp) / "none.db")], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 1, r.stdout)
                 self.assertIn(words[3], r.stdout)
+
+
+class Loop(unittest.TestCase):
+    """The outer loop, with a fake check script and a fake agent on the PATH: no model is called."""
+
+    SCRIPTS = ((".claude/skills/spirale/templates/loop.sh", "templates/check.py"),
+               ("it/.claude/skills/spirale/modelli/ciclo.sh", "modelli/controlla.py"))
+
+    def loop(self, script: str, check: str, agent: str, check_code: int, agent_body: str, maximum: str = "2"):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fake = root / ".claude/skills/spirale" / check
+            fake.parent.mkdir(parents=True)
+            fake.write_text(f"import sys\nprint('STOP: files say so')\nsys.exit({check_code})\n", encoding="utf-8")
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            exe = bin_dir / agent
+            exe.write_text(f"#!/bin/sh\necho call >> {root}/calls\n{agent_body}\n", encoding="utf-8")
+            exe.chmod(0o755)
+            env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", SPIRALE_AGENT=agent, TMPDIR=tmp)
+            done = subprocess.run(["sh", str(ROOT / script), maximum], cwd=tmp, env=env, capture_output=True, text=True)
+            calls = (root / "calls").read_text().count("call") if (root / "calls").exists() else 0
+            return done.returncode, done.stdout + done.stderr, calls
+
+    def test_the_loop_stops_for_the_files_the_agent_a_failure_or_the_maximum(self):
+        for script, check in self.SCRIPTS:
+            for agent in ("claude", "opencode"):
+                with self.subTest(script=script, agent=agent):
+                    self.assertEqual(self.loop(script, check, agent, 3, "exit 0")[::2], (0, 0))  # the files stop it: no session
+                    code, out, calls = self.loop(script, check, agent, 0, "echo 'STOP: a question for the user'")
+                    self.assertEqual((code, calls), (0, 1), out)
+                    code, out, calls = self.loop(script, check, agent, 0, "exit 7")
+                    self.assertEqual((code, calls), (1, 1), out)
+                    code, out, calls = self.loop(script, check, agent, 0, "echo done")
+                    self.assertEqual((code, calls), (0, 2), out)  # the maximum
+
+    def test_an_unknown_agent_is_refused(self):
+        for script, check in self.SCRIPTS:
+            self.assertEqual(self.loop(script, check, "other", 0, "exit 0")[::2], (2, 0))
 
 
 class Skill(unittest.TestCase):

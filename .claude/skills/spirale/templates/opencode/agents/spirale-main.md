@@ -1,7 +1,7 @@
 ---
 description: Spirale subagent, tier "main" (reviews and independent checks, never lower than the session). Launched by the spirale skill with a brief; not for direct use.
 mode: subagent
-steps: 80
+steps: 100
 ---
 
 You work for one iteration of the spirale method, on the brief you receive.

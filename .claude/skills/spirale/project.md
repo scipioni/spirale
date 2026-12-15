@@ -5,6 +5,23 @@ to fill in when bringing the skill to a new project (together with
 `criteria.md`, if the criteria for technology choices differ). Replace every
 `<…>` and remove the sections you do not need.
 
+## Profile
+
+What this project has. A "no" row turns off the rules of that feature;
+without this section all of them hold, so a project that already uses the
+skill does not have to add it. The check script reads it to say which parts
+of the skill to read at the start: without it, `two-modes.md` and
+`sessions.md` are read at every start, so adding it pays.
+
+| Feature | yes/no |
+|---|---|
+| Reference to replicate | <yes/no> |
+| LLM in the product or in the runs | <yes/no> |
+| Bench generated from seeds | <yes/no> |
+| Multiple sessions on the same repository | <yes/no> |
+| Two ways of working | <yes/no> |
+| User interface | <yes/no> |
+
 ## Paths
 
 | What | Where |
@@ -12,6 +29,7 @@ to fill in when bringing the skill to a new project (together with
 | Specification | `docs/architecture.md` |
 | Reference, state and its archive, journal (with its month files in `journal/`), parity | `docs/spirale/` |
 | Commitment reviews | `docs/spirale/reviews/` |
+| Seed register, if the bench is generated from a seed (template in `templates/seeds.md`): looked up by seed or by run, not read at start | `docs/spirale/seeds.md` |
 | Prototypes | `prototypes/NNN-slug/` |
 | Reference bench: data of several prototypes, CSV or JSON with the calibration or validation column; for a generated bench, the command that generates it and the calibration and validation seeds; data, not code | `<prototypes/bench.csv>`, if any |
 | Implementation after LCA (OpenSpec) | `openspec/`, configured from `templates/openspec-config.yaml` |
@@ -68,28 +86,11 @@ production". Also declare:>
 <A bench smaller than a success condition's is an accepted risk to record in
 state.md.>
 
-## Seed register
-
-<Only if the bench is generated from a seed. One row per seed and per run,
-which the skill adds when it closes the iteration. A validation seed whose
-measure has been read is spent: for later runs it counts as calibration.
-While a run is "in progress" its seed is "validation (in progress)"; on
-closing it becomes "validation". A number is spent for every generator: if
-the project has several, the run cell names the generator, and a validation
-seed is new in the whole table. A reuse found afterwards is declared
-"validation (reused)" and counts as calibration. The check script compares
-this table with the "Validation data" of every OUTCOME.md and reports a
-validation seed already listed for another run.>
-
-| Seed | Use | Run |
-|---|---|---|
-| <1> | <calibration \| validation \| validation (in progress)> | <P-NNN> |
-
 ## Stakeholders for the success conditions
 
 <Who must be able to say the project succeeded: who uses it, the end
-customer, who sells it, who runs it… If the product has an interface, its
-users have at least one success condition about its use.>
+customer, who sells it, who runs it… If the profile declares a user
+interface, its users have at least one success condition about its use.>
 
 ## Prototype environment
 
@@ -116,12 +117,19 @@ delete the other one.>
 
 **Claude Code**
 
-- Loop: `/loop /spirale`; to stop it, `ScheduleWakeup` with `stop: true`.
+- Loop, one session per iteration: `templates/loop.sh` (`claude -p`), each
+  from an empty context, until `check.py --context` exits with 3 or an
+  iteration ends with a line `STOP: <reason>`. To stop, end your answer
+  with that line.
+- Loop in a single session: `/loop /spirale`, stopped with
+  `ScheduleWakeup` and `stop: true`. The context grows with every
+  iteration and is reread at every request.
 - Web: `WebSearch` and `WebFetch`, loaded with ToolSearch if they are deferred.
 - Subagents: the Agent tool, `Explore` to read code, `general-purpose` for
   research; the model in its `model` parameter (tiers in "Models per task");
-  project subagents in `.claude/agents/`; the step limit of a delegation
-  is written in the brief.
+  project subagents in `.claude/agents/`, each with its step limit among
+  its standing limits and `maxTurns` set above it; for the others the
+  step limit is written in the brief.
 - Handoff kit: `.claude/commands/handoff.md`, and the SessionStart hook
   `.claude/hooks/handoff-start.sh` wired in `.claude/settings.json`.
 - Session cost: `templates/session-cost.py` (transcripts in
@@ -129,16 +137,17 @@ delete the other one.>
 
 **opencode**
 
-- Loop: opencode has none; `templates/opencode/loop.sh` runs one iteration
-  per session (`opencode run`) until `check.py --context` exits with 3 or an
+- Loop: opencode has none; `SPIRALE_AGENT=opencode templates/loop.sh` runs
+  one iteration per session (`opencode run`) until `check.py --context` exits with 3 or an
   iteration ends with a `STOP: <reason>` line. To stop, end the answer with
   that line.
 - Web: `webfetch`, and a search tool if a plugin provides one; always loaded.
 - Subagents: the `task` tool (`subagent` in the V2 runner), `explore` to
   read code, `general` for research. A tier is an agent defined once in
   `.opencode/agents/` (templates in `templates/opencode/agents/`) with its
-  `model` and its `steps`: you choose the tier by naming the agent, and the
-  step limit is in its definition. Project subagents go in `.opencode/agents/`.
+  `model` and its `steps`: you choose the tier by naming the agent. The
+  step limit is written in the agent's prompt, and `steps` is the guard
+  the harness enforces. Project subagents go in `.opencode/agents/`.
 - Handoff kit: `.opencode/commands/handoff.md`, and the plugin
   `.opencode/plugins/handoff-start.ts`, which runs the same hook script.
 - Session cost: `templates/session-cost.py --opencode`.
@@ -170,8 +179,8 @@ tier. Their standing limits are written there once (`delegation.md`).>
 
 <Optional. If the project uses the two modes (`two-modes.md`): the areas of
 the heavy mode and of the light one, the living list of defects, the
-instance the person tries. Remove the section if all work follows the heavy
-mode.>
+instance the person tries. Remove the section, and put "no" in the profile, if all work
+follows the heavy mode.>
 
 - Heavy mode: <areas, for example guarantees, numbers, data, security>
 - Light mode: <areas, for example interface, user experience, agent>

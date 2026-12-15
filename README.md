@@ -19,7 +19,7 @@ flowchart LR
   end
   subgraph S["Spirale · one turn = one iteration = one commit"]
     direction LR
-    A["1 · Choose<br/>the riskiest open question<br/>RE = P × I"] --> B["2 · Criterion<br/>hypothesis and threshold,<br/>fixed before running"]
+    A["1 · Choose<br/>the riskiest open question<br/>RE = Prob. × Imp."] --> B["2 · Criterion<br/>hypothesis and threshold,<br/>fixed before running"]
     B --> C["3 · Evidence<br/>inventory · research ·<br/>prototype · differential"]
     C --> D["4 · Verdict<br/>independent check<br/>when it matters"]
     D --> E["5 · Specification<br/>to verify → verified,<br/>decisions D, new questions"]
@@ -74,13 +74,14 @@ All the state of the method lives in versioned files in the repository: no memor
 | `docs/spirale/reviews/R<NN>.md` | commitment reviews: one page for the person at every coherence review | the agent; the person confirms |
 | `docs/spirale/reference.md` | where the reference system is, how to access it, what is allowed | the person |
 | `docs/spirale/parity.md` | functional inventory of the reference and how the specification covers it; after LCA also how the product covers it (archived changes and specs), updated at every archived change | the agent |
+| `docs/spirale/seeds.md` | if the bench is generated from a seed: the seed register, one row per seed and per run with its use (calibration or validation); looked up by seed or by run, not read at start | the agent |
 | `prototypes/NNN-slug/` | prototype code, `OUTCOME.md`, a single command to rerun | the agent |
 | `prototypes/bench.csv` | if any: the reference bench, that is the data used by several prototypes in a single versioned file (CSV or JSON), with a column that says whether the row is for calibration or validation; prototypes and product tests read it, they do not copy it | the agent |
 | `openspec/` | after LCA: the changes (proposal, specs, design, tasks) and the archived behavior specs | the agent, outside the loop; the person confirms |
-| `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project) with its five parts read only when needed (`after-lca.md`, `reviews.md`, `bench.md`, `delegation.md`, `two-modes.md`), `project.md` (what is specific to the project), `criteria.md` (criteria for technology choices), `templates/` (with `check.py`, the check script, `archive-journal.py` and `session-cost.py`) | the person; it evolves with the lessons |
+| `.claude/skills/spirale/` | `SKILL.md` (the procedure, the same for every project) with its six parts read only when needed (`after-lca.md`, `reviews.md`, `bench.md`, `delegation.md`, `two-modes.md`, `sessions.md`), `project.md` (what is specific to the project; its profile says which features the project has, and a "no" row turns off the rules of that feature), `criteria.md` (criteria for technology choices), `templates/` (with `check.py`, the check script, `archive-journal.py` and `session-cost.py`) | the person; it evolves with the lessons |
 | `HANDOFF.md` | handoff note between sessions; for milestones, backlog and questions it points to `state.md` | the agent, when the loop stops |
 
-The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, validation seeds against the seed register and a seed reused across runs or generators, a `state.md` that keeps growing (it names the largest sections), a `journal.md` or a journal entry over its cap, versioned raw outputs over 500 KB and, after LCA, the change plan, the success conditions in the change that measures them, the changes archived since the last coherence review and the gates of open entries. It exits with 1 on errors. The agent runs it before every commit and at every coherence review. The journal is read on `journal.md` and on its month files together. With `--context` the same script prints what an iteration needs to start (counters, open entries by priority, changes not archived, last journal entries) or, given some IDs, every line that cites them with `file:line`: the procedure reads by ID and opens no archive whole. When the files show a reason to stop the loop (LCA criteria 1–4 met, nothing open and no change left to build, three iterations without progress, a commitment review due while the "LCA proposal" waits), `--context` ends with a `STOP:` line and exits with 3: the harness turns it into its own way of stopping, and an external loop reads the exit code. In this repository the script has its own tests (`python3 tests/test_check.py`): a minimal project on which it must pass and broken variants on which it must fail, in both languages; a new rule in the script comes with its case.
+The **check script** (`templates/check.py`, standard library only) checks the mechanical part: iteration counter and journal entries, every `[to verify]` with its entry or an accepted risk, cited D and Q that exist and every D covered, complete `OUTCOME.md` files, validation seeds against the seed register and a seed reused across runs or generators, a `state.md` that keeps growing (it names the largest sections), a `journal.md` or a journal entry over its cap, versioned raw outputs over 500 KB and, after LCA, the change plan, the success conditions in the change that measures them, the changes archived since the last coherence review and the gates of open entries. It exits with 1 on errors. The agent runs it before every commit and at every coherence review. The journal is read on `journal.md` and on its month files together. With `--context` the same script prints what an iteration needs to start (counters, open entries by priority, changes not archived, last journal entries) or, given some IDs, every line that cites them with `file:line`: the procedure reads by ID and opens no archive whole. Without IDs it starts with a `read:` line naming the parts of the skill to read now: `after-lca.md` if LCA is confirmed, `reviews.md` if a review is due or waits, `two-modes.md` and `sessions.md` unless the profile of `project.md` says "no". When the files show a reason to stop the loop (LCA criteria 1–4 met, nothing open and no change left to build, three iterations without progress, a commitment review due while the "LCA proposal" waits), `--context` ends with a `STOP:` line and exits with 3: the harness turns it into its own way of stopping, and an external loop reads the exit code. In this repository the script has its own tests (`python3 tests/test_check.py`): a minimal project on which it must pass and broken variants on which it must fail, in both languages; a new rule in the script comes with its case.
 
 ## The loop of one iteration
 
@@ -103,12 +104,12 @@ Each invocation runs one iteration and leaves the repository consistent. Step 7,
 
 ## Risk and priority
 
-Every backlog entry carries its risk exposure `RE = P × I`, estimated when it is created and revised at every coherence review.
+Every backlog entry carries its risk exposure `RE = Prob. × Imp.`, estimated when it is created and revised at every coherence review.
 
 | | 1 | 2 | 3 |
 | --- | --- | --- | --- |
-| `P`: probability that the hypothesis is false | sources agree or already proven | hints, but no proof on the case | no evidence |
-| `I`: impact on the specification if it is | a line | a section | architecture, principles or several decisions |
+| `Prob.`: probability that the hypothesis is false | sources agree or already proven | hints, but no proof on the case | no evidence |
+| `Imp.`: impact on the specification if it is | a line | a section | architecture, principles or several decisions |
 
 | Priority | When | Work |
 | --- | --- | --- |
@@ -136,7 +137,7 @@ Evidence counts only if the success criterion was written before collecting it.
 
 - **Before working**, in `prototypes/NNN-slug/OUTCOME.md`: question, hypothesis and a criterion made of **numbered points**, each measurable with its threshold, with the data used to estimate (calibration) and the data used to check (validation).
 - **Strictest reading**: an ambiguous point counts in its strictest reading. A criterion reinterpreted after seeing the data is declared in `OUTCOME.md` and caps the verdict at "partial".
-- **Calibration and validation kept apart**: a check on the data used for calibration is "in-sample" and does not count for the milestones. Reference data used by several prototypes live in the versioned bench, one row per datum, marked for calibration or validation. If the bench is generated from a seed, the calibration seeds and the validation seeds are declared in `project.md`, and a validation seed is never used to calibrate. A validation seed whose measure has been read is spent: for later runs it counts as calibration, and the seed register of `project.md` says so.
+- **Calibration and validation kept apart**: a check on the data used for calibration is "in-sample" and does not count for the milestones. Reference data used by several prototypes live in the versioned bench, one row per datum, marked for calibration or validation. If the bench is generated from a seed, the calibration seeds and the validation seeds are declared in `project.md`, and a validation seed is never used to calibrate. A validation seed whose measure has been read is spent: for later runs it counts as calibration, and the seed register (`seeds.md`, next to `state.md`) says so.
 - **Cases and examiner too**: the separation holds for the tasks and for whoever judges, not only for the data. If the measurement uses the same cases it was calibrated on, with new data, the verdict holds for new data and not for new tasks. What judges (expected values, simulated person, script) stays the same between calibration and measurement; if it changes, at least one repetition uses the original.
 - **A bench faithful to the product**: the bench triggers the product's guarantees that the measurement touches (checks, contracts, permissions), with the tools of a real person. `project.md` says which it triggers and which not; a guarantee not triggered is a scope limit.
 - **A stock of validation cases**: cases get spent like seeds. Every bench has a stock of cases never used; when it no longer suffices for a run, writing new ones comes before the run.
@@ -283,7 +284,7 @@ Almost all the human work is at the beginning.
 
 - [ ] Write the initial specification: scope, principles, glossary, rough architecture, out of scope; every technical hypothesis marked `[to verify]`.
 - [ ] Write down **all** the principles that matter, even the ones that seem obvious, and the success conditions: the loop optimizes only what it finds written.
-- [ ] Copy the `.claude/skills/spirale/` folder of this repository into your project and fill in `project.md`: paths, sections of the specification, branch, confidentiality, prototype environment, authorized models (including a reviewer from a different family, if there is one), models per task for delegated work, definition of the end-to-end run (bench, cases, runs per model, admission threshold, data or seeds for calibration and validation, seed register, guarantees the bench triggers, stock of validation cases), ways of working, autonomy after LCA.
+- [ ] Copy the `.claude/skills/spirale/` folder of this repository into your project and fill in `project.md`: profile (reference, LLM, bench from seeds, multiple sessions, two modes, interface), paths, sections of the specification, branch, confidentiality, prototype environment, authorized models (including a reviewer from a different family, if there is one), models per task for delegated work, definition of the end-to-end run (bench, cases, runs per model, admission threshold, data or seeds for calibration and validation, guarantees the bench triggers, stock of validation cases), ways of working, autonomy after LCA.
 - [ ] If there is a system to replicate, fill in `reference.md`: where sources and instances are, how to access them read-only, what is forbidden, which anonymous names to use for them.
 - [ ] Create the working branch.
 - [ ] Launch a single iteration: it initializes milestones, backlog and journal.
@@ -300,11 +301,12 @@ $EDITOR .claude/skills/spirale/project.md
 
 git switch -c spirale
 claude            # then: /spirale           (one iteration)
-                  #   or: /loop /spirale     (autonomous loop)
+                  #   or: /loop /spirale     (autonomous loop, one session)
+sh .claude/skills/spirale/templates/loop.sh   # autonomous loop, one session per iteration (claude -p), until STOP
 # with opencode instead: the tier agents and the kit, then the external loop
 mkdir -p .opencode/agents && cp ../spirale/.claude/skills/spirale/templates/opencode/agents/*.md .opencode/agents/
 cp -rn ../spirale/.opencode/commands ../spirale/.opencode/plugins .opencode/   # optional: handoff kit
-sh .claude/skills/spirale/templates/opencode/loop.sh   # one session per iteration, until STOP
+SPIRALE_AGENT=opencode sh .claude/skills/spirale/templates/loop.sh   # the same loop, with opencode run
 cat docs/spirale/state.md           # milestones, backlog, pending questions
 ls docs/spirale/reviews/            # commitment reviews to confirm
 tail -30 docs/spirale/journal.md    # latest iterations
@@ -326,7 +328,7 @@ Copy the three files along with the skill. If your project already has a `.claud
 
 ## Feeding lessons back
 
-The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.13), so every project knows which version of the method it was run with.
+The method improves with the projects that use it. When a project closes a milestone (LCA, IOC or an increment's), the proposals for the method are written in a file of the project, with the evidence behind them, and come back to this repository: here they are assessed and, if they hold, they enter the skill in both languages. The skill carries a version line at the top (now 1.14), so every project knows which version of the method it was run with.
 
 ## Experience on the first projects
 
@@ -543,6 +545,10 @@ Hence the correctives of version 1.11: a bench on the product's path and at the 
 
 Hence the correctives of version 1.13: `SKILL.md` rewritten with one rule per point, tables for the rules with several conditions and one paragraph for the notation, a tenth shorter, with a test that fails over a cap; the rules of the bench, of seeds and of models in the test in `bench.md`, read before the criterion of a run that needs them; `after-lca.md` in sections; the reads of a step launched together; a step limit for every delegation, about 100, and beyond it a fresh subagent that starts from a written note; the steps of the subagents among the measures of `session-cost.py`. The limit is a hypothesis: the line of the steps at the next commitment review will say whether it holds.
 
+**The first project, the limit that prose does not hold** (15 December 2026, method 1.13). The step limit of 1.13 was a sentence in the brief. The same day three delegations carried it, written out, to change this very method: they ended after 81, 140 and 118 steps. Two out of three went past a limit they had read. In the first project, over the two days before, 21 delegations over 200 steps had taken 84% of the subagents' tokens.
+
+Hence the correctives of version 1.14: the step limit enforced by the harness where it can be (`maxTurns` in a Claude Code subagent definition, `steps` in opencode), set above the limit of the brief, as a guard; one outer loop, `templates/loop.sh`, for Claude Code and opencode, one session per iteration, so that the directing context starts empty every time; a profile in `project.md` that switches off the rules a project does not need, and `check.py --context` naming the parts of the skill to read at the start, to be opened together; the rules for several sessions in `sessions.md`; the seed register in a file of its own, `seeds.md`, looked up by seed and no longer read at every start; one symbol, one meaning: the backlog columns are `Prob.` and `Imp.`, the iteration types have three-letter codes. Projects under way migrate nothing: the check script reads the old register and the old column names.
+
 ## Origins and relatives
 
 The method has no name of its own in the literature: it is Boehm's spiral run by an agent, with decision records and pre-registered criteria, applied to the specification instead of the code.
@@ -551,7 +557,7 @@ The method has no name of its own in the literature: it is Boehm's spiral run by
 | --- | --- | --- |
 | On each turn the riskiest question, settled with a prototype | Barry Boehm's spiral model (1986–88) | risk drives the process; each turn reduces it before committing |
 | LCO and LCA milestones, commitment review, success conditions | anchor points and invariants of the spiral (Boehm, 1996–2000); WinWin spiral | milestones that say when to move on; stakeholder commitment on each turn |
-| Risk exposure `P × I` | software risk management (Boehm, 1991) | priorities computed from probability and loss |
+| Risk exposure `Prob. × Imp.` | software risk management (Boehm, 1991) | priorities computed from probability and loss |
 | Architecture only where risk justifies it | risk-driven architecture, George Fairbanks, *Just Enough Software Architecture* (2010) | architectural work proportional to risk |
 | Minimal, throwaway prototypes | Extreme Programming spikes (Kent Beck); tracer bullets in *The Pragmatic Programmer* | short experiments for one technical question, then discarded |
 | Numbered decisions D, with the reason | Architecture Decision Records, Michael Nygard (2011) | one decision per entry, with context and motivation |

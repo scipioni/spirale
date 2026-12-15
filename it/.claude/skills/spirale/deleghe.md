@@ -15,8 +15,8 @@ della sessione.
 - **Si possono delegare a un livello inferiore**: la lettura del riferimento
   (passo 3), la ricerca su internet (passo 4), la scrittura e l'esecuzione
   del prototipo (passo 5), solo dopo che il criterio è scritto in `ESITO.md`.
-- **Restano a te**: la scelta della questione, `P` e `I`, il criterio, il
-  verdetto, l'aggiornamento della specifica, la revisione d'impegno e ciò
+- **Restano a te**: la scelta della questione, `Prob.` e `Imp.`, il criterio,
+  il verdetto, l'aggiornamento della specifica, la revisione d'impegno e ciò
   che la revisione di coerenza cambia. La sua lettura può andare a un
   revisore nuovo, che restituisce le contraddizioni con `file:riga`: applichi
   ciò che regge al controllo a campione ed elenchi il resto nella revisione
@@ -60,10 +60,11 @@ della sessione.
 - **Un limite di passi, poi un sottoagente nuovo.** Dimensiona una delega
   perché finisca entro un centinaio di passi: una domanda, una change, una
   misura. Un compito più lungo si divide prima del lancio. Ogni delega ha
-  il suo limite, nella consegna o, dove l'harness lo fissa lì, nella
-  definizione dell'agente (come gli `steps` di opencode). Raggiunto il
-  limite, il sottoagente scrive in un file che cosa ha fatto, che cosa resta e i
-  comandi che usa, e restituisce il percorso: il lavoro prosegue con un
+  il suo limite, nella consegna o tra i limiti di sempre della definizione
+  dell'agente. Il limite imposto dall'harness (gli `steps` di opencode,
+  `maxTurns` di Claude Code) è un riparo messo sopra quello, perché ferma
+  il sottoagente senza la nota. Raggiunto il suo limite, il sottoagente
+  scrive in un file che cosa ha fatto, che cosa resta e i comandi che usa, e restituisce il percorso: il lavoro prosegue con un
   sottoagente nuovo che parte da quella nota, non continuando il vecchio.
   `modelli/costo-sessioni.py` misura i passi dalle trascrizioni (mediana,
   il più lungo, la quota dei token nelle deleghe oltre i 200 passi), e la

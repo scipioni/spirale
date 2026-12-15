@@ -19,8 +19,8 @@ At the cadence of step 1 of `SKILL.md`, instead of a question:
    (`after-lca.md`);
    fix dependencies and entry assignments and note in the journal what
    changed.
-3. **Risk**: revise `P`, `I` and the priorities of open entries. Move
-   closed entries and decided questions to `state-archive.md`; if
+3. **Risk**: revise `Prob.`, `Imp.` and the priorities of open entries.
+   Move closed entries and decided questions to `state-archive.md`; if
    the script still warns (its threshold counts only what can be shortened,
    not the rows of open entries, of open questions and of changes not yet
    archived), shorten what is history (rows of archived changes, milestones

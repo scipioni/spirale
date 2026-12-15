@@ -5,6 +5,23 @@ compilare quando si porta la skill in un progetto nuovo (insieme a
 `criteri.md`, se i criteri di scelta tecnologica sono diversi). Sostituisci
 ogni `<…>` e togli le sezioni che non servono.
 
+## Profilo
+
+Che cosa ha questo progetto. Una riga «no» spegne le regole di quella
+caratteristica; senza questa sezione valgono tutte, quindi un progetto che
+usa già la skill non deve aggiungerla. Lo script di controllo la legge per
+dire quali parti della skill leggere all'avvio: senza, `due-modi.md` e
+`sessioni.md` si leggono a ogni avvio, quindi aggiungerla conviene.
+
+| Caratteristica | sì/no |
+|---|---|
+| Riferimento da replicare | <sì/no> |
+| LLM nel prodotto o nelle prove | <sì/no> |
+| Banco generato da semi | <sì/no> |
+| Più sessioni sullo stesso repository | <sì/no> |
+| Due modi di lavoro | <sì/no> |
+| Interfaccia utente | <sì/no> |
+
 ## Percorsi
 
 | Cosa | Dove |
@@ -12,6 +29,7 @@ ogni `<…>` e togli le sezioni che non servono.
 | Specifica | `docs/architettura.md` |
 | Riferimento, stato e suo archivio, diario (con i file per mese in `diario/`), parità | `docs/affinamento/` |
 | Revisioni d'impegno | `docs/affinamento/revisioni/` |
+| Registro dei semi, se il banco è generato da un seme (modello in `modelli/semi.md`): si consulta per seme o per prova, non si legge all'avvio | `docs/affinamento/semi.md` |
 | Prototipi | `prototipi/NNN-slug/` |
 | Banco di riferimento: dati di più prototipi, CSV o JSON con la colonna taratura o verifica; per un banco generato, il comando che lo genera e i semi di taratura e di verifica; un dato, non codice | `<prototipi/banco.csv>`, se c'è |
 | Implementazione dopo LCA (OpenSpec) | `openspec/`, configurato da `modelli/openspec-config.yaml` |
@@ -68,28 +86,11 @@ ed esecuzione in produzione». Dichiara anche:>
 <Un banco più piccolo di quello di una condizione di successo è un rischio
 accettato da registrare in stato.md.>
 
-## Registro dei semi
-
-<Solo se il banco è generato da un seme. Una riga per seme e per prova, che
-la skill aggiunge alla chiusura dell'iterazione. Un seme di verifica di cui
-si è letta la misura è consumato: per le prove successive vale come
-taratura. Finché una prova è «in corso» il suo seme è «verifica (in corso)»;
-alla chiusura diventa «verifica». Un numero è consumato per ogni generatore:
-se il progetto ne ha più d'uno, la cella della prova nomina il generatore, e
-un seme di verifica è nuovo in tutta la tabella. Un riuso scoperto dopo si
-dichiara «verifica (riusato)» e vale come taratura. Lo script di controllo
-confronta questa tabella con i «Dati di verifica» di ogni ESITO.md e segnala
-un seme di verifica già elencato per un'altra prova.>
-
-| Seme | Uso | Prova |
-|---|---|---|
-| <1> | <taratura \| verifica \| verifica (in corso)> | <P-NNN> |
-
 ## Stakeholder per le condizioni di successo
 
 <Chi deve poter dire che il progetto è riuscito: chi lo usa, il cliente
-finale, chi lo vende, chi lo gestisce… Se il prodotto ha un'interfaccia, chi
-la usa ha almeno una condizione di successo d'uso.>
+finale, chi lo vende, chi lo gestisce… Se il profilo dichiara un'interfaccia
+utente, chi la usa ha almeno una condizione di successo d'uso.>
 
 ## Ambiente dei prototipi
 
@@ -117,13 +118,20 @@ Tieni il blocco del tuo harness e cancella l'altro.>
 
 **Claude Code**
 
-- Ciclo: `/loop /spirale`; per fermarlo, `ScheduleWakeup` con `stop: true`.
+- Ciclo, una sessione per iterazione: `modelli/ciclo.sh` (`claude -p`),
+  ognuna da un contesto vuoto, finché `controlla.py --contesto` esce con 3
+  o un'iterazione chiude con una riga `STOP: <motivo>`. Per fermarti,
+  chiudi la risposta con quella riga.
+- Ciclo in una sessione sola: `/loop /spirale`, fermato con
+  `ScheduleWakeup` e `stop: true`. Il contesto cresce a ogni iterazione e
+  si rilegge a ogni richiesta.
 - Web: `WebSearch` e `WebFetch`, caricati con ToolSearch se sono differiti.
 - Sottoagenti: lo strumento Agent, `Explore` per leggere codice,
   `general-purpose` per le ricerche; il modello nel suo parametro `model`
   (livelli in «Modelli per compito»); i sottoagenti del progetto in
-  `.claude/agents/`; il limite di passi di una delega si scrive nella
-  consegna.
+  `.claude/agents/`, ognuno con il limite di passi tra i suoi limiti di
+  sempre e `maxTurns` sopra quello; per gli altri il limite di passi si
+  scrive nella consegna.
 - Nota di passaggio: `.claude/commands/handoff.md` e l'hook SessionStart
   `.claude/hooks/handoff-start.sh` collegato in `.claude/settings.json`.
 - Costo delle sessioni: `modelli/costo-sessioni.py` (trascrizioni in
@@ -131,8 +139,8 @@ Tieni il blocco del tuo harness e cancella l'altro.>
 
 **opencode**
 
-- Ciclo: opencode non ne ha uno; `modelli/opencode/ciclo.sh` esegue
-  un'iterazione per sessione (`opencode run`) finché `controlla.py --contesto`
+- Ciclo: opencode non ne ha uno; `SPIRALE_AGENT=opencode modelli/ciclo.sh`
+  esegue un'iterazione per sessione (`opencode run`) finché `controlla.py --contesto`
   esce con 3 o un'iterazione chiude con una riga `STOP: <motivo>`. Per
   fermarti, chiudi la risposta con quella riga.
 - Web: `webfetch`, e uno strumento di ricerca se un plugin lo fornisce;
@@ -141,8 +149,8 @@ Tieni il blocco del tuo harness e cancella l'altro.>
   per leggere codice, `general` per le ricerche. Un livello è un agente
   definito una volta in `.opencode/agents/` (modelli in
   `modelli/opencode/agents/`) con il suo `model` e i suoi `steps`: il
-  livello si sceglie nominando l'agente, e il limite di passi sta nella sua
-  definizione. Anche i sottoagenti del progetto vanno in `.opencode/agents/`.
+  livello si sceglie nominando l'agente. Il limite di passi è scritto nel
+  prompt dell'agente, e `steps` è il riparo imposto dall'harness. Anche i sottoagenti del progetto vanno in `.opencode/agents/`.
 - Nota di passaggio: `.opencode/commands/handoff.md` e il plugin
   `.opencode/plugins/handoff-start.ts`, che esegue lo stesso script dell'hook.
 - Costo delle sessioni: `modelli/costo-sessioni.py --opencode`.
@@ -174,7 +182,8 @@ dell'harness): nome, ruolo, livello. I loro limiti di sempre sono scritti lì un
 
 <Facoltativa. Se il progetto usa i due modi (`due-modi.md`): le aree del modo
 pesante e di quello leggero, l'elenco vivo dei difetti, l'istanza su cui la
-persona prova. Togli la sezione se tutto il lavoro segue il modo pesante.>
+persona prova. Togli la sezione, e metti «no» nel profilo, se tutto il lavoro
+segue il modo pesante.>
 
 - Modo pesante: <aree, per esempio garanzie, numeri, dati, sicurezza>
 - Modo leggero: <aree, per esempio interfaccia, esperienza d'uso, agente>

@@ -19,7 +19,8 @@ delegations. Days are those of the timestamps, in UTC. An
 answer written more than once in a transcript (streaming, a resumed session) is counted once. "Read" is the
 tokens of the context read back from the cache at every step, "written" those put in the cache, "output"
 those the model wrote; the input outside the cache is added to "written". The subagent share is on the tokens
-read. Exit 1 if no transcript is found: the measure is missing, not zero.
+read. A step of a subagent is one request: the line of the steps says how long the delegations run and how much
+of the subagents' tokens the long ones take. Exit 1 if no transcript is found: the measure is missing, not zero.
 """
 import argparse
 import json
@@ -34,22 +35,23 @@ from pathlib import Path
 DELEGATION_TOOLS = ("Agent", "Task")
 OPENCODE_DELEGATION_TOOLS = ("task", "subagent")  # "task" up to opencode 1.x, "subagent" in the V2 runner
 OPENCODE_DB = Path.home() / ".local" / "share" / "opencode" / "opencode.db"
+LONG = 200  # steps beyond which a delegation counts as long (delegation.md asks for about 100)
 
 
 def folder_of(root: Path) -> Path:
     return Path.home() / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(root))
 
 
-def measure(files: list[Path], start: str, end: str) -> tuple[dict, dict, list[int], int]:
-    """Usage by day, usage of the subagents, sizes of the briefs and number of subagent transcripts."""
+def measure(files: list[Path], start: str, end: str) -> tuple[dict, dict, list[int], list[tuple[int, int]]]:
+    """Usage by day, usage of the subagents, sizes of the briefs, steps and tokens read of each subagent."""
     days: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     sub: dict[str, int] = defaultdict(int)
     briefs: list[int] = []
     seen: set[tuple] = set()
-    agents = 0
+    runs: list[tuple[int, int]] = []
     for f in files:
         side = "subagents" in f.parts
-        counted = False
+        steps = read = 0
         with f.open(encoding="utf-8", errors="replace") as lines:
             for line in lines:
                 if '"usage"' not in line:
@@ -75,20 +77,22 @@ def measure(files: list[Path], start: str, end: str) -> tuple[dict, dict, list[i
                     days[day][k] += v
                     if side or row.get("isSidechain"):
                         sub[k] += v
-                counted = True
+                steps += 1
+                read += got["read"]
                 for block in msg.get("content") or []:
                     if isinstance(block, dict) and block.get("type") == "tool_use" and block.get("name") in DELEGATION_TOOLS:
                         briefs.append(len(str((block.get("input") or {}).get("prompt", ""))))
-        agents += side and counted
-    return days, sub, briefs, agents
+        if side and steps:
+            runs.append((steps, read))
+    return days, sub, briefs, runs
 
 
-def measure_opencode(db: Path, root: Path, start: str, end: str) -> tuple[dict, dict, list[int], int]:
+def measure_opencode(db: Path, root: Path, start: str, end: str) -> tuple[dict, dict, list[int], list[tuple[int, int]]]:
     """The same measures from the opencode database: one request per answer of the model that carries tokens."""
     days: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     sub: dict[str, int] = defaultdict(int)
     briefs: list[int] = []
-    children: set[str] = set()
+    children: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     try:
         sessions = {sid: parent is not None for sid, parent, folder in
@@ -119,7 +123,8 @@ def measure_opencode(db: Path, root: Path, start: str, end: str) -> tuple[dict, 
                 if sessions[sid]:
                     sub[k] += v
             if sessions[sid]:
-                children.add(sid)
+                children[sid][0] += 1
+                children[sid][1] += got["read"]
         for sid, created, data in con.execute("SELECT session_id, time_created, data FROM part"):
             if sid not in sessions or not (start <= day_of(created) and (not end or day_of(created) <= end)):
                 continue
@@ -131,7 +136,7 @@ def measure_opencode(db: Path, root: Path, start: str, end: str) -> tuple[dict, 
                 briefs.append(len(str(((part.get("state") or {}).get("input") or {}).get("prompt", ""))))
     finally:
         con.close()
-    return days, sub, briefs, len(children)
+    return days, sub, briefs, [(steps, read) for steps, read in children.values()]
 
 
 def m(n: float) -> str:
@@ -154,7 +159,7 @@ def main() -> int:
             print(f"ERROR: no opencode database in {folder}: the measure is missing")
             return 1
         try:
-            days, sub, briefs, agents = measure_opencode(folder, root, a.start, a.end)
+            days, sub, briefs, runs = measure_opencode(folder, root, a.start, a.end)
         except sqlite3.Error as e:
             print(f"ERROR: the opencode database {folder} cannot be read ({e}): the measure is missing")
             return 1
@@ -162,7 +167,7 @@ def main() -> int:
     else:
         folder = Path(a.transcripts) if a.transcripts else folder_of(root)
         files = sorted(folder.rglob("*.jsonl")) if folder.is_dir() else []
-        days, sub, briefs, agents = measure(files, a.start, a.end)
+        days, sub, briefs, runs = measure(files, a.start, a.end)
         where = f"transcripts: {folder} ({len(files)} files)"
     if not days:
         print(f"ERROR: no session with token usage in {folder}: the measure is missing")
@@ -178,8 +183,15 @@ def main() -> int:
     print(f"{'total':<12}{total['requests']:>9}{m(total['written']):>10}{m(total['read']):>10}{m(total['output']):>9}")
     print(f"context read per request: {total['read'] / total['requests'] / 1000:.0f} k tokens on average")
     share = 100 * sub["read"] / total["read"] if total["read"] else 0
+    agents = len(runs)
     print(f"subagents: {agents} transcripts, {sub['requests']} requests, {share:.0f}% of the tokens read"
           + (f", {m(sub['read'] / agents)} read and {sub['requests'] / agents:.0f} requests each on average" if agents else ""))
+    if runs:
+        steps = sorted(s for s, _ in runs)
+        long_read, all_read = sum(r for s, r in runs if s > LONG), sum(r for _, r in runs)
+        print(f"subagent steps: {statistics.median(steps):.0f} at the median, one in ten over {steps[int(len(steps) * 0.9)]}, "
+              f"the longest {steps[-1]}; {sum(s > LONG for s in steps)} over {LONG} steps, with "
+              f"{100 * long_read / all_read if all_read else 0:.0f}% of the subagents' tokens read")
     if briefs:
         ordered = sorted(briefs)
         print(f"delegations: {len(briefs)}, brief of {statistics.median(ordered):.0f} characters at the median, "

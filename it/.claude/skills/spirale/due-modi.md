@@ -38,7 +38,7 @@ un agente, rendere più veloce una pagina) scrivi il **criterio di fine** e
 fallo confermare all'utente:
 
 - le misure e le soglie, con quante esecuzioni consecutive le devono
-  soddisfare (per le misure non deterministiche vedi `SKILL.md`, passo 5);
+  soddisfare (per le misure non deterministiche vedi `banco.md`);
 - ciò che non deve peggiorare;
 - un tetto di tempo o di spesa.
 
@@ -48,7 +48,7 @@ correzione di fila non spostano la misura oltre la forbice, il ciclo si
 ferma e torna all'utente con le cause trovate.
 
 **Il banco del ciclo.** Un ciclo che misura su un banco ne segue le regole
-(`SKILL.md`, passi 2 e 5): casi di taratura e di verifica separati, scorta di
+(`banco.md`): casi di taratura e di verifica separati, scorta di
 casi mai usati, banco fedele al prodotto. Un caso guardato per correggere
 diventa di taratura.
 

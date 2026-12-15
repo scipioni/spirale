@@ -47,7 +47,7 @@ The top 5 open entries by risk exposure.
 | Criterion reviews: done, with the criterion fixed before the run | | |
 | Delegations, per task and tier: used, corrected, redone | | |
 | Flaws found late (an earlier run or change had passed them): how many, days in between, with the bench as the cause | | |
-| Sessions since the previous review (`session-cost.py`): requests, tokens read, subagent share, requests per subagent | | |
+| Sessions since the previous review (`session-cost.py`): requests, tokens read, subagent share, steps per subagent (median, the longest), share of the delegations over 200 steps | | |
 | Success conditions: measured, with an accepted risk, uncovered | | |
 
 ## Proposal for the next turn

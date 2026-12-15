@@ -120,7 +120,7 @@ delete the other one.>
 - Web: `WebSearch` and `WebFetch`, loaded with ToolSearch if they are deferred.
 - Subagents: the Agent tool, `Explore` to read code, `general-purpose` for
   research; the model in its `model` parameter (tiers in "Models per task");
-  project subagents in `.claude/agents/`; the number of steps of a reading
+  project subagents in `.claude/agents/`; the step limit of a delegation
   is written in the brief.
 - Handoff kit: `.claude/commands/handoff.md`, and the SessionStart hook
   `.claude/hooks/handoff-start.sh` wired in `.claude/settings.json`.

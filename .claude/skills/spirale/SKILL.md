@@ -6,188 +6,202 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.12, 2026-12-14.
+Method version 1.13, 2026-12-14.
 
-Each invocation runs **one complete iteration** and leaves the repository
-consistent, so the loop can be interrupted and resumed at any time. Do not ask
-the user questions during an iteration: you make the technical choices; product
-choices you record as questions and carry on with a provisional choice.
+One invocation runs **one complete iteration** of a risk-driven spiral: take
+the riskiest open question, settle it with evidence, update the
+specification, and leave the repository consistent, so the loop can be
+interrupted and resumed at any time. The spiral does not refine forever: it
+ends at the LCA milestone.
 
-The loop is a risk-driven spiral: each turn takes the riskiest open question,
-settles it with evidence and updates the specification. It does not refine
-forever: it ends at the LCA milestone.
-
-Optional argument: `$ARGUMENTS`. If present, work on the backlog question that
-matches it (or add it) instead of the one with the highest priority.
-
-Write every artifact (specification, state, journal, outcomes) in the language
-the project already uses.
+- Do not ask the user questions during an iteration. Technical choices are
+  yours; product choices you record as U questions, and carry on with a
+  provisional choice.
+- Optional argument `$ARGUMENTS`: if present, work on the backlog entry that
+  matches it (or add it) instead of the one with the highest priority.
+- Write every artifact (specification, state, journal, outcomes) in the
+  language the project already uses.
+- This skill **does not write** in `openspec/` or in the product code. It
+  reads `openspec/specs/` as existing behavior when refining an increment,
+  on the same footing as the reference.
 
 ## Files
 
-This skill is the general procedure. **Everything specific to the project
-lives in `project.md`** next to this skill: paths, sections of the
-specification, branch, confidentiality rules, environment, spending
-authorizations, models per task, extra closing steps. Read it at the start of every iteration;
-where it says something different from this file, `project.md` wins.
+**Everything specific to the project lives in `project.md`**, next to this
+file: paths, sections of the specification, branch, confidentiality,
+environment, spending authorizations, harness, models per task, extra
+closing steps. Read it at every start; where it differs from this file,
+`project.md` wins.
 
 | File | Role |
 |---|---|
-| the specification | **the product of the loop**: scope, principles, architecture, decisions `D<n>`, open questions, out of scope |
-| `reference.md` | where the sources and instances of the reference software are and what is allowed (filled in by the user) |
+| the specification | **the product of the loop**: scope, principles, architecture, decisions, open questions, out of scope |
+| `reference.md` | sources and instances of the reference software and what is allowed (filled in by the user) |
 | `state.md` | milestones, backlog with risk, questions for the user, counters |
-| `state-archive.md` | closed entries and decided questions moved out of `state.md`; looked up by ID, never read whole |
+| `state-archive.md` | closed entries and decided questions moved out of `state.md` |
 | `journal.md` | one entry per iteration or event, append-only, never rewritten; it keeps the last entries |
-| `journal/YYYY-MM.md` | the older journal entries, moved there unchanged; looked up by ID, never read whole |
-| `parity.md` | functional inventory of the reference and how the specification covers it; after LCA, how the product covers it too |
+| `journal/YYYY-MM.md` | the older journal entries, moved there unchanged |
+| `parity.md` | functional inventory of the reference and how the specification covers it; after LCA, the product too |
 | `reviews/R<NN>.md` | commitment reviews for the user |
 | `prototypes/NNN-slug/` | prototype code and `OUTCOME.md` |
-| `openspec/` | after LCA: changes and behavior specs of the product; the skill reads them, it does not write them |
+| `openspec/` | after LCA: changes and behavior specs of the product |
 
-Four parts of the procedure live in files next to this one and are read only
-when needed; their rules count as much as these:
+The rest of the procedure is in files next to this one. Read each when its
+condition holds, not at every start; their rules count as much as these.
 
-| File | When to read it |
+| File | Read it |
 |---|---|
-| `after-lca.md` | LCA confirmed: at every iteration and at every event |
-| `reviews.md` | the iteration is a coherence review; the user confirms a commitment review |
-| `delegation.md` | before launching a subagent |
-| `two-modes.md` | `project.md` declares the ways of working; before opening an improvement cycle |
+| `after-lca.md` | once LCA is confirmed: at every iteration and at every event |
+| `reviews.md` | when the iteration is a coherence review; when the user confirms a commitment review |
+| `bench.md` | before writing the criterion of a run that measures on a bench or on the product's code, has calibration and validation cases or an examiner, uses a seed, calls an LLM or is not deterministic |
+| `delegation.md` | before launching a subagent, a reviewer included: tiers, brief, step limit, spot check, record. Judgement stays with you; a reviewer never uses a model lower than yours |
+| `two-modes.md` | when `project.md` declares the ways of working; before opening an improvement cycle |
+| `criteria.md` | when the iteration involves a technology choice |
 
-File templates are in `templates/` (including one for `reference.md` and one
-for an initial specification); the criteria for technology choices are in
-`criteria.md`, to be read in every iteration that involves a choice.
+File templates are in `templates/`, including one for `reference.md` and one
+for an initial specification.
+
+**Notation.** `Q<n>` backlog entry; `U<n>` question for the user; `D<n>`
+decision, a row of the decision log; `CS<n>` success condition; `P-NNN`
+prototype or run, in `prototypes/NNN-slug/`; `P<n>` principle of the
+specification; `R<NN>` commitment review. `P`, `I` and `RE` alone are the
+probability, impact and risk exposure of a backlog entry (step 1).
 
 ## Milestones
 
 Recorded at the top of `state.md` and reassessed at every coherence review.
 
-- **LCO, objectives**: scope, principles, out of scope and **success
-  conditions** confirmed by the user. Success conditions say what must be true
-  for the project to succeed for each stakeholder; if the specification lacks
-  them, propose them as a U question with a provisional draft.
-  If the product has an interface, at least one is about its use: it is a
+**LCO, objectives**: scope, principles, out of scope and **success
+conditions** confirmed by the user.
+
+- Success conditions say what must be true for the project to succeed for
+  each stakeholder. They are numbered (`CS1`, `CS2`…) and carry their
+  measure in the specification. If the specification lacks them, propose
+  them as a U question with a provisional draft.
+- If the product has an interface, at least one is about its use: it is a
   backlog entry with its own `RE`, and the interface prototype is built only
-  if the risk justifies it. Success conditions are numbered (`CS1`, `CS2`…)
-  and carry their measure in the specification: at LCA each one has a test,
-  a bench or a run `P-NNN`, or else an accepted risk; the check script
-  verifies it.
-- **LCA, architecture**: the specification is ready for implementation when
-  all of these hold:
-  1. no open question of priority A;
-  2. no **[to verify]** in the architecture sections without a backlog entry
-     or an accepted risk;
-  3. every decision D is backed by a prototype, a source or a user decision;
-     a D born inside a change, by the tests of that archived change;
-  4. at least one end-to-end run with the production model (defined in
-     `project.md`: bench, cases, runs per model, admission threshold, data
-     or seeds for calibration and validation), with verdict `confirmed`, or
-     `partial` if every failed point is an accepted risk; and at least one
-     check on data not used for calibration, or a real-world run, or else an
-     accepted risk; a run on a bench smaller than a success condition's is
-     an accepted risk; the verdict counts for the milestone only with full
-     scope (step 6): with a scope limit it counts as `partial`;
-  5. the user has confirmed the latest commitment review.
+  if the risk justifies it.
+- At LCA each success condition has a test, a bench or a run `P-NNN`, or else an accepted
+  risk; the check script verifies it.
 
-Every unmet criterion must have a backlog entry or a U question that closes
-it: if one is missing, create it. An **accepted risk** is a row of
-"Accepted risks" in `state.md`, written only after the user's answer:
-citing it in a review is not enough. When criteria 1–4 hold, write the
-commitment review "LCA proposal" and stop the loop. After LCA, new questions
-go in the "After LCA" section of `state.md` and do not block implementation.
+**LCA, architecture**: the specification is ready for implementation when
+all of these hold:
 
-**After LCA.** Implementation proceeds by changes with OpenSpec
-(`openspec/`), outside this skill, as far as `project.md` allows. The rules
-of that stretch (entry of new questions, increments, change plan, IOC, the
-change of the run, gates of the entries, counter of archived changes) are in
-`after-lca.md`: once LCA is confirmed, read it at every iteration and at
-every event.
+1. no open question of priority A;
+2. no **[to verify]** in the architecture sections without a backlog entry
+   or an accepted risk;
+3. every decision D is backed by a prototype, a source or a user decision;
+   a D born inside a change, by the tests of that archived change;
+4. at least one end-to-end run with the production model, as `project.md`
+   defines it (bench, cases, runs per model, admission threshold, data or
+   seeds for calibration and validation), with verdict `confirmed`, or
+   `partial` if every failed point is an accepted risk; and at least one
+   check on data not used for calibration, or a real-world run, or else an
+   accepted risk. A run on a bench smaller than a success condition's is an
+   accepted risk. A verdict with a scope limit (step 6) counts as `partial`;
+5. the user has confirmed the latest commitment review.
 
-**Events outside an iteration.** A user decision, the confirmation of a
-review, the archiving of a change, a correction of the plan: an "event"
-entry in the journal with "Touches: …", D, U and plan updated, counter
-unchanged. A decision that binds only the implementation updates its D; it
-becomes an increment or reopens LCA only if it touches a principle, the
-scope or a run already made. What enters the specification, from events and
-changes too, carries its marker: `[to verify]` with an entry, or the source.
-The event of an archived change lists the provisional choices it implemented
-(the U questions still open): they come first in the next commitment review.
-The handoff note is rewritten, it does not grow: the details of the changes
-stay in the journal.
+- Every unmet criterion has a backlog entry or a U question that closes it:
+  if one is missing, create it.
+- An **accepted risk** is a row of "Accepted risks" in `state.md`, written
+  only after the user's answer: citing it in a review is not enough.
+- When criteria 1–4 hold, write the commitment review "LCA proposal" and
+  stop the loop.
+- After LCA, implementation proceeds by changes with OpenSpec, outside this
+  skill, as far as `project.md` allows. New questions go in the "After LCA"
+  section of `state.md` and do not block implementation. The rules of that
+  stretch are in `after-lca.md`.
 
-This skill **does not write** in `openspec/` or in the product code. It reads
-`openspec/specs/` as existing behavior when refining an increment, on the
-same footing as the reference.
+**Events outside an iteration**: a user decision, the confirmation of a
+review, the archiving of a change, a correction of the plan.
+
+- An event is an "event" entry in the journal with "Touches: …"; D, U and
+  plan are updated; the iteration counter does not change.
+- A decision that binds only the implementation updates its D. It becomes
+  an increment or reopens LCA only if it touches a principle, the scope or
+  a run already made.
+- What enters the specification, from events and changes too, carries its
+  marker: `[to verify]` with an entry, or the source.
+- The event of an archived change lists the provisional choices it
+  implemented (the U questions still open): they come first in the next
+  commitment review.
+- The handoff note is rewritten, it does not grow: the details of the
+  changes stay in the journal.
 
 ## Iteration
 
 ### 0. Start
 
 1. Read `project.md`; if LCA is confirmed, `after-lca.md` too.
-2. If `state.md` does not exist, **initialize**: create `state.md`,
-   `parity.md` and `journal.md` from the templates; put in the backlog every
-   **[to verify]** point and every open question of the specification, with
-   `P` and `I` estimated; add an entry "Functional inventory: <area>" for each
-   area of the reference, if `reference.md` is filled in; assess LCO and, if
-   success conditions are missing, propose them as a U question. This is the
-   iteration: record it in the journal and close (step 7).
+2. If `state.md` does not exist, **initialize**, and that is the whole
+   iteration: create `state.md`, `parity.md` and `journal.md` from the
+   templates; put in the backlog every **[to verify]** point and every open
+   question of the specification, with `P` and `I` estimated; if
+   `reference.md` is filled in, add an entry "Functional inventory: <area>"
+   for each area of the reference; assess LCO and, if success conditions
+   are missing, propose them as a U question. Record it in the journal and
+   close (step 7).
 3. Git: work on the working branch (create it from the main branch if
    missing). If the working tree is dirty with changes that are not yours,
    stop and report it.
-4. Integrate messages that arrived from other sessions (see "Multiple
+4. Integrate the messages that arrived from other sessions ("Multiple
    sessions").
-5. Read what the iteration needs, not the files (see "Reading by ID").
+5. Read what the iteration needs, by ID.
 
-**Reading by ID.** Every file read whole is paid again at every iteration
-and by every subagent. The check script with `--context` prints the start:
-counters, milestones, open entries by priority, questions not decided,
-changes not archived, the last journal entries, each with `file:line`. Once
-the entry is chosen, `--context <ID …>` (Q, D, U, CS, P-NNN) gives its row
-and every line of state, archive, specification and journal that cites it.
-From there read those lines, the last 3 journal entries and the sections of
-the specification they point to (`grep -n '^#'` for the headings, then the
-range of lines). Never read whole: `state-archive.md`, the month files of the
-journal and the archived changes (only by ID or by name); the specification
-(only at a coherence review, where the reading can go to a reviewer);
-`state.md`, unless the iteration rewrites its structure (a coherence review,
-the change plan). The files of this skill read "when needed" are read when
-needed, not at every start.
+**Reading by ID.** A file read whole is paid again at every iteration and
+by every subagent.
+
+- The check script with `--context` prints the start: counters, milestones,
+  open entries by priority, questions not decided, changes not archived,
+  the last journal entries, each with `file:line`.
+- Once the entry is chosen, `--context <ID …>` (Q, D, U, CS, P-NNN) gives
+  its row and every line of state, archive, specification and journal that
+  cites it. Read those lines, the last 3 journal entries and the sections
+  of the specification they point to (`grep -n '^#'` for the headings, then
+  the range of lines).
+- Never read whole: `state-archive.md`, the month files of the journal and
+  the archived changes (only by ID or by name); the specification (only at
+  a coherence review, where the reading can go to a reviewer); `state.md`,
+  unless the iteration rewrites its structure (a coherence review, the
+  change plan).
+- Every request rereads the whole context: launch the reads of a step
+  together, and ask one script to count or search instead of opening files
+  one by one.
 
 ### 1. Choosing the question
 
-If this is the fifth iteration since the last review, or after LCA the counter
-"Changes archived since the last coherence review" has reached three, or the
-argument asks for it (`/spirale coherence review`), do a **coherence review**
-(read `reviews.md`) instead of a question. A targeted iteration (`/spirale <entry>`)
-postpones by one iteration only the review counted on iterations; the one
-counted on changes is never postponed.
+| If | The iteration is |
+|---|---|
+| it is the fifth iteration since the last review; or, after LCA, the counter "Changes archived since the last coherence review" has reached three; or the argument asks for it (`/spirale coherence review`) | a **coherence review** (read `reviews.md`) |
+| LCA is confirmed and `state.md` has no change plan | writing the plan, with no prototype: order the changes by dependency, check that every D is covered or deferred, record it in the journal and close (step 7) |
+| otherwise | the `open` backlog entry with the highest priority |
 
-If LCA is confirmed and `state.md` has no change plan, the iteration is
-writing it (no prototype): order the changes by dependency, check that every
-D is covered or deferred, record it in the journal and close (step 7).
+A targeted iteration (`/spirale <entry>`) postpones by one iteration only
+the review counted on iterations; the one counted on changes is never
+postponed.
 
-Otherwise take the `open` backlog entry with the highest priority. Each entry
-carries its **risk exposure** `RE = P × I`, estimated when the entry is created
-and revised at every coherence review:
+Each entry carries its **risk exposure** `RE = P × I`, estimated when the
+entry is created and revised at every coherence review:
 
 - `P` (1–3): probability that the hypothesis is false or the choice wrong
   (1 = sources agree or already proven, 3 = no evidence);
-- `I` (1–3): impact on the specification if it is (1 = a line, 2 = a section,
-  3 = architecture, principles or several decisions D).
+- `I` (1–3): impact on the specification if it is (1 = a line, 2 = a
+  section, 3 = architecture, principles or several decisions D).
 
-Priority: **A** if the entry blocks other entries or an LCA criterion, or
-`RE ≥ 6`; **B** if `RE` is 3 or 4; **C** if `RE ≤ 2`. Among equal priorities
-pick the entry that is cheapest to test. Work is proportional to risk: a C
-entry is closed with research or a note, without a prototype; a B entry only
-with evidence, or it is deferred with the reason.
+| Priority | When | Work, proportional to risk |
+|---|---|---|
+| **A** | the entry blocks other entries or an LCA criterion, or `RE ≥ 6` | the steps it needs (step 2) |
+| **B** | `RE` is 3 or 4 | closed only with evidence, or deferred with the reason |
+| **C** | `RE ≤ 2` | closed with research or a note, without a prototype |
 
-Skip entries that need a user decision or missing resources (GPU, credentials
-not configured, instance unreachable): mark them `blocked` with the reason and
-move to the next.
+Among equal priorities pick the entry that is cheapest to test. Skip the
+entries that need a user decision or missing resources (GPU, credentials
+not configured, instance unreachable): mark them `blocked` with the reason
+and move to the next.
 
-### 2. Type of iteration
+### 2. Type and criterion
 
-Classify the entry; do only the steps it needs. Types can be combined
+Classify the entry and do only the steps it needs. Types can be combined
 (research plus prototype is the most common case); there is still one
 criterion.
 
@@ -198,227 +212,196 @@ criterion.
 | **Prototype** | verify a technical hypothesis | code run, measurements, verdict |
 | **Differential** | verify that a behaviour replicates the reference | same input on reference and prototype, outputs compared |
 
-Before working, for every type, write in `prototypes/NNN-slug/OUTCOME.md`
-(template in `templates/outcome.md`) the **question, hypothesis and success
-criterion**: numbered, measurable points, with the data used to estimate
-(calibration) and the data used to check (validation). The criterion is not
-changed after seeing the results; an ambiguous point counts in its strictest
-reading. A check on calibration data is "in-sample" and does not count for
-the milestones. A criterion taken from a success condition must first pass on
-the reference source and fail on a plainly wrong model; if not, U question.
+**Criterion before work.** For every type, before working, write in
+`prototypes/NNN-slug/OUTCOME.md` (template in `templates/outcome.md`) the
+question, the hypothesis and the success criterion.
 
-Calibration and validation are kept apart for the **cases** and for the
-**examiner** too. If the measurement uses the same tasks you calibrated on
-and only the data change, say so: the verdict holds for new data, not for
-new tasks. What judges (expected values, simulated person, judging script)
-stays the same between calibration and measurement; if you change it, at
-least one repetition of the measurement uses the original.
+- The criterion is numbered, measurable points, with the data used to
+  estimate (calibration) and the data used to check (validation). A check
+  on calibration data is "in-sample" and does not count for the milestones.
+- The criterion is not changed after seeing the results; an ambiguous point counts in
+  its strictest reading.
+- A criterion taken from a success condition must first pass on the
+  reference source and fail on a plainly wrong model; if not, U question.
+- If the run measures on a bench or on the product's code, has calibration
+  and validation cases or an examiner, uses a seed, calls an LLM or is not
+  deterministic, read `bench.md` first: calibration and validation kept
+  apart for cases and examiner too, a bench faithful to the product, seeds
+  and cases that get spent, LLMs in the test, repeated
+  measures.
 
-**A bench faithful to the product.** The bench triggers the product's
-guarantees that the measurement touches (checks, contracts, permissions,
-approvals) with the same tools a real person uses: a bench that bypasses
-them measures a product that does not exist. `project.md` lists the
-guarantees the bench triggers and those it does not; a guarantee not
-triggered that the measurement touches is a scope limit of the verdict.
-Faithful also means on the product's path and at its scale. Once the code
-an entry touches exists, the prototype runs it through the product's own
-path (its tools, its sandbox, its output layers), not through a wrapper
-beside it: a measure outside the path is a scope limit. `project.md`
-declares the scale the product must hold at its first real use (tables,
-rows, files, people); a bench an order of magnitude smaller is a scope
-limit of the verdict, and the first run at that scale is an entry of the
-backlog, before the milestone that depends on it.
+**Criterion review.** A flaw in the criterion found after the run costs a
+repetition. When the run counts for a milestone (LCA 4, IOC, the measure of
+a success condition) or the entry has priority A or `I = 3`:
 
-**Criterion review.** The reviewer of step 6 arrives when the run is done,
-when a flaw in the criterion costs a repetition. When the run counts for a
-milestone (LCA 4, IOC, the measure of a success condition) or the entry has
-priority A or `I = 3`, before running launch a fresh subagent with
-`OUTCOME.md` up to the criterion and ask it what would make the criterion
-pass wrongly (on a model no lower than yours, see `delegation.md`): a check that cannot fail, validation cases already used to
-calibrate, a changed examiner, a sample too small for the threshold. Fix
-the criterion before running, or write the limit in the "Scope" line of the
-verdict; record in `OUTCOME.md` what it found. After the first run the
-criterion is not touched again.
+- before running, launch a fresh subagent, on a model no lower than yours
+  (`delegation.md`), with `OUTCOME.md` up to the criterion;
+- ask it what would make the criterion pass wrongly: a check that cannot
+  fail, validation cases already used to calibrate, a changed examiner, a
+  sample too small for the threshold;
+- fix the criterion before running, or write the limit in the "Scope" line
+  of the verdict; record in `OUTCOME.md` what it found.
+
+After the first run the criterion is not touched again.
 
 ### 3. Studying the reference (if relevant)
 
 Read `reference.md` and **respect its limits**. In any case:
 
-- **live instances are read-only**: no writes, no command that changes state,
-  no heavy load; prefer metadata, schemas, configuration, logs and aggregate
-  queries;
+- **live instances are read-only**: no writes, no command that changes
+  state, no heavy load; prefer metadata, schemas, configuration, logs and
+  aggregate queries;
 - **no real data in the repository**: only schemas, counts, distributions,
-  synthetic examples; customers and instances only by the anonymous names in
-  `project.md`;
+  synthetic examples; customers and instances only by the anonymous names
+  in `project.md`;
+- describe the **behaviour** (what it does, by which rules), not the
+  implementation: you replicate the function, not the code;
 - for a large codebase delegate the reading to a read-only search subagent
   with precise questions ("how does it compute X, which tables does it
-  touch, which edge cases does it handle") and note `file:line` in the conclusions; the model
-  tier is in `delegation.md`;
-- describe the **behaviour** (what it does, by which rules), not the
-  implementation: you replicate the function, not the code.
+  touch, which edge cases does it handle") and note `file:line` in the
+  conclusions (model tier in `delegation.md`).
 
 ### 4. Web research (if relevant)
 
 The web tools are those of the harness (`project.md`, "Harness"): load them
-if it loads them on request. For broad research delegate to a general
-subagent asking for a comparison table with sources, so only the conclusion
-stays in your context (model tier in `delegation.md`).
+if it loads them on request. Decide with `criteria.md`.
 
 - Primary sources first: official documentation, release notes, changelogs,
   the project's issues. Blogs and comparisons only as hints.
 - Check the **current stable version and its release date**, maintenance
   status, licence.
-- Always look for the **simplest** alternative ("is one more component really
-  needed?") and for the most recent one that is gaining adoption.
-- **Confidentiality**: only generic technology terms in queries. Never names,
-  code, schemas or data of the reference or of customers.
+- Always look for the **simplest** alternative ("is one more component
+  really needed?") and for the most recent one that is gaining adoption.
+- **Confidentiality**: only generic technology terms in queries. Never
+  names, code, schemas or data of the reference or of customers.
 - Note every source with URL and date of access.
-
-Decide with `criteria.md`.
+- For broad research delegate to a general subagent asking for a comparison
+  table with sources, so only the conclusion stays in your context (model
+  tier in `delegation.md`).
 
 ### 5. Prototype (if relevant)
 
 - **Minimal**: it proves one thing. No final structure, no abstractions, no
   tests beyond the verification itself.
-- **Reproducible**: exact pinned versions noted in the outcome, synthetic data
-  generated with a fixed seed, a single command to rerun (`run.sh` or the line
-  given in `OUTCOME.md`). Tools and environment are in `project.md`.
-- **Bench**: reference data used by several prototypes live in a single
-  versioned file (CSV or JSON), with a calibration or validation column.
-  Prototypes and product tests read it, they do not copy it. If the bench is
-  generated from a seed, the calibration seeds and the validation seeds are
-  the ones declared in `project.md`, and a validation seed is never used to
-  calibrate. A validation seed whose measure you have read is spent: for
-  later runs it counts as calibration. The seed register of `project.md`
-  gives the use and the run of every seed, and you update it on closing.
-  A number is spent for every generator of the project: a validation seed
-  is new in the whole register, and you reserve it there before the run.
-  Validation cases get spent too: `project.md` keeps for every bench a
-  stock of cases never used, and when it no longer suffices for a run,
-  writing new ones is a backlog entry, before the next run that counts.
-- **External services** in containers defined in the prototype folder. Nothing
-  is left running at the end of the iteration.
-- **Time-boxed**: at most 3 different approaches. If none works the verdict is
-  `inconclusive` with the reason: that is a valid result.
-- Data files and heavy outputs go in `.gitignore`: the outcome keeps the
-  command that makes them again, their hash and the excerpt that decides
-  each point; an output that costs money to make again is kept compressed.
-  The check script warns on versioned files over 500 KB. No destructive
-  operation outside `prototypes/` and the scratchpad.
-- **An LLM in the test**: a paid one only if the user authorized it in this
-  session (models and caps in `project.md`). The cap is enforced by code, not
-  by the prompt; the key is passed only to the process, never printed, saved
-  or logged, and after the run you check that it appears in no file. Only
-  synthetic data goes to any model. Log every tool input (SQL included):
-  without it a model error cannot be explained. The actual cost goes in the
-  outcome.
-- **Non-deterministic measures** (an LLM agent, a system under load): one
-  run per variant is not enough. Before fixing, measure the spread with the
-  code unchanged (at least two runs) and write it in the outcome. Instrument
-  before fixing: a failure the trace does not explain cannot be fixed. A fix
-  can be credited only if the trace shows it fired in the improved runs; an
-  improvement within the spread is not an improvement.
+- **Reproducible**: exact pinned versions noted in the outcome, synthetic
+  data generated with a fixed seed, a single command to rerun (`run.sh` or
+  the line given in `OUTCOME.md`). Tools and environment are in
+  `project.md`.
+- **Time-boxed**: at most 3 different approaches. If none works the verdict
+  is `inconclusive` with the reason: that is a valid result.
+- **External services** in containers defined in the prototype folder.
+  Nothing is left running at the end of the iteration.
+- **Heavy outputs** and data files go in `.gitignore`: the outcome keeps
+  the command that makes them again, their hash and the excerpt that
+  decides each point; an output that costs money to make again is kept
+  compressed. The check script warns on versioned files over 500 KB.
+- No destructive operation outside `prototypes/` and the scratchpad.
+- **A paid LLM** only if the user authorized it in this session; the
+  rules are in `bench.md`.
 - **Delegation**: once the criterion is written, writing and running a long
-  prototype can go to a lower-tier subagent (`delegation.md`).
-  It returns the single command and the real output; the verdict is yours.
+  prototype can go to a lower-tier subagent (`delegation.md`). It returns the single command
+  and the real output; the verdict is yours.
 
 ### 6. Verdict
 
-Collect the real output (commands and results, shortened but not rewritten),
-give each point of the criterion yes or no and assign the verdict:
-`confirmed` only if every point is yes, `refuted`, `partial` (list the
-failed points: each becomes a Q entry or an accepted risk), `inconclusive`.
-A criterion reinterpreted after seeing the data is declared and caps the
-verdict at `partial`.
+Collect the real output (commands and results, shortened but not
+rewritten) and give each point of the criterion yes or no.
 
-**Independent check.** The same agent writes the criterion, runs the test and
-judges it: verdicts that matter need a second reading. It is mandatory when
-the entry has `I = 3`, when the verdict revises an existing decision D, when
-it touches a principle, when it is `refuted` and when it opens an entry of
-priority A or moves a change in the plan; optional otherwise. First write in
-`OUTCOME.md` your "Verdict before the check". Then launch a fresh subagent,
-on a model no lower than yours, and give it `OUTCOME.md` up to and including "Results" with the result
-column empty, the code and the output, **not your verdict**. Ask it which
-verdict follows from the output and the flaw that would overturn it (a case
-not tested, a check that cannot fail), and what the verdict, even if right
-to the letter, does not prove. For `I = 3` the reviewer is a human
-or a model from a different family, if `project.md` names one. Record in
-`OUTCOME.md`, section "Independent check", the reviewer's verdict, the flaws
-found, what changed and how you resolved a disagreement. An unresolved
-disagreement turns the verdict into `partial`.
+The verdict is `confirmed` only if every point is yes, `refuted`, `partial`
+(list the failed points: each becomes a Q entry or an accepted risk) or
+`inconclusive`. A criterion reinterpreted after seeing the data is declared
+and caps the verdict at `partial`.
 
-**Scope of the verdict.** The flaws the reviewer finds are of two kinds. A
-**counting** flaw (a wrong number, a script that checks less than it
-claims) is fixed and recorded. A **scope** flaw says the run proves less
-than the question asks: same cases to calibrate and to validate, a changed
-examiner, fixes tested outside the product, a sample at the edge of the
-threshold. Either you repeat the measurement without it, or you write it
-in the "Scope" line of the verdict and open the Q entry that closes it. A
-reviewer in agreement is not enough: a verdict with a scope limit, for a
+**Independent check.** The same agent writes the criterion, runs the test
+and judges it: verdicts that matter need a second reading. It is mandatory
+when any of these holds, optional otherwise:
+
+- the entry has `I = 3`;
+- the verdict revises an existing decision D, or touches a principle;
+- the verdict is `refuted`;
+- the verdict opens an entry of priority A or moves a change in the plan.
+
+How:
+
+1. Write in `OUTCOME.md` your "Verdict before the check".
+2. Launch a fresh subagent, on a model no lower than yours. For `I = 3` the
+   reviewer is a human or a model from a different family, if `project.md`
+   names one.
+3. Give it `OUTCOME.md` up to and including "Results" with the result
+   column empty, the code and the output, **not your verdict**.
+4. Ask it which verdict follows from the output, the flaw that would
+   overturn it (a case not tested, a check that cannot fail), and what the
+   verdict, even if right to the letter, does not prove.
+5. Record in `OUTCOME.md`, section "Independent check", the reviewer's
+   verdict, the flaws found, what changed and how you resolved a
+   disagreement. An unresolved disagreement turns the verdict into
+   `partial`.
+
+**Scope of the verdict.** The flaws the reviewer finds are of two kinds:
+
+| Flaw | What it is | What you do |
+|---|---|---|
+| **counting** | a wrong number, a script that checks less than it claims | fix it and record it |
+| **scope** | the run proves less than the question asks: same cases to calibrate and to validate, a changed examiner, fixes tested outside the product, a sample at the edge of the threshold | repeat the measurement without it, or write it in the "Scope" line of the verdict and open the Q entry that closes it |
+
+A reviewer in agreement is not enough: a verdict with a scope limit, for a
 milestone or for the measure of a success condition, counts as `partial`
 until the entry is closed or the user accepts the risk.
 
 ### 7. Updating the specification and closing
 
-Updating the specification is the step that counts: an iteration that does not
-change it produced nothing. Surgical edits:
+Updating the specification is the step that counts: an iteration that does
+not change it produced nothing. Surgical edits:
 
-- **[to verify]** becomes **[verified: P-NNN]**, or **[documented: source]**
-  if the verification is documentary only, or the new text corrected by the
-  evidence;
-- a refuted hypothesis is rewritten with the chosen alternative: obsolete text
-  does not stay next to the new one;
-- a new technical choice is a row in the decision log (`D<n>`, decision, why,
-  pointer to `P-NNN`); a revised decision updates its row, and the journal
-  says what changed and why;
-- new questions go in the specification and in the backlog, with `P` and `I`;
+- **[to verify]** becomes **[verified: P-NNN]**, or **[documented:
+  source]** if the verification is documentary only, or the new text
+  corrected by the evidence;
+- a refuted hypothesis is rewritten with the chosen alternative: obsolete
+  text does not stay next to the new one;
+- a new technical choice is a row in the decision log (`D<n>`, decision,
+  why, pointer to `P-NNN`); a revised decision updates its row, and the
+  journal says what changed and why;
+- new questions go in the specification and in the backlog, with `P` and
+  `I`;
 - the status at the top ("draft N", date) is updated on every change.
 
 **Limits of autonomy.** You decide the **technical** choices on your own
 (libraries, formats, protocols, configuration, structure). Do not change
 **scope, principles, out of scope** or the functional requirements of the
 reference on your own: if the evidence questions them, add a U question in
-`state.md` with your recommendation and the provisional choice you adopt in
-the meantime, marked **[provisional: awaiting decision]** in the
+`state.md` with your recommendation and the provisional choice you adopt
+in the meantime, marked **[provisional: awaiting decision]** in the
 specification.
 
 Then close:
 
 1. `state.md`: status of the entry (`closed`, `blocked`, `unresolved`, or
    `deferred` with the reason), new entries, the counters of iterations and
-   of iterations without progress (reset it if the specification improved),
-   milestones if they changed; if the iteration is a coherence review, reset
-   the counter of archived changes; the seed register of `project.md`, if
-   the run used a seed.
+   of iterations without progress (reset it if the specification
+   improved), milestones if they changed; if the iteration is a coherence
+   review, reset the counter of archived changes. Update the seed register
+   of `project.md`, if the run used a seed.
 2. `journal.md`: one appended entry (template in `templates/journal.md`),
    with the "Delegations" line if you delegated. Within 1,500 characters:
-   verdict, what changed and the pointers; the detail is in `OUTCOME.md` or
-   in the archived design, and the next iteration pays for every line.
+   verdict, what changed and the pointers. The detail is in `OUTCOME.md` or
+   in the archived design: the next iteration pays for every line.
 3. The extra closing steps of `project.md`.
 4. `git status --short`: all expected files must be there, including the
    specification if the journal says it changed. Run the check script of
    `project.md`: if it reports errors or an editing script failed, fix them
    before committing.
 5. A **single commit** on the working branch with the whole iteration:
-   `spirale P-NNN: <question> → <verdict>` and a short body with the changes
-   to the specification. The subject stays on one line of about a hundred
-   characters, because the git log is reread at every start: measures and
-   detail go in the body. No attribution lines. No push.
-6. Reply in 3–5 lines: question, verdict, what changes in the specification,
-   next entry.
-
-## Delegation
-
-Long, well-bounded work (reading the reference, research, a prototype once
-the criterion is written) can go to a subagent on a cheaper model; judgement
-stays with you, and reviewers never use a model lower than yours. Before
-launching a subagent read `delegation.md`: tiers, a short brief, watching
-over the subagent, spot check, record in the journal.
+   `spirale P-NNN: <question> → <verdict>` and a short body with the
+   changes to the specification. The subject stays on one line of about a
+   hundred characters, because the git log is reread at every start:
+   measures and detail go in the body. No attribution lines. No push.
+6. Reply in 3–5 lines: question, verdict, what changes in the
+   specification, next entry.
 
 ## Multiple sessions
 
-Another session may act as director with the user: it sends messages to this
-one, or launches it as its subagent.
+Another session may act as director with the user: it sends messages to
+this one, or launches it as its subagent.
 
 - Integrate each message at the start of the next iteration, in its commit:
   new backlog entries with `P` and `I` estimated by you.
@@ -435,18 +418,19 @@ one, or launches it as its subagent.
 
 Stop (how, for your harness: `project.md`, "Harness") when:
 
-- LCA criteria 1–4 are met: write the commitment review "LCA proposal" and
-  propose moving to implementation;
-- no backlog entry is `open` or `in progress`, and no change is left to build;
-- a commitment review is due and the previous one cannot be replaced;
-- 3 consecutive iterations did not improve the specification;
-- a problem needs the user to proceed at all (reference not configured,
-  branch in conflict, disk full).
+1. LCA criteria 1–4 are met: write the commitment review "LCA proposal" and
+   propose moving to implementation;
+2. no backlog entry is `open` or `in progress`, and no change is left to
+   build;
+3. a commitment review is due and the previous one cannot be replaced;
+4. 3 consecutive iterations did not improve the specification;
+5. a problem needs the user to proceed at all (reference not configured,
+   branch in conflict, disk full).
 
 The first four the files show: `check.py --context` ends with a line
 `STOP: <reasons>` and exits with 3 when one of them holds (for a commitment
-review, when the one waiting is the "LCA proposal" or a replacement). Run it
-again after the commit that closes the iteration. The others are yours to
+review, when the one waiting is the "LCA proposal" or a replacement). Run
+it again after the commit that closes the iteration. The fifth is yours to
 judge.
 
 On stopping, update the handoff note (`HANDOFF.md`: what is not merged,

@@ -49,7 +49,7 @@ Alla cadenza del passo 1 di `SKILL.md`, al posto di una questione:
    giorni passati e se la causa è il banco; sessioni dalla revisione
    precedente, con `modelli/costo-sessioni.py --dal <data>` dove l'harness
    conserva le trascrizioni: richieste, token letti, quota e media dei
-   sottoagenti). In
+   sottoagenti, i loro passi e la quota delle deleghe oltre i 200 passi). In
    `stato.md` la riga
    «Ultima revisione d'impegno confermata» la aggiorna l'utente, o tu quando
    conferma in questa sessione.

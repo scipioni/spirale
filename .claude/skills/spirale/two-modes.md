@@ -37,7 +37,7 @@ agent, making a page faster) write the **exit criterion** and have the user
 confirm it:
 
 - the measures and thresholds, with how many consecutive runs must meet them
-  (for non-deterministic measures see `SKILL.md`, step 5);
+  (for non-deterministic measures see `bench.md`);
 - what must not get worse;
 - a cap on time or spending.
 
@@ -47,7 +47,7 @@ fixes in a row do not move the measure beyond the spread, the cycle stops
 and goes back to the user with the causes found.
 
 **The cycle's bench.** A cycle that measures on a bench follows its rules
-(`SKILL.md`, steps 2 and 5): calibration and validation cases kept apart, a
+(`bench.md`): calibration and validation cases kept apart, a
 stock of cases never used, a bench faithful to the product. A case looked at
 to fix something becomes calibration.
 

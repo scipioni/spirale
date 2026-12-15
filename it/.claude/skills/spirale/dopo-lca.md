@@ -1,109 +1,144 @@
 # Spirale: dopo LCA
 
-Parte della procedura di `SKILL.md`. Si legge a ogni iterazione e a ogni evento
-quando LCA è confermato (in testa a `stato.md`): dice come entrano le voci
-nuove, come si tiene il piano delle change e quando l'implementazione è
-finita (IOC).
+Parte della procedura di `SKILL.md`. Si legge a ogni iterazione e a ogni
+evento quando LCA è confermato (in testa a `stato.md`): dice come entrano le
+voci nuove, come si tiene il piano delle change e quando l'implementazione è
+finita (IOC). L'implementazione procede per change con OpenSpec
+(`openspec/`), fuori da questa skill, fin dove lo consente `progetto.md`; i
+due lati si toccano in `stato.md`.
 
-**Ingresso dopo LCA.** Ogni voce nuova dichiara nel testo quali P, D o
-prove tocca («Tocca: …»). Se non ne contraddice nessuna va in «Dopo LCA».
-Se ne contraddice una (per una decisione dell'utente vedi «Eventi fuori
-iterazione» in `SKILL.md`), non va in «Dopo LCA»: o diventa di priorità A e
-riapre LCA, oppure entra in un **incremento** con i suoi traguardi (LCO e
-LCA con gli stessi criteri, limitati alle voci dell'incremento), registrati
-in testa a `stato.md`. Un incremento senza incertezze tecniche lo dichiara
-(«nessuna voce A o B») e l'utente lo conferma: nessun traguardo è «sì» senza
-i suoi criteri. Un incremento si affina dopo l'implementazione del
-traguardo precedente; il traguardo raggiunto resta valido per ciò che copre.
-Quando un incremento si apre, ogni criterio del suo LCO e del suo LCA ha
-subito la voce o la domanda U che lo chiude, prova dall'inizio alla fine
-compresa (fatta su un prototipo prima che esistano le change
-dell'incremento, ha un limite di portata). Le sue change entrano nel piano
-al suo LCA; fino ad allora le sue condizioni di successo le portano le sue
-voci. L'incremento si chiude con il suo IOC: gli stessi criteri, limitati
-alle sue change e alle sue condizioni di successo, con la prova ripetuta
-sul prodotto. Una voce A o B di «Dopo LCA» dice nel testo prima di quale change va chiusa
-(«Prima della change N»): se quella change viene archiviata con la voce
-ancora aperta, lo script di controllo dà errore.
+## Voci nuove
 
-**Dopo LCA: implementazione.** L'implementazione procede per change con
-OpenSpec (`openspec/`), fuori da questa skill, fin dove lo consente
-`progetto.md`. I due lati si toccano in `stato.md`:
-
-- **Piano delle change** (sezione «Implementazione»): elenco ordinato delle
-  change che realizzano l'architettura, ognuna con le D e le Q che copre. Ogni
-  decisione D sta in almeno una change oppure è rinviata con il motivo; ogni
-  condizione di successo sta nella change che la misura sul prodotto (la
-  riga del piano cita la sua sigla, o la misura della condizione nomina la
-  change o una sua voce Q), oppure è un rischio accettato. Il
-  piano è **coerente** quando ogni change usa solo ciò che costruiscono lei e
-  le change da cui dipende, e ogni voce Q aperta sta nella change che scrive
-  il codice che tocca. Si controlla quando si scrive il piano, a ogni
-  revisione di coerenza e prima di proporre ogni change (regola della
-  proposta in `modelli/openspec-config.yaml`). La parte meccanica (D e condizioni di successo
-  coperte, voci Q citate esistenti, dipendenze verso change precedenti e
-  senza cicli, nessuna change archiviata che dipende da una da fare) la fa
-  lo script di controllo indicato in `progetto.md`.
-- **IOC**: ogni change del piano archiviata o rinviata dall'utente; nessuna
-  voce di priorità A aperta, o un rischio accettato; la prova dall'inizio
-  alla fine ripetuta sul prodotto con lo stesso banco e la stessa soglia;
-  ogni condizione di successo misurata sul prodotto, o un rischio accettato;
-  se il prodotto ha un'interfaccia, una **prova d'uso**: una persona dello
-  stakeholder d'uso svolge i compiti principali sul prodotto e lo dice
-  usabile; conferma dell'utente. La prova d'uso non aspetta IOC: appena una
-  pagina si può usare la persona la prova, e i difetti trovati seguono il
-  modo leggero (`due-modi.md`).
+- Ogni voce nuova dichiara nel testo quali principi, D o prove tocca
+  («Tocca: …»). Se non ne contraddice nessuna va in «Dopo LCA».
+- Se ne contraddice una (per una decisione dell'utente vedi «Eventi fuori
+  iterazione» in `SKILL.md`), non va in «Dopo LCA»: o diventa di priorità A
+  e riapre LCA, oppure entra in un **incremento**.
+- Ogni voce A o B di «Dopo LCA» dice nel testo prima di quale change va
+  chiusa («Prima della change N»): se quella change viene archiviata con la
+  voce ancora aperta, lo script di controllo dà errore.
 - Una change che incontra un'incertezza tecnica apre una voce in «Dopo LCA»
   che nomina la change e chiede un'iterazione (`/spirale <voce>`): passi di
-  sempre, e il design della change cita l'`ESITO.md`. Anche quando la
-  misura si fa sul codice della change, l'iterazione ha la sua voce nel
-  diario e il suo commit, prima del commit che archivia la change.
-- **Il criterio viene prima del codice anche in una change.** Una change
-  che tocca una garanzia, un numero o un dato (le aree pesanti di
-  `progetto.md`, se dichiara i modi) scrive nel design, prima del codice,
-  il suo criterio di accettazione in punti numerati, e un sottoagente nuovo
-  lo rivede come al passo 2 di `SKILL.md`: che cosa lo farebbe passare a
-  torto. Il criterio copre solo ciò che la change può rompere: punti
-  misurabili sulle garanzie che tocca, non una seconda specifica della
-  change (il comportamento sta nelle sue specifiche). Come misura
-  indicativa sta in circa 40 righe; oltre, il design dice perché. I test
-  nuovi si eseguono prima sul codice com'era, dove devono
-  fallire. All'archiviazione il design riporta l'esito punto per punto e le
+  sempre, e il design della change cita l'`ESITO.md`. Anche quando la misura
+  si fa sul codice della change, l'iterazione ha la sua voce nel diario e
+  il suo commit, prima del commit che archivia la change.
+
+## Incrementi
+
+Un incremento ha i suoi traguardi (LCO e LCA con gli stessi criteri,
+limitati alle voci dell'incremento), registrati in testa a `stato.md`.
+
+- Quando si apre, ogni criterio del suo LCO e del suo LCA ha subito la voce
+  o la domanda U che lo chiude, prova dall'inizio alla fine compresa (fatta
+  su un prototipo prima che esistano le change dell'incremento, ha un limite
+  di portata).
+- Nessun traguardo è «sì» senza i suoi criteri: un incremento senza
+  incertezze tecniche lo dichiara («nessuna voce A o B») e l'utente lo
+  conferma.
+- Si affina dopo l'implementazione del traguardo precedente; il traguardo
+  raggiunto resta valido per ciò che copre.
+- Le sue change entrano nel piano al suo LCA; fino ad allora le sue
+  condizioni di successo le portano le sue voci.
+- Si chiude con il suo IOC: gli stessi criteri, limitati alle sue change e
+  alle sue condizioni di successo, con la prova ripetuta sul prodotto.
+
+## Piano delle change
+
+Sezione «Implementazione» di `stato.md`: l'elenco ordinato delle change che
+realizzano l'architettura, ognuna con le D e le Q che copre.
+
+- Ogni decisione D sta in almeno una change oppure è rinviata con il
+  motivo.
+- Ogni condizione di successo sta nella change che la misura sul prodotto
+  (la riga del piano cita la sua sigla, o la misura della condizione nomina
+  la change o una sua voce Q), oppure è un rischio accettato.
+- Il piano è **coerente** quando ogni change usa solo ciò che costruiscono
+  lei e le change da cui dipende, e ogni voce Q aperta sta nella change che
+  scrive il codice che tocca. Si controlla quando si scrive il piano, a
+  ogni revisione di coerenza e prima di proporre ogni change (regola della
+  proposta in `modelli/openspec-config.yaml`).
+- La parte meccanica la fa lo script di controllo indicato in
+  `progetto.md`: D e condizioni di successo coperte, voci Q citate esistenti, dipendenze verso change
+  precedenti e senza cicli, nessuna change archiviata che dipende da una da
+  fare. Avvisa quando una change non ancora archiviata raccoglie più di
+  cinque voci Q aperte: si divide.
+- **Il ritmo lo tiene il contatore** «Change archiviate dall'ultima
+  revisione di coerenza», in testa a `stato.md`: l'evento di archiviazione
+  lo aumenta di uno, la revisione di coerenza lo azzera. Alla terza change
+  lo script di controllo avvisa: la prossima azione è la revisione, prima
+  di proporre altre change; dalla quarta dà errore.
+
+## IOC
+
+L'implementazione è finita quando valgono tutte:
+
+1. ogni change del piano è archiviata o rinviata dall'utente;
+2. nessuna voce di priorità A aperta, o un rischio accettato;
+3. la prova dall'inizio alla fine è ripetuta sul prodotto con lo stesso
+   banco e la stessa soglia;
+4. ogni condizione di successo è misurata sul prodotto, o è un rischio
+   accettato;
+5. se il prodotto ha un'interfaccia, una **prova d'uso**: una persona dello
+   stakeholder d'uso svolge i compiti principali sul prodotto e lo dice
+   usabile;
+6. l'utente conferma.
+
+La prova d'uso non aspetta IOC: appena una pagina si può usare la persona la
+prova, e i difetti trovati seguono il modo leggero (`due-modi.md`).
+
+## Regole per una change
+
+**Il criterio viene prima del codice.** Una change che tocca una garanzia,
+un numero o un dato (le aree pesanti di `progetto.md`, se dichiara i modi)
+scrive nel design, prima del codice, il suo criterio di accettazione in
+punti numerati, e un sottoagente nuovo lo rivede come al passo 2 di
+`SKILL.md`: che cosa lo farebbe passare a torto.
+
+- Il criterio copre solo ciò che la change può rompere: punti misurabili
+  sulle garanzie che tocca, non una seconda specifica della change (il
+  comportamento sta nelle sue specifiche). Come misura indicativa sta in
+  circa 40 righe; oltre, il design dice perché.
+- I test nuovi si eseguono prima sul codice com'era, dove devono fallire.
+- All'archiviazione il design riporta l'esito punto per punto e le
   correzioni fatte al criterio strada facendo, con il motivo; l'evento nel
-  diario vi rimanda e non lo ricopia. Le esecuzioni che decidono un punto e
-  condividono una risorsa (una porta, un container, una GPU) vanno una dopo
-  l'altra: un fallimento nato da esecuzioni sovrapposte si ripete da solo
-  prima di contare come fallimento o di arrivare all'utente come deroga.
-- **Change piccole, attese brevi.** Una change prende una voce, o una sua
-  parte: la parte in modo pesante separata da quella leggera, e una misura
-  con un modello come passo a sé, dopo il commit del codice che misura. Test
-  mirati durante il lavoro, la suite intera una volta alla fine; ogni test
-  e ogni comando ha un tempo massimo, così quello che resta appeso fallisce
-  da solo invece di tenere ferma la sessione. Una verifica indipendente per
-  change: si ripete solo su un difetto bloccante, e limitata a quello. Una
-  change che aspetta ore un'esecuzione è troppo grande o ha un test senza
-  limite: si divide, o si corregge prima il test. Se `progetto.md` nomina
-  una prova a secco del prodotto dall'inizio alla fine (senza modelli a
-  pagamento), una change che ne tocca il percorso la supera prima di essere
-  archiviata: le parti funzionano insieme solo dove si eseguono insieme. Le
-  uscite grezze delle verifiche di una change seguono la regola dei
-  prototipi (`.gitignore`, e nel design l'estratto che decide ogni punto), e
+  diario vi rimanda e non lo ricopia.
+- Le esecuzioni che decidono un punto e condividono una risorsa (una porta,
+  un container, una GPU) vanno una dopo l'altra: un fallimento nato da
+  esecuzioni sovrapposte si ripete da solo prima di contare come fallimento
+  o di arrivare all'utente come deroga.
+
+**Change piccole, attese brevi.**
+
+- Una change prende una voce, o una sua parte: la parte in modo pesante
+  separata da quella leggera, e una misura con un modello come passo a sé,
+  dopo il commit del codice che misura.
+- Test mirati durante il lavoro, la suite intera una volta alla fine. Ogni
+  test e ogni comando ha un tempo massimo, così quello che resta appeso
+  fallisce da solo invece di tenere ferma la sessione.
+- Una verifica indipendente per change: si ripete solo su un difetto
+  bloccante, e limitata a quello.
+- Una change che aspetta ore un'esecuzione è troppo grande o ha un test
+  senza limite: si divide, o si corregge prima il test.
+- Se `progetto.md` nomina una prova a secco del prodotto dall'inizio alla
+  fine (senza modelli a pagamento), una change che ne tocca il percorso la
+  supera prima di essere archiviata: le parti funzionano insieme solo dove
+  si eseguono insieme.
+- Le uscite grezze delle verifiche di una change seguono la regola dei
+  prototipi (`.gitignore`, e nel design l'estratto che decide ogni punto);
   il commit che l'archivia ha un oggetto di una riga, come quello di
   un'iterazione.
-- **La change della prova.** La change che porta la prova di un traguardo
-  (IOC, o il LCA di un incremento) contiene solo la prova: banco, criterio,
-  misure. Le correzioni al prodotto e i residui delle change precedenti
-  stanno in una change di consolidamento che la precede. Il criterio si
-  scrive a prodotto congelato, e l'`ESITO.md` annota il commit. Finché la
-  prova non è eseguita l'`ESITO.md` dichiara in testa «Stato: in corso» e il
-  suo seme sta nel registro come «verifica (in corso)»: lo script di
-  controllo avvisa e rinvia esiti, verdetto e verifica alla chiusura, quando
-  la riga si toglie e il seme diventa «verifica»; se la prova
-  fallisce, la correzione è un'altra change e la prova si ripete con dati
-  di verifica nuovi. Lo script di controllo avvisa quando una change non
-  ancora archiviata raccoglie più di cinque voci Q aperte: si divide.
-- **Il ritmo dopo LCA lo tiene il contatore** «Change archiviate
-  dall'ultima revisione di coerenza» in testa a `stato.md`: l'evento di
-  archiviazione lo aumenta di uno, la revisione di coerenza lo azzera.
-  Alla terza change lo script di controllo avvisa: la prossima azione è la
-  revisione, prima di proporre altre change; dalla quarta dà errore.
+
+**La change della prova.** La change che porta la prova di un traguardo
+(IOC, o il LCA di un incremento) contiene solo la prova: banco, criterio,
+misure.
+
+- Le correzioni al prodotto e i residui delle change precedenti stanno in
+  una change di consolidamento che la precede.
+- Il criterio si scrive a prodotto congelato, e l'`ESITO.md` annota il
+  commit.
+- Finché la prova non è eseguita l'`ESITO.md` dichiara in testa «Stato: in
+  corso» e il suo seme sta nel registro come «verifica (in corso)»: lo
+  script di controllo avvisa e rinvia esiti, verdetto e verifica alla
+  chiusura, quando la riga si toglie e il seme diventa «verifica».
+- Se la prova fallisce, la correzione è un'altra change e la prova si
+  ripete con dati di verifica nuovi.

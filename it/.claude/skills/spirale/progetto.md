@@ -122,7 +122,7 @@ Tieni il blocco del tuo harness e cancella l'altro.>
 - Sottoagenti: lo strumento Agent, `Explore` per leggere codice,
   `general-purpose` per le ricerche; il modello nel suo parametro `model`
   (livelli in «Modelli per compito»); i sottoagenti del progetto in
-  `.claude/agents/`; il numero di passi di una lettura si scrive nella
+  `.claude/agents/`; il limite di passi di una delega si scrive nella
   consegna.
 - Nota di passaggio: `.claude/commands/handoff.md` e l'hook SessionStart
   `.claude/hooks/handoff-start.sh` collegato in `.claude/settings.json`.

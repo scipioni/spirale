@@ -51,14 +51,23 @@ della sessione.
   consegna dice allora solo il compito, e nessun limite si perde in una
   consegna scritta in fretta.
 - **Quanto costa una delega.** Un sottoagente rilegge tutto il suo contesto
-  a ogni passo: costa i suoi passi per il suo contesto, non la lunghezza
-  della risposta. Chiedi uno script che conta o cerca invece di file aperti
-  uno a uno, dai i comandi che conosci già, e per una lettura fissa un
-  numero di passi dopo il quale riferisce ciò che ha (dove l'harness lo
-  fissa nella definizione dell'agente, come gli `steps` di opencode, lo
-  porta l'agente del livello).
-  `modelli/costo-sessioni.py` lo misura dalle trascrizioni (richieste e
-  token per sottoagente), e la revisione d'impegno lo riporta.
+  a ogni passo, e il contesto cresce con ogni file e ogni uscita che legge:
+  costa i suoi passi per il suo contesto, non la lunghezza della risposta.
+  Nel primo progetto un sottoagente partiva da 25 mila token e finiva a 145
+  mila alla mediana; le deleghe oltre i 200 passi, circa una su quattro,
+  hanno preso l'83% dei token dei sottoagenti. Chiedi uno script che conta
+  o cerca invece di file aperti uno a uno, e dai i comandi che conosci già.
+- **Un limite di passi, poi un sottoagente nuovo.** Dimensiona una delega
+  perché finisca entro un centinaio di passi: una domanda, una change, una
+  misura. Un compito più lungo si divide prima del lancio. Ogni delega ha
+  il suo limite, nella consegna o, dove l'harness lo fissa lì, nella
+  definizione dell'agente (come gli `steps` di opencode). Raggiunto il
+  limite, il sottoagente scrive in un file che cosa ha fatto, che cosa resta e i
+  comandi che usa, e restituisce il percorso: il lavoro prosegue con un
+  sottoagente nuovo che parte da quella nota, non continuando il vecchio.
+  `modelli/costo-sessioni.py` misura i passi dalle trascrizioni (mediana,
+  il più lungo, la quota dei token nelle deleghe oltre i 200 passi), e la
+  revisione d'impegno li riporta.
 - **Sorveglianza.** Non si aspetta per ore la fine di un sottoagente. I suoi
   comandi hanno un tempo massimo (un test appeso deve fallire da solo), e
   ogni 15-20 minuti guardi che cosa ha scritto: quello che gira a vuoto, o

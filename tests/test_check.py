@@ -684,9 +684,11 @@ class Journal(unittest.TestCase):
 
         for script, flags, words in (
                 (".claude/skills/spirale/templates/session-cost.py", ("--transcripts", "--from"),
-                 ("total", "75% of the tokens read", "delegations: 1, brief of 40 characters", "ERROR")),
+                 ("total", "75% of the tokens read", "delegations: 1, brief of 40 characters", "ERROR",
+                  "subagent steps: 2 at the median, one in ten over 2, the longest 2; 0 over 200 steps")),
                 ("it/.claude/skills/spirale/modelli/costo-sessioni.py", ("--trascrizioni", "--dal"),
-                 ("totale", "75% dei token letti", "deleghe: 1, consegna di 40 caratteri", "ERRORE"))):
+                 ("totale", "75% dei token letti", "deleghe: 1, consegna di 40 caratteri", "ERRORE",
+                  "passi dei sottoagenti: 2 alla mediana, uno su dieci oltre 2, il più lungo 2; 0 oltre 200 passi"))):
             with self.subTest(script=script), tempfile.TemporaryDirectory() as tmp:
                 main, sub = Path(tmp) / "s1.jsonl", Path(tmp) / "s1" / "subagents" / "agent-a.jsonl"
                 sub.parent.mkdir(parents=True)
@@ -700,7 +702,7 @@ class Journal(unittest.TestCase):
                 self.assertNotIn("2026-11-30", out)  # before the first day asked for
                 self.assertRegex(out, r"2026-12-01\s+2\s+0[.,]0M\s+3[.,]0M\s+1[.,]0M")  # the repeated answer once
                 self.assertRegex(out, rf"{words[0]}\s+3\s+0[.,]0M\s+4[.,]0M\s+1[.,]5M")
-                for fragment in words[1:3]:
+                for fragment in (*words[1:3], words[4]):
                     self.assertIn(fragment, out)
                 self.assertNotIn("xxxx", out)  # no text of the sessions
                 r = subprocess.run([sys.executable, str(ROOT / script), flags[0], str(Path(tmp) / "none")],
@@ -712,9 +714,11 @@ class Journal(unittest.TestCase):
         import sqlite3
         for script, flags, words in (
                 (".claude/skills/spirale/templates/session-cost.py", ("--root", "--from"),
-                 ("total", "75% of the tokens read", "delegations: 2, brief of 40 characters", "ERROR")),
+                 ("total", "75% of the tokens read", "delegations: 2, brief of 40 characters", "ERROR",
+                  "subagent steps: 2 at the median, one in ten over 2, the longest 2; 0 over 200 steps")),
                 ("it/.claude/skills/spirale/modelli/costo-sessioni.py", ("--radice", "--dal"),
-                 ("totale", "75% dei token letti", "deleghe: 2, consegna di 40 caratteri", "ERRORE"))):
+                 ("totale", "75% dei token letti", "deleghe: 2, consegna di 40 caratteri", "ERRORE",
+                  "passi dei sottoagenti: 2 alla mediana, uno su dieci oltre 2, il più lungo 2; 0 oltre 200 passi"))):
             with self.subTest(script=script), tempfile.TemporaryDirectory() as tmp:
                 db, project = Path(tmp) / "opencode.db", Path(tmp) / "project"
                 con = sqlite3.connect(db)
@@ -746,12 +750,39 @@ class Journal(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, out)
                 self.assertNotIn("2026-11-30", out)
                 self.assertRegex(out, rf"{words[0]}\s+3\s+0[.,]0M\s+4[.,]0M\s+1[.,]5M")  # the other folder and the user message do not count
-                for fragment in words[1:3]:
+                for fragment in (*words[1:3], words[4]):
                     self.assertIn(fragment, out)
                 self.assertNotIn("xxxx", out)
                 r = subprocess.run([sys.executable, str(ROOT / script), "--opencode", str(Path(tmp) / "none.db")], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 1, r.stdout)
                 self.assertIn(words[3], r.stdout)
+
+
+class Skill(unittest.TestCase):
+    """What is read at every start has a cap: a file that only grows is paid at every iteration."""
+
+    CAP = 25_000  # bytes of SKILL.md; 1.11 was 26.2 KB in English
+
+    def test_the_core_of_the_skill_stays_under_its_cap(self):
+        for skill in (".claude/skills/spirale", "it/.claude/skills/spirale"):
+            with self.subTest(skill=skill):
+                size = len((ROOT / skill / "SKILL.md").read_bytes())
+                self.assertLessEqual(size, self.CAP, (
+                    f"{skill}/SKILL.md is {size} bytes, over the cap of {self.CAP}: for every rule added, merge or "
+                    "remove one, or turn it into a check of the script. Move a section to a part read on request only "
+                    "if most iterations do not need it: a file opened on request costs a request."))
+
+    def test_every_part_named_by_the_skill_exists(self):
+        import re
+        for skill in (".claude/skills/spirale", "it/.claude/skills/spirale"):
+            folder = ROOT / skill
+            for part in folder.glob("*.md"):
+                for name in set(re.findall(r"`((?:templates/|modelli/)?[a-z-]+\.(?:md|py|yaml))`", part.read_text(encoding="utf-8"))):
+                    with self.subTest(part=str(part.relative_to(ROOT)), name=name):
+                        project = name in ("state.md", "state-archive.md", "journal.md", "parity.md", "reference.md",
+                                           "stato.md", "stato-archivio.md", "diario.md", "parita.md", "riferimento.md")
+                        self.assertTrue(project or (folder / name).is_file() or (folder / "templates" / name).is_file()
+                                        or (folder / "modelli" / name).is_file(), f"{name} is named but is not in {skill}")
 
 
 if __name__ == "__main__":

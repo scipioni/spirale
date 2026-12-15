@@ -45,14 +45,23 @@ model.
   spending cap, ways of working, tests before a commit, what to return. The brief
   then says only the task, and no limit is lost in a hurried brief.
 - **What a delegation costs.** A subagent rereads its whole context at
-  every step: it costs its steps times its context, not the length of its
-  answer. Ask for one script that counts or searches instead of files
-  opened one by one, give the commands you already know, and for a reading
-  set a number of steps after which it reports what it has (where the
-  harness fixes it in the agent's definition, as opencode's `steps`, the
-  tier's agent carries it).
-  `templates/session-cost.py` measures it from the transcripts (requests
-  and tokens per subagent), and the commitment review reports it.
+  every step, and its context grows with every file and output it reads:
+  it costs its steps times its context, not the length of its answer. On
+  the first project a subagent started at 25 thousand tokens and ended at
+  145 thousand at the median; the delegations over 200 steps, about one in
+  four, took 83% of the subagents' tokens. Ask for one script that counts
+  or searches instead of files opened one by one, and give the commands
+  you already know.
+- **A step limit, then a fresh subagent.** Size a delegation to end within
+  about 100 steps: one question, one change, one measurement. A longer
+  task is split before launching. Every delegation has its limit, in the
+  brief or, where the harness fixes it there, in the agent's definition (as
+  opencode's `steps`). Once the limit is reached, the subagent writes in a file what it
+  did, what is left and the commands it uses, and returns the path: the
+  work goes on with a fresh subagent that starts from that note, not by
+  continuing the old one. `templates/session-cost.py` measures the steps
+  from the transcripts (median, the longest, the share of the tokens in
+  the delegations over 200 steps), and the commitment review reports it.
 - **Watching over.** Do not wait hours for a subagent to finish. Its
   commands have a time limit (a test that hangs must fail on its own), and
   you look at what it has written every 15–20 minutes: one that loops, or

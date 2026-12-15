@@ -45,7 +45,8 @@ At the cadence of step 1 of `SKILL.md`, instead of a question:
    on what an earlier run or change had passed, with the days in between
    and whether the bench was the cause; sessions since the previous review,
    with `templates/session-cost.py --from <date>` where the harness keeps
-   transcripts: requests, tokens read, share and average of the subagents).
+   transcripts: requests, tokens read, share and average of the subagents, their
+   steps and the share of the delegations over 200 steps).
    In `state.md` the line
    "Last confirmed commitment review" is updated by the user, or by you when
    they confirm in this session.

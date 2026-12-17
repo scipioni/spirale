@@ -23,7 +23,9 @@ costruire; tre iterazioni di fila senza progressi; una revisione d'impegno dovut
 revisioni aspettano la conferma dell'utente. L'harness traduce l'uscita 3 nel suo modo di fermarsi (progetto.md,
 «Harness»).
 
-Errori (uscita 1): contatore delle iterazioni diverso dalle voci di iterazione del diario; voce «evento» senza
+Errori (uscita 1): un controllo non eseguito (ha sollevato un'eccezione, oppure un file della spirale esiste e non
+si legge, o manca mentre gli altri ci sono): un controllo non eseguito non deve sembrare un controllo passato; riga
+«Iterazioni eseguite: N» assente o contatore delle iterazioni diverso dalle voci di iterazione del diario; voce «evento» senza
 «Tocca:»; [da verificare] senza una voce Q aperta o un rischio accettato vicino; D o Q citata che non esiste;
 D del registro senza copertura riconoscibile; condizione di successo CS-n senza misura né voce che la copra o,
 con il piano delle change, senza una change che la misuri sul prodotto, un rischio accettato o una voce
@@ -44,7 +46,7 @@ non viene prima, change archiviata che dipende da una non archiviata, voce Q ape
 archiviate, voce aperta, in qualunque sezione di stato.md, con il cancello su una change archiviata o
 inesistente, cartella di una change
 presente ma «da fare» nel piano, stato sconosciuto).
-Avvisi: ciò che non si riesce a leggere, change non archiviata con più di cinque voci Q aperte,
+Avvisi: change non archiviata con più di cinque voci Q aperte,
 stato.md con più di 25 KB di testo che si può accorciare (storia, voci chiuse, domande decise, testi di contorno:
 le righe delle voci non chiuse, delle domande non decise e delle change non archiviate non contano; con le due
 sezioni più grandi) o con voci chiuse e domande decise da archiviare, diario.md oltre 30 KB (le voci più
@@ -85,14 +87,20 @@ avvisi: list[str] = []
 info: list[str] = []
 
 
-def leggi(percorso: Path, cosa: str) -> str | None:
+def leggi(percorso: Path, cosa: str, serve: bool = False) -> str | None:
+    """Un file che esiste e non si legge è un errore: i controlli che lo leggono non sono girati, e un controllo
+    non eseguito non deve sembrare un controllo passato. Un file assente è un errore solo se serve (gli altri file
+    della spirale esistono), altrimenti un avviso."""
     try:
         testo = percorso.read_text(encoding="utf-8", errors="replace")
     except FileNotFoundError:
-        avvisi.append(f"{cosa}: {percorso} non trovato")
+        if serve:
+            errori.append(f"{cosa}: {percorso} non trovato: i controlli che lo leggono non sono girati")
+        else:
+            avvisi.append(f"{cosa}: {percorso} non trovato")
         return None
     except OSError as e:
-        avvisi.append(f"{cosa}: {percorso} non leggibile ({e})")
+        errori.append(f"{cosa}: {percorso} non leggibile ({e}): i controlli che lo leggono non sono girati")
         return None
     return re.sub(r"<!--.*?-->", "", testo, flags=re.S)  # i formati nei commenti dei modelli non contano
 
@@ -216,7 +224,7 @@ def controlla_diario(stato: str, diario: str, da: str = "", corrente: str | None
                           f"({lunghe[-1][1]}): una voce è di poche righe che rimandano a ESITO.md o al design archiviato")
     m = re.search(r"Iterazioni eseguite:\s*\**(\d+)", stato)
     if not m:
-        avvisi.append("stato.md: riga «Iterazioni eseguite: N» non trovata")
+        errori.append("stato.md: riga «Iterazioni eseguite: N» non trovata: il contatore delle iterazioni non si controlla")
     titoli = [t for t in diario.splitlines() if t.startswith("## ")]
     iterazioni, eventi, altre = [], 0, []
     for t in titoli:
@@ -951,8 +959,9 @@ def main() -> int:
     radice = Path(a.radice).resolve()
     aff = radice / a.affinamento
 
-    stato = leggi(aff / "stato.md", "stato")
-    spec = leggi(radice / a.specifica, "specifica")
+    trovati = (aff / "stato.md").exists() or (radice / a.specifica).exists()
+    stato = leggi(aff / "stato.md", "stato", trovati)
+    spec = leggi(radice / a.specifica, "specifica", trovati)
     mesi = (sorted(p for p in (aff / "diario").iterdir() if re.fullmatch(r"\d{4}-\d{2}\.md", p.name))
             if (aff / "diario").is_dir() else [])  # solo i file per mese: ogni altro file lì non è diario
     if a.contesto is not None:
@@ -966,7 +975,7 @@ def main() -> int:
                         [(nome(p), grezzo(p)) for p in (aff / "stato.md", aff / "stato-archivio.md", radice / a.specifica)],
                         [(nome(p), grezzo(p)) for p in (*mesi, aff / "diario.md")], aff / "revisioni",
                         grezzo(Path(a.progetto)))
-    corrente = leggi(aff / "diario.md", "diario")
+    corrente = leggi(aff / "diario.md", "diario", stato is not None)
     vecchi = [t for p in mesi if (t := leggi(p, "diario")) is not None]
     diario = "\n".join([*vecchi, corrente]) if corrente is not None else None
     archivio_p = aff / "stato-archivio.md"
@@ -975,8 +984,8 @@ def main() -> int:
     def prova(nome: str, f, *args):
         try:
             return f(*args)
-        except Exception as e:  # tollerante: un formato imprevisto è un avviso, non un'interruzione
-            avvisi.append(f"controllo «{nome}» non eseguito: {type(e).__name__}: {e}")
+        except Exception as e:  # gli altri controlli proseguono, ma un controllo non eseguito non è un controllo passato
+            errori.append(f"controllo «{nome}» non eseguito: {type(e).__name__}: {e}")
             return None
 
     if stato is None and spec is None:

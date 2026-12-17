@@ -75,7 +75,7 @@ Ambiente: <SO, Python, versioni esatte delle dipendenze, immagini dei container>
 ## Verifica indipendente
 
 <obbligatoria per voci con impatto 3, verdetti che rivedono una decisione D
-esistente, esiti che toccano un principio, verdetti «smentita», verdetti che
+esistente o ne fondano una a senso unico, esiti che toccano un principio, verdetti «smentita», verdetti che
 aprono una voce A o spostano una change nel piano; altrimenti «non richiesta»>
 
 - Revisore: <sottoagente, modello; per impatto 3 umano o modello di un'altra famiglia, se `progetto.md` ne indica uno>; ha ricevuto ESITO fino a «Risultati» con la colonna esito vuota, codice, output

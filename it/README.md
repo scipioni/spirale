@@ -259,7 +259,7 @@ Con il primo la skill aggiunge la voce al backlog e la risolve in quell'iterazio
 
 ## Che cosa hanno insegnato i primi progetti
 
-Il metodo è stato usato su due progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.14).
+Il metodo è stato usato su due progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.15).
 
 | Osservato | Correttivo | Versione |
 | --- | --- | --- |

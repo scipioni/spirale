@@ -75,7 +75,7 @@ Environment: <OS, language, exact dependency versions, container images>
 ## Independent check
 
 <mandatory for entries with impact 3, verdicts that revise an existing decision
-D, results that touch a principle, "refuted" verdicts, verdicts that open an
+D or found a one-way one, results that touch a principle, "refuted" verdicts, verdicts that open an
 A entry or move a change in the plan; otherwise "not required">
 
 - Reviewer: <subagent, model; for impact 3 a human or a model from a different family, if `project.md` names one>; received OUTCOME up to "Results" with the result column empty, code, output

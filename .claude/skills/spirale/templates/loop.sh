@@ -6,7 +6,7 @@
 #
 #     sh .claude/skills/spirale/templates/loop.sh [max iterations, default 20]
 #
-# It stops when check.py --context exits with 3 (the files show a reason to stop: its "STOP:" line), when an
+# It stops when check.py --context exits with 3 (the files show a reason to stop: its "STOP:" line) or fails, when an
 # iteration ends its answer with a line "STOP: <reason>" (a reason only the agent can judge), when an iteration
 # fails, or after the maximum. Environment: SPIRALE_AGENT, claude (default, runs claude -p) or opencode (runs
 # opencode run); CHECK_ARGS, the options of check.py for this project (project.md, "Check script"); CLAUDE_ARGS
@@ -29,6 +29,12 @@ while [ "$n" -lt "$max" ]; do
     grep '^STOP:' "$log"
     rm -f "$log"
     exit 0
+  fi
+  if [ "$code" -ne 0 ]; then
+    cat "$log"
+    echo "the check script failed (exit $code): loop stopped, no iteration starts on files it could not read"
+    rm -f "$log"
+    exit 1
   fi
   # shellcheck disable=SC2086
   {

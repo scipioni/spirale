@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.14, 2026-12-15.
+Metodo versione 1.15, 2026-12-17.
 
 Ogni invocazione esegue **una sola iterazione** completa di una spirale
 guidata dal rischio: si affronta la questione più rischiosa, la si risolve
@@ -308,7 +308,8 @@ caricali se li carica a richiesta. Decidi con `criteri.md`.
 - **Riproducibile**: versioni fissate ed esatte annotate nell'esito, dati
   sintetici generati con seme fisso, un comando unico per rieseguire
   (`run.sh` o la riga indicata in `ESITO.md`). Strumenti e ambiente sono in
-  `progetto.md`.
+  `progetto.md`. Un pacchetto che non si installa non si sostituisce con un
+  nome simile (`criteri.md`).
 - **Tempo limitato**: al massimo 3 approcci diversi. Se nessuno funziona il
   verdetto è `non concluso` con il motivo: è un risultato valido.
 - **Servizi esterni** in container definiti nella cartella del prototipo. A
@@ -339,7 +340,7 @@ stesso agente: sui verdetti che pesano serve una seconda lettura. È
 obbligatoria quando vale una di queste, facoltativa negli altri casi:
 
 - la voce ha `Imp.` = 3;
-- il verdetto rivede una decisione D esistente, o tocca un principio;
+- il verdetto rivede una decisione D o ne fonda una a senso unico (`criteri.md`), o tocca un principio;
 - il verdetto è `smentita`;
 - il verdetto apre una voce di priorità A o sposta una change nel piano.
 

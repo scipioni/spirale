@@ -11,6 +11,14 @@ top "Updated on YYYY-MM-DD" with the list of what changed.
 
 - <one line per change that matters, with P-NNN and D<n>>
 
+## One-way decisions to confirm
+
+Decisions marked `[one-way: …]` since the previous review (`criteria.md`):
+the user confirms them with this review. "None" if there are none.
+
+| D | Decision | What undoing it costs | Evidence |
+|---|---|---|---|
+
 ## Main risks
 
 The top 5 open entries by risk exposure.

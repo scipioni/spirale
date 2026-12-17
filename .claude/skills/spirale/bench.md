@@ -75,3 +75,7 @@ per variant is not enough.
   fixed.
 - A fix is credited only if the trace shows it fired in the improved runs;
   an improvement within the spread is not an improvement.
+
+**What did not run.** A case that did not run (a timeout, a quota, a crash
+of the harness) stays in the count as failed, or the run is repeated:
+dropping it measures a smaller bench than the one declared.

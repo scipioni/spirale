@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.14, 2026-12-15.
+Method version 1.15, 2026-12-17.
 
 One invocation runs **one complete iteration** of a risk-driven spiral: take
 the riskiest open question, settle it with evidence, update the
@@ -302,7 +302,8 @@ if it loads them on request. Decide with `criteria.md`.
 - **Reproducible**: exact pinned versions noted in the outcome, synthetic
   data generated with a fixed seed, a single command to rerun (`run.sh` or
   the line given in `OUTCOME.md`). Tools and environment are in
-  `project.md`.
+  `project.md`. A package that does not install is not swapped for a
+  similar name (`criteria.md`).
 - **Time-boxed**: at most 3 different approaches. If none works the verdict
   is `inconclusive` with the reason: that is a valid result.
 - **External services** in containers defined in the prototype folder.
@@ -333,7 +334,7 @@ and judges it: verdicts that matter need a second reading. It is mandatory
 when any of these holds, optional otherwise:
 
 - the entry has `Imp.` = 3;
-- the verdict revises an existing decision D, or touches a principle;
+- the verdict revises a decision D or founds a one-way one (`criteria.md`), or touches a principle;
 - the verdict is `refuted`;
 - the verdict opens an entry of priority A or moves a change in the plan.
 

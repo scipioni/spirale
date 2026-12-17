@@ -38,7 +38,9 @@ Alla cadenza del passo 1 di `SKILL.md`, al posto di una questione:
 4. **Traguardi**: rivaluta LCO e i criteri LCA; ogni criterio non soddisfatto
    ha una voce o una domanda U.
 5. **Revisione d'impegno**: scrivi `revisioni/R<NN>.md` (modello in
-   `modelli/revisione.md`), una pagina per l'utente, con le misure (righe e
+   `modelli/revisione.md`), una pagina per l'utente, con le decisioni a
+   senso unico prese dalla precedente (`criteri.md`), da confermare, e con
+   le misure (righe e
    byte della specifica e di `stato.md` rispetto alla revisione precedente,
    byte di `diario.md`;
    verifiche indipendenti: quante concordi, quante con difetti di conteggio,

@@ -80,3 +80,7 @@ sola esecuzione per variante non basta.
 - Una correzione è attribuibile solo se la traccia mostra che è scattata
   nelle esecuzioni migliorate; un miglioramento dentro la forbice non è un
   miglioramento.
+
+**Ciò che non è girato.** Un caso che non è girato (un timeout, una quota,
+un crollo dell'harness) resta nel conto come fallito, oppure la prova si
+ripete: toglierlo misura un banco più piccolo di quello dichiarato.

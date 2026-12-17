@@ -7,6 +7,7 @@ script. Standard library only:
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -15,13 +16,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+ACCEPTED_EN = ("## Accepted risks\n\n| Risk | Touches | Accepted |\n|---|---|---|\n"
+               "| Bench smaller than the one of the success condition (U2) | LCA 4 | 2026-12-01 |\n")
+ACCEPTED_IT = ("## Rischi accettati\n\n| Rischio | Tocca | Accettato |\n|---|---|---|\n"
+               "| Banco più piccolo di quello della condizione di successo (U2) | LCA 4 | 2026-12-01 |\n")
+ARCHIVE_EN = ("# Archive of the state\n\n| # | Question | Type | P | I | RE | Pri. | Depends on | Status | Outcome |\n"
+              "|---|---|---|---|---|---|---|---|---|---|\n")
+ARCHIVE_IT = ("# Archivio dello stato\n\n| # | Questione | Tipo | P | I | RE | Pri. | Dipende da | Stato | Esito |\n"
+              "|---|---|---|---|---|---|---|---|---|---|\n")
+
 EN = dict(
     script=".claude/skills/spirale/templates/check.py", root="--root", project="--project",
     labels=("ERROR", "WARNING"), clean="0 errors, 0 warnings",
     paths=dict(spec="docs/architecture.md", state="docs/spirale/state.md", journal="docs/spirale/journal.md",
                review="docs/spirale/reviews/R01.md", outcome="prototypes/001-one-process/OUTCOME.md",
                project="project.md", seeds="docs/spirale/seeds.md", month="docs/spirale/journal/2026-12.md",
-               note="docs/spirale/journal/README.md"),
+               note="docs/spirale/journal/README.md", archive="docs/spirale/state-archive.md",
+               review2="docs/spirale/reviews/R02.md", review3="docs/spirale/reviews/R03.md",
+               change_open="openspec/changes/export/proposal.md", change_other="openspec/changes/other/proposal.md",
+               tasks="openspec/changes/archive/2026-12-02-core/tasks.md"),
     tool=(".claude/skills/spirale/templates/archive-journal.py", "--spirale", "docs/spirale", "--keep", "--dry-run", "--context"),
     words=dict(iteration="iteration", entries="open entries: 2", last="last journal entries"),
     files=dict(
@@ -232,6 +245,42 @@ p95 0.4 s
         ("backlog with the columns Prob. and Imp. and three-letter types", [("state", "| Type | P | I | RE |", "| Type | Prob. | Imp. | RE |"), ("state", "| prototype | 2 |", "| pro | 2 |"),
                                                                             ("state", "| research | 1 |", "| res+pro | 1 |")], "OK", ""),
         ("backlog with the earlier columns P and I and one-letter types", [("state", "| prototype | 2 |", "| P | 2 |"), ("state", "| research | 1 |", "| R+P | 1 |")], "OK", ""),
+        # every message of the script has a case that makes it appear: the ratchet at the end of the file counts them
+        ("specification missing while the state exists", [], "E", "not found: the checks that read it did not run", ["--spec", "docs/none.md"]),
+        ("a spiral file that cannot be read", [], "E", "not readable", ["--spec", "docs"]),
+        ("no spiral file", [], "E", "no spiral file", ["--spirale", "none", "--spec", "none.md"]),
+        ("no iteration counter", [("state", "- Iterations run: 2\n", "")], "E", 'line "Iterations run: N" not found'),
+        ("an iteration with two entries", [("state", "Iterations run: 2", "Iterations run: 3"),
+                                           ("journal", "## 2026-12-02 · event", "## 2026-12-01 · iteration 2 · P-001 rerun\n- Type / verdict: prototype / confirmed\n\n## 2026-12-02 · event")],
+         "W", "iterations with more than one entry: 2"),
+        ("an iteration without an entry", [("journal", "· iteration 2 ·", "· iteration 3 ·")], "W", "iterations without an entry: 2"),
+        ("coherence review due by the iterations", [("state", "after iteration 5", "after iteration 1")], "W", "due at iteration 1"),
+        ("two commitment reviews pending", [("review2", "", "# R02\n"), ("review3", "", "# R03\n")], "W", "more than one pending commitment review: R02, R03"),
+        ("no section of accepted risks in an old state", [("state", "yes, with an accepted risk (U2)", "yes"), ("state", ACCEPTED_EN, "")], "W", '"Accepted risks" section missing'),
+        ("over thirty closed entries", [("state", "| Q2 | Is one SQLite", "".join(f"| Q{n} | Old question | research | 1 | 1 | 1 | C | — | closed | note |\n" for n in range(10, 40)) + "| Q2 | Is one SQLite")],
+         "W", "31 closed entries still in the file"),
+        ("over ten decided questions", [("state", "| U2 | Accept", "".join(f"| U{n} | Question {n}? | yes | decided 2026-12-01 |\n" for n in range(10, 20)) + "| U2 | Accept")],
+         "W", "12 decided U questions"),
+        ("an entry both in the state and in the archive", [("archive", "", ARCHIVE_EN + "| Q1 | Does one process hold the load? | prototype | 2 | 3 | 6 | A | — | closed | confirmed, P-001 |\n")],
+         "W", "entries both in state.md and in state-archive.md: Q1"),
+        ("an open entry in the archive", [("archive", "", ARCHIVE_EN + "| Q9 | Old question | research | 1 | 1 | 1 | C | — | open | |\n")], "W", "state-archive.md contains entries not closed: Q9"),
+        ("an entry status not recognized", [("state", "| B | — | open |", "| B | — | someday |")], "W", "entry status not recognized: Q3"),
+        ("prototypes folder not found", [], "W", "prototypes: ", ["--prototypes", "none"]),
+        ("validation seed used by an earlier run", [("project", "| 2 | validation | P-001 |", "| 2 | validation | P-000 |\n| 2 | validation | P-001 |")], "E", "validation seed 2 was already used by P-000"),
+        ("unreadable plan row", [("state", "| 2 | `export`", "| 3 |\n| 2 | `export`")], "W", "plan: unreadable row"),
+        ("a change covers a decision not in the log", [("state", "D2, Q2, Q3, CS1", "D2, D9, Q2, Q3, CS1")], "E", "D9 is not in the decision log"),
+        ("a change covers an entry not in the backlog", [("state", "D2, Q2, Q3, CS1", "D2, Q2, Q3, Q9, CS1")], "E", "Q9 is not in the backlog"),
+        ("an archived change depends on one not archived", [("state", "| D1 | — | archived", "| D1 | — | to do"), ("state", "CS1 | 1 | to do", "CS1 | 1 | archived")],
+         "E", "archived, but change 1 it depends on is to do"),
+        ("a change with over five open entries", [("state", "| Q2 | Is one SQLite", "".join(f"| Q{n} | Question {n} | research | 1 | 1 | 1 | C | — | open | |\n" for n in range(4, 8)) + "| Q2 | Is one SQLite"),
+                                                  ("state", "D2, Q2, Q3, CS1", "D2, Q2, Q3, Q4, Q5, Q6, Q7, CS1")], "W", "6 open Q entries"),
+        ("a change folder of a change to do", [("change_open", "", "# Proposal\n")], "E", 'the change folder exists but the plan says "to do"'),
+        ("a change in progress without its folder", [("change_other", "", "# Proposal\n"), ("state", "CS1 | 1 | to do", "CS1 | 1 | in progress")],
+         "W", '"in progress" in the plan, but the change folder is missing'),
+        ("an archived change with open tasks", [("tasks", "", "- [x] done\n- [ ] left\n")], "W", "1 tasks without their completion mark"),
+        ("no decision log in the specification", [("spec", "| D1 | Single process | prototype P-001 |\n| D2 | JSON export | user decision U1 |\n", ""),
+                                                  ("state", "| 1 | `core` | D1 | — | archived |\n| 2 | `export` | D2, Q2, Q3, CS1 | 1 | to do |\n", "")],
+         "W", 'decision log (rows "| D<n> |") not found'),
     ])
 
 IT = dict(
@@ -240,7 +289,10 @@ IT = dict(
     paths=dict(spec="docs/architettura.md", state="docs/affinamento/stato.md", journal="docs/affinamento/diario.md",
                review="docs/affinamento/revisioni/R01.md", outcome="prototipi/001-un-processo/ESITO.md",
                project="progetto.md", seeds="docs/affinamento/semi.md", month="docs/affinamento/diario/2026-12.md",
-               note="docs/affinamento/diario/README.md"),
+               note="docs/affinamento/diario/README.md", archive="docs/affinamento/stato-archivio.md",
+               review2="docs/affinamento/revisioni/R02.md", review3="docs/affinamento/revisioni/R03.md",
+               change_open="openspec/changes/esporta/proposal.md", change_other="openspec/changes/altra/proposal.md",
+               tasks="openspec/changes/archive/2026-12-02-nucleo/tasks.md"),
     tool=("it/.claude/skills/spirale/modelli/archivia-diario.py", "--affinamento", "docs/affinamento", "--tieni", "--prova", "--contesto"),
     words=dict(iteration="iterazione", entries="voci aperte: 2", last="ultime voci del diario"),
     files=dict(
@@ -451,6 +503,42 @@ p95 0,4 s
         ("backlog con le colonne Prob. e Imp. e i tipi di tre lettere", [("state", "| Tipo | P | I | RE |", "| Tipo | Prob. | Imp. | RE |"), ("state", "| prototipo | 2 |", "| pro | 2 |"),
                                                                          ("state", "| ricerca | 1 |", "| ric+pro | 1 |")], "OK", ""),
         ("backlog con le colonne precedenti P e I e i tipi di una lettera", [("state", "| prototipo | 2 |", "| P | 2 |"), ("state", "| ricerca | 1 |", "| R+P | 1 |")], "OK", ""),
+        # ogni messaggio dello script ha un caso che lo fa comparire: il cricchetto in fondo al file li conta
+        ("specifica assente mentre lo stato esiste", [], "E", "non trovato: i controlli che lo leggono non sono girati", ["--specifica", "docs/nessuna.md"]),
+        ("un file della spirale che non si legge", [], "E", "non leggibile", ["--specifica", "docs"]),
+        ("nessun file della spirale", [], "E", "nessun file della spirale", ["--affinamento", "nessuna", "--specifica", "nessuna.md"]),
+        ("nessun contatore delle iterazioni", [("state", "- Iterazioni eseguite: 2\n", "")], "E", "riga «Iterazioni eseguite: N» non trovata"),
+        ("un'iterazione con due voci", [("state", "Iterazioni eseguite: 2", "Iterazioni eseguite: 3"),
+                                       ("journal", "## 2026-12-02 · evento", "## 2026-12-01 · iterazione 2 · P-001 ripetuta\n- Tipo / verdetto: prototipo / confermata\n\n## 2026-12-02 · evento")],
+         "W", "iterazioni con più voci: 2"),
+        ("un'iterazione senza voce", [("journal", "· iterazione 2 ·", "· iterazione 3 ·")], "W", "iterazioni senza voce: 2"),
+        ("revisione di coerenza dovuta per le iterazioni", [("state", "dopo l'iterazione 5", "dopo l'iterazione 1")], "W", "prevista all'iterazione 1"),
+        ("due revisioni d'impegno in attesa", [("review2", "", "# R02\n"), ("review3", "", "# R03\n")], "W", "più revisioni d'impegno in attesa: R02, R03"),
+        ("nessuna sezione dei rischi accettati in uno stato vecchio", [("state", "sì, con un rischio accettato (U2)", "sì"), ("state", ACCEPTED_IT, "")], "W", "sezione «Rischi accettati» assente"),
+        ("oltre trenta voci chiuse", [("state", "| Q2 | Basta un file", "".join(f"| Q{n} | Questione vecchia | ricerca | 1 | 1 | 1 | C | — | chiusa | nota |\n" for n in range(10, 40)) + "| Q2 | Basta un file")],
+         "W", "31 voci chiuse ancora nel file"),
+        ("oltre dieci domande decise", [("state", "| U2 | Accettare", "".join(f"| U{n} | Domanda {n}? | sì | decisa 2026-12-01 |\n" for n in range(10, 20)) + "| U2 | Accettare")],
+         "W", "12 domande U decise"),
+        ("una voce sia nello stato sia nell'archivio", [("archive", "", ARCHIVE_IT + "| Q1 | Un processo regge il carico? | prototipo | 2 | 3 | 6 | A | — | chiusa | confermata, P-001 |\n")],
+         "W", "voci sia in stato.md sia in stato-archivio.md: Q1"),
+        ("una voce aperta nell'archivio", [("archive", "", ARCHIVE_IT + "| Q9 | Questione vecchia | ricerca | 1 | 1 | 1 | C | — | aperta | |\n")], "W", "stato-archivio.md contiene voci non chiuse: Q9"),
+        ("uno stato della voce non riconosciuto", [("state", "| B | — | aperta |", "| B | — | un giorno |")], "W", "stato della voce non riconosciuto: Q3"),
+        ("cartella dei prototipi non trovata", [], "W", "prototipi: ", ["--prototipi", "nessuna"]),
+        ("seme di verifica usato da una prova precedente", [("project", "| 2 | verifica | P-001 |", "| 2 | verifica | P-000 |\n| 2 | verifica | P-001 |")], "E", "il seme di verifica 2 era già usato da P-000"),
+        ("riga del piano non leggibile", [("state", "| 2 | `esporta`", "| 3 |\n| 2 | `esporta`")], "W", "piano: riga non leggibile"),
+        ("una change copre una decisione fuori registro", [("state", "D2, Q2, Q3, CS1", "D2, D9, Q2, Q3, CS1")], "E", "D9 non è nel registro delle decisioni"),
+        ("una change copre una voce fuori backlog", [("state", "D2, Q2, Q3, CS1", "D2, Q2, Q3, Q9, CS1")], "E", "Q9 non è nel backlog"),
+        ("una change archiviata dipende da una non archiviata", [("state", "| D1 | — | archiviata", "| D1 | — | da fare"), ("state", "CS1 | 1 | da fare", "CS1 | 1 | archiviata")],
+         "E", "archiviata, ma la change 1 da cui dipende è da fare"),
+        ("una change con più di cinque voci aperte", [("state", "| Q2 | Basta un file", "".join(f"| Q{n} | Questione {n} | ricerca | 1 | 1 | 1 | C | — | aperta | |\n" for n in range(4, 8)) + "| Q2 | Basta un file"),
+                                                       ("state", "D2, Q2, Q3, CS1", "D2, Q2, Q3, Q4, Q5, Q6, Q7, CS1")], "W", "6 voci Q aperte"),
+        ("la cartella di una change da fare", [("change_open", "", "# Proposta\n")], "E", "la cartella della change esiste ma nel piano è «da fare»"),
+        ("una change in corso senza la sua cartella", [("change_other", "", "# Proposta\n"), ("state", "CS1 | 1 | da fare", "CS1 | 1 | in corso")],
+         "W", "«in corso» nel piano, ma la cartella della change manca"),
+        ("una change archiviata con task aperti", [("tasks", "", "- [x] fatto\n- [ ] rimasto\n")], "W", "1 task senza segno di completamento"),
+        ("nessun registro delle decisioni nella specifica", [("spec", "| D1 | Un solo processo | prototipo P-001 |\n| D2 | Esportazione in JSON | decisione dell'utente U1 |\n", ""),
+                                                             ("state", "| 1 | `nucleo` | D1 | — | archiviata |\n| 2 | `esporta` | D2, Q2, Q3, CS1 | 1 | da fare |\n", "")],
+         "W", "registro delle decisioni (righe «| D<n> |») non trovato"),
     ])
 
 
@@ -474,10 +562,22 @@ def run(lang: dict, edits=(), extra=()) -> tuple[int, str]:
         r = subprocess.run([sys.executable, str(ROOT / lang["script"]), lang["root"], tmp,
                             lang["project"], str(Path(tmp) / lang["paths"]["project"]), *extra],
                            capture_output=True, text=True)
+    OUTPUTS.setdefault(lang["script"], []).append(r.stdout)
     return r.returncode, r.stdout + r.stderr
 
 
-class Check(unittest.TestCase):
+OUTPUTS: dict[str, list[str]] = {}  # what the check scripts printed, for the ratchet at the end of the file
+RAN: set[str] = set()
+
+
+class Recorded(unittest.TestCase):
+    """The ratchet runs only when every test of the file ran: a selection would leave messages unseen."""
+
+    def setUp(self):
+        RAN.add(self.id())
+
+
+class Check(Recorded):
     def test_the_minimal_project_passes(self):
         for lang in (EN, IT):
             with self.subTest(script=lang["script"]):
@@ -520,12 +620,29 @@ class Check(unittest.TestCase):
             self.assertEqual(code, 1, out)
             self.assertIn(new, out)
 
+    def test_a_check_that_raises_is_an_error(self):
+        """A check that fails on a format nobody foresaw is not a check passed: the others go on, the exit is 1."""
+        program = ("import runpy, sys\n"
+                   "main = runpy.run_path(sys.argv[1])['main']\n"
+                   "def boom(*args): raise ValueError('a format nobody foresaw')\n"
+                   "main.__globals__[sys.argv[2]] = boom\n"
+                   "sys.argv = [sys.argv[1], *sys.argv[3:]]\n"
+                   "sys.exit(main())\n")
+        for lang, function, fragment in ((EN, "check_journal", 'check "journal" not run'),
+                                         (IT, "controlla_diario", "controllo «diario» non eseguito")):
+            with self.subTest(script=lang["script"]), tempfile.TemporaryDirectory() as tmp:
+                build(lang, tmp)
+                r = subprocess.run([sys.executable, "-c", program, str(ROOT / lang["script"]), function, lang["root"], tmp,
+                                    lang["project"], str(Path(tmp) / lang["paths"]["project"])], capture_output=True, text=True)
+                OUTPUTS.setdefault(lang["script"], []).append(r.stdout)
+                self.expect(lang, "E", fragment, r.returncode, r.stdout + r.stderr)
+
     def test_the_two_languages_have_the_same_cases(self):
         self.assertEqual(len(EN["cases"]), len(IT["cases"]))
         self.assertEqual([(len(e), k) for _, e, k, *_ in EN["cases"]], [(len(e), k) for _, e, k, *_ in IT["cases"]])
 
 
-class Journal(unittest.TestCase):
+class Journal(Recorded):
     """The tool that moves the older entries to the month files, and the check script on what it leaves."""
 
     def call(self, lang: dict, tmp: str, *args: str) -> tuple[int, str]:
@@ -537,6 +654,7 @@ class Journal(unittest.TestCase):
     def check(self, lang: dict, tmp: str, *args: str) -> tuple[int, str]:
         r = subprocess.run([sys.executable, str(ROOT / lang["script"]), lang["root"], tmp,
                             lang["project"], str(Path(tmp) / lang["paths"]["project"]), *args], capture_output=True, text=True)
+        OUTPUTS.setdefault(lang["script"], []).append(r.stdout)
         return r.returncode, r.stdout + r.stderr
 
     def test_entries_move_unchanged_and_are_still_counted(self):
@@ -827,7 +945,7 @@ class Journal(unittest.TestCase):
                 self.assertIn(words[3], r.stdout)
 
 
-class Loop(unittest.TestCase):
+class Loop(Recorded):
     """The outer loop, with a fake check script and a fake agent on the PATH: no model is called."""
 
     SCRIPTS = ((".claude/skills/spirale/templates/loop.sh", "templates/check.py"),
@@ -854,6 +972,7 @@ class Loop(unittest.TestCase):
             for agent in ("claude", "opencode"):
                 with self.subTest(script=script, agent=agent):
                     self.assertEqual(self.loop(script, check, agent, 3, "exit 0")[::2], (0, 0))  # the files stop it: no session
+                    self.assertEqual(self.loop(script, check, agent, 1, "exit 0")[::2], (1, 0))  # the check failed: no session
                     code, out, calls = self.loop(script, check, agent, 0, "echo 'STOP: a question for the user'")
                     self.assertEqual((code, calls), (0, 1), out)
                     code, out, calls = self.loop(script, check, agent, 0, "exit 7")
@@ -866,7 +985,7 @@ class Loop(unittest.TestCase):
             self.assertEqual(self.loop(script, check, "other", 0, "exit 0")[::2], (2, 0))
 
 
-class Skill(unittest.TestCase):
+class Skill(Recorded):
     """What is read at every start has a cap: a file that only grows is paid at every iteration."""
 
     CAP = 25_000  # bytes of SKILL.md; 1.11 was 26.2 KB in English
@@ -891,6 +1010,52 @@ class Skill(unittest.TestCase):
                                            "stato.md", "stato-archivio.md", "diario.md", "parita.md", "riferimento.md")
                         self.assertTrue(project or (folder / name).is_file() or (folder / "templates" / name).is_file()
                                         or (folder / "modelli" / name).is_file(), f"{name} is named but is not in {skill}")
+
+
+def pattern(node) -> str:
+    """A message of the script as a pattern: the literal parts as they are, every interpolated value as anything."""
+    import ast
+    if isinstance(node, ast.Constant):
+        return re.escape(str(node.value))
+    if isinstance(node, ast.JoinedStr):
+        return "".join(pattern(v) if isinstance(v, ast.Constant) else ".*?" for v in node.values)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return pattern(node.left) + pattern(node.right)
+    return ".*?"
+
+
+def messages(script: Path) -> list[tuple[str, int, str]]:
+    """Every error and warning the script can print: kind, line, pattern."""
+    import ast
+    out = []
+    for node in ast.walk(ast.parse(script.read_text(encoding="utf-8"))):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "append"
+                and isinstance(node.func.value, ast.Name) and node.func.value.id in ("errors", "warnings", "errori", "avvisi")):
+            out.append(("E" if node.func.value.id in ("errors", "errori") else "W", node.lineno, pattern(node.args[0])))
+    return out
+
+
+def tearDownModule():
+    """The ratchet: every error and warning of the check script appears in the output of at least one test, so a
+    check that cannot fire, or that nobody ever saw fire, does not pass for a guarantee. It runs after the whole
+    file, and only if every test ran."""
+    def tests(suite):
+        for t in suite:
+            yield from tests(t) if isinstance(t, unittest.TestSuite) else [t]
+    every = {t.id() for t in tests(unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__]))}
+    if not every <= RAN:
+        return
+    unseen = []
+    for lang in (EN, IT):
+        lines = [line for out in OUTPUTS.get(lang["script"], []) for line in out.splitlines()]
+        for kind, lineno, pat in messages(ROOT / lang["script"]):
+            label = lang["labels"][0 if kind == "E" else 1]
+            seen = re.compile(re.escape(label) + ": " + pat, re.S)
+            if not any(seen.fullmatch(line) for line in lines):
+                unseen.append(f"{lang['script']}:{lineno}")
+    if unseen:
+        raise AssertionError("messages of the check script that no test makes appear (add a case that makes each "
+                             "one fire, in both languages): " + ", ".join(unseen))
 
 
 if __name__ == "__main__":

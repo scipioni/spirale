@@ -22,7 +22,9 @@ criteria 1-4 met and LCA not confirmed; no entry open or in progress and no chan
 iterations in a row without progress; a commitment review due while the "LCA proposal" or two reviews wait for
 the user's confirmation. The harness turns exit 3 into its way of stopping (project.md, "Harness").
 
-Errors (exit 1): iteration counter different from the iteration entries of the journal; "event" entry without
+Errors (exit 1): a check that did not run (it raised, or a spiral file exists and cannot be read, or is missing
+while the other ones exist): a check not run must not read as one passed; line "Iterations run: N" missing or
+iteration counter different from the iteration entries of the journal; "event" entry without
 "Touches:"; [to verify] without an open Q entry or an accepted risk nearby; cited D or Q that does not exist;
 D in the decision log with no recognizable backing; success condition CS-n without a measure nor an entry
 covering it or, with the change plan, without a change that measures it on the product, an accepted risk or a
@@ -42,7 +44,7 @@ last one); incoherent change plan (D neither covered nor deferred, D or Q that d
 change that does not come earlier, archived change that depends on one not archived, open Q entry assigned
 only to archived changes, open entry, in any section of state.md, whose gate is an archived or unknown change, folder of a change present
 but "to do" in the plan, unknown status).
-Warnings: what cannot be read, a change not yet archived with more than five open Q entries, state.md with more than 25 KB of
+Warnings: a change not yet archived with more than five open Q entries, state.md with more than 25 KB of
 text that can be shortened (history, closed entries, decided questions, surrounding text: the rows of entries not
 closed, of questions not decided and of changes not archived do not count; with its two largest sections) or with
 closed entries and decided questions to archive, journal.md over 30 KB (the older entries go to journal/ with
@@ -84,14 +86,20 @@ warnings: list[str] = []
 info: list[str] = []
 
 
-def read(path: Path, what: str) -> str | None:
+def read(path: Path, what: str, needed: bool = False) -> str | None:
+    """A file that exists and cannot be read is an error: the checks that read it did not run, and a check that
+    did not run must not read as one passed. A missing file is an error only when needed (the other spiral files
+    exist), a warning otherwise."""
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except FileNotFoundError:
-        warnings.append(f"{what}: {path} not found")
+        if needed:
+            errors.append(f"{what}: {path} not found: the checks that read it did not run")
+        else:
+            warnings.append(f"{what}: {path} not found")
         return None
     except OSError as e:
-        warnings.append(f"{what}: {path} not readable ({e})")
+        errors.append(f"{what}: {path} not readable ({e}): the checks that read it did not run")
         return None
     return re.sub(r"<!--.*?-->", "", text, flags=re.S)  # the formats in the templates' comments do not count
 
@@ -215,7 +223,7 @@ def check_journal(state: str, journal: str, start: str = "", current: str | None
                             f"({long[-1][1]}): an entry is a few lines that point to OUTCOME.md or to the archived design")
     m = re.search(r"Iterations run:\s*\**(\d+)", state)
     if not m:
-        warnings.append('state.md: line "Iterations run: N" not found')
+        errors.append('state.md: line "Iterations run: N" not found: the iteration counter is not checked')
     headings = [t for t in journal.splitlines() if t.startswith("## ")]
     iterations, events, other = [], 0, []
     for t in headings:
@@ -946,8 +954,9 @@ def main() -> int:
     root = Path(a.root).resolve()
     spir = root / a.spirale
 
-    state = read(spir / "state.md", "state")
-    spec = read(root / a.spec, "specification")
+    found = (spir / "state.md").exists() or (root / a.spec).exists()
+    state = read(spir / "state.md", "state", found)
+    spec = read(root / a.spec, "specification", found)
     months = (sorted(p for p in (spir / "journal").iterdir() if re.fullmatch(r"\d{4}-\d{2}\.md", p.name))
               if (spir / "journal").is_dir() else [])  # only the month files: any other file there is not journal
     if a.context is not None:
@@ -961,7 +970,7 @@ def main() -> int:
                        [(name(p), raw(p)) for p in (spir / "state.md", spir / "state-archive.md", root / a.spec)],
                        [(name(p), raw(p)) for p in (*months, spir / "journal.md")], spir / "reviews",
                        raw(Path(a.project)))
-    current = read(spir / "journal.md", "journal")
+    current = read(spir / "journal.md", "journal", state is not None)
     older = [t for p in months if (t := read(p, "journal")) is not None]
     journal = "\n".join([*older, current]) if current is not None else None
     archive_p = spir / "state-archive.md"
@@ -970,8 +979,8 @@ def main() -> int:
     def attempt(name: str, f, *args):
         try:
             return f(*args)
-        except Exception as e:  # tolerant: an unexpected format is a warning, not an interruption
-            warnings.append(f'check "{name}" not run: {type(e).__name__}: {e}')
+        except Exception as e:  # the other checks go on, but a check that did not run is not one passed
+            errors.append(f'check "{name}" not run: {type(e).__name__}: {e}')
             return None
 
     if state is None and spec is None:

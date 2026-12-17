@@ -36,7 +36,9 @@ At the cadence of step 1 of `SKILL.md`, instead of a question:
 4. **Milestones**: reassess LCO and the LCA criteria; every unmet criterion
    has an entry or a U question.
 5. **Commitment review**: write `reviews/R<NN>.md` (template in
-   `templates/review.md`), one page for the user, with the measures (lines
+   `templates/review.md`), one page for the user, with the one-way
+   decisions taken since the previous one (`criteria.md`), to confirm, and
+   with the measures (lines
    and bytes of the specification and of `state.md` against the previous
    review, bytes of `journal.md`; independent checks: how many in agreement, how many with
    counting flaws, how many with scope limits; criterion reviews: how many

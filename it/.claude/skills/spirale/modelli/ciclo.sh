@@ -7,7 +7,7 @@
 #     sh .claude/skills/spirale/modelli/ciclo.sh [numero massimo di iterazioni, predefinito 20]
 #
 # Si ferma quando controlla.py --contesto esce con 3 (i file mostrano un motivo per fermarsi: la sua riga
-# «STOP:»), quando un'iterazione chiude la risposta con una riga «STOP: <motivo>» (un motivo che solo l'agente
+# «STOP:») o fallisce, quando un'iterazione chiude la risposta con una riga «STOP: <motivo>» (un motivo che solo l'agente
 # può giudicare), quando un'iterazione fallisce, o dopo il massimo. Ambiente: SPIRALE_AGENT, claude (predefinito,
 # esegue claude -p) oppure opencode (esegue opencode run); CHECK_ARGS, le opzioni di controlla.py per questo
 # progetto (progetto.md, «Script di controllo»); CLAUDE_ARGS oppure OPENCODE_ARGS, le opzioni dell'agente
@@ -29,6 +29,12 @@ while [ "$n" -lt "$massimo" ]; do
     grep '^STOP:' "$registro"
     rm -f "$registro"
     exit 0
+  fi
+  if [ "$codice" -ne 0 ]; then
+    cat "$registro"
+    echo "lo script di controllo è fallito (uscita $codice): ciclo fermato, nessuna iterazione parte su file che non ha letto"
+    rm -f "$registro"
+    exit 1
   fi
   # shellcheck disable=SC2086
   {

@@ -9,8 +9,8 @@ sys.dont_write_bytecode = True
 import a3
 
 # Bump these when the content of the schemas changes: A4 and A3 share them.
-VERSION = "1.14"
-DATE = (2026, 12, 15)
+VERSION = "1.15"
+DATE = (2026, 12, 17)
 MONTHS = {"en": "January February March April May June July August September October November December".split(),
           "it": "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()}
 

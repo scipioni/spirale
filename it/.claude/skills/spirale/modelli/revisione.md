@@ -12,6 +12,15 @@ cambiato.
 
 - <una riga per cambiamento che conta, con P-NNN e D<n>>
 
+## Decisioni a senso unico da confermare
+
+Decisioni marcate `[senso unico: …]` dalla revisione precedente
+(`criteri.md`): l'utente le conferma con questa revisione. «Nessuna» se non
+ce ne sono.
+
+| D | Decisione | Che cosa costa tornare indietro | Evidenza |
+|---|---|---|---|
+
 ## Rischi principali
 
 Le prime 5 voci aperte per esposizione al rischio.

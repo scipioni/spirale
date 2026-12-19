@@ -40,7 +40,7 @@ dichiara «Stato: in corso» (criterio scritto, esecuzione non conclusa: esiti, 
 dei semi si controllano alla chiusura) ma ha già un esito di un punto o un verdetto, o con il seme nel registro
 con un uso diverso da «verifica (in corso)»; ESITO.md concluso con il seme ancora «verifica (in corso)»; rischio accettato senza data o citato senza la sezione «Rischi
 accettati»; voce Q chiusa come rischio accettato ma assente da quella sezione; contatore delle change
-archiviate diverso dal diario, oppure revisione di coerenza scaduta (più di tre change archiviate dall'ultima);
+archiviate diverso dal diario, oppure revisione di coerenza scaduta (più di cinque change archiviate dall'ultima);
 piano delle change incoerente (D non coperta né rinviata, D o Q inesistente, dipendenza verso una change che
 non viene prima, change archiviata che dipende da una non archiviata, voce Q aperta assegnata solo a change
 archiviate, voce aperta, in qualunque sezione di stato.md, con il cancello su una change archiviata o
@@ -53,7 +53,7 @@ sezioni più grandi) o con voci chiuse e domande decise da archiviare, diario.md
 vecchie vanno in diario/ con archivia-diario.py), voci di diario.md oltre 1500 caratteri (datate da
 --tetto-da in poi o, se manca, da --diario-da in poi), file versionati oltre 500 KB sotto i prototipi o le
 change (uscite grezze: letti da git, saltati fuori da un repository), voci di diario né iterazione né
-evento, revisione di coerenza dovuta alla terza change archiviata o superata per numero di iterazioni, voce A
+evento, revisione di coerenza dovuta alla quinta change archiviata o superata per numero di iterazioni, voce A
 aperta senza cancello, change «in corso» senza cartella o archiviata con task da completare, più revisioni
 d'impegno in attesa, voci aperte in stato-archivio.md.
 Limiti della lettura: un cancello è la frase «prima della change N» (anche «N, M e K») nella riga di una voce,
@@ -76,7 +76,7 @@ STATI_CHANGE = ("da fare", "in corso", "archiviata", "rinviata")
 STATO_MAX = 25_000  # byte di ciò che in stato.md si può accorciare (le righe di voci aperte, domande aperte e piano non contano)
 CHIUSE_MAX = 30  # righe Q chiuse che possono restare in stato.md
 U_DECISE_MAX = 10  # domande U decise che possono restare in stato.md
-REVISIONE_CHANGE = 3  # change archiviate dall'ultima revisione di coerenza che la rendono dovuta
+REVISIONE_CHANGE = 5  # change archiviate dall'ultima revisione di coerenza che la rendono dovuta
 VOCI_MAX = 5  # voci Q aperte che una change non archiviata può raccogliere prima di essere divisa
 DIARIO_MAX = 30_000  # byte di diario.md prima che le voci più vecchie passino in diario/AAAA-MM.md
 VOCE_MAX = 1_500  # caratteri di una voce del diario: il dettaglio resta in ESITO.md o nel design archiviato
@@ -262,7 +262,7 @@ def controlla_diario(stato: str, diario: str, da: str = "", corrente: str | None
                       f"il diario ne ha {archiviate}")
     if archiviate > REVISIONE_CHANGE:
         errori.append(f"revisione di coerenza scaduta: {archiviate} change archiviate dall'ultima revisione "
-                      f"(era dovuta alla terza)")
+                      f"(era dovuta alla quinta)")
     elif archiviate >= REVISIONE_CHANGE:
         avvisi.append(f"revisione di coerenza scaduta: {archiviate} change archiviate dall'ultima revisione; "
                       f"la prossima azione è la revisione, prima di proporre altre change")
@@ -773,12 +773,12 @@ def criteri_lca(stato: str) -> list[bool]:
 
 def revisione_dovuta(stato: str) -> bool:
     """La revisione di coerenza è dovuta: le iterazioni eseguite hanno raggiunto quella dichiarata, o le change
-    archiviate dall'ultima revisione sono tre."""
+    archiviate dall'ultima revisione sono cinque."""
     eseguite = re.search(r"Iterazioni eseguite:\s*\**(\d+)", stato)
     alla = re.search(r"Prossima revisione di coerenza:[^\n]*?iterazione\s+(\d+)", stato)
     archiviate = re.search(r"Change archiviate dall'ultima revisione di coerenza:\s*\**(\d+)", stato)
     return (bool(eseguite and alla and int(eseguite.group(1)) >= int(alla.group(1)))
-            or bool(archiviate and int(archiviate.group(1)) >= 3))
+            or bool(archiviate and int(archiviate.group(1)) >= REVISIONE_CHANGE))
 
 
 def revisioni_in_attesa(stato: str, cartella_revisioni: Path) -> list[Path]:

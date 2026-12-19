@@ -22,6 +22,7 @@ rules:
     - "A change takes one entry, or one part of it (the part in heavy mode apart from the light one); a measurement with a model is a step of its own, after the commit of the code it measures"
     - "Before writing the proposal, check its row in the plan (with the check script of the spirale skill): the changes it depends on are archived, the assigned Q entries are closed or deferred, nothing it uses is born in a later change; otherwise stop and fix the plan"
     - "Before writing the proposal the check script must not give the warning \"coherence review overdue\": if it does, the next action is the coherence review of the spirale skill"
+    - "A flaw or leftover that touches no guarantee, number, data or security and blocks no change or milestone run does not open a consolidation change: it goes in the polish list (state.md, or the light mode's list for the experience), done in one block at the end of the increment; the plan puts first the changes that add functions"
     - "A Q entry of priority B is closed only with evidence (OUTCOME.md or a source) or deferred with the reason; a C entry can be closed in the change's design. Every entry closed by a note has its line in the journal"
     - List the U questions the change leaves open and the provisional choices it adopts
     - "Cite the success conditions (CS-n) the change measures on the product; its row in the plan carries them"
@@ -32,7 +33,7 @@ rules:
     - Take the choices from the specification and the OUTCOME.md files by citing them (D<n>, P-NNN), without repeating them
     - "An Open Question that changes what gets built is not settled at the desk: it becomes a Q entry in \"After LCA\" and is settled with one /spirale iteration; the design cites its outcome"
     - "Flag every choice that binds other changes as a new decision D to record in the specification, naming the change that depends on it; what binds a single change stays in the design or in the behavior specs"
-    - "A change that touches a guarantee, a number or data writes its acceptance criterion in numbered points before the code, and a fresh subagent reviews it before the code (what would make it pass wrongly); the new tests are first run on the code as it was, where they must fail"
+    - "A change that touches a guarantee, a number or data writes its acceptance criterion in numbered points before the code; a fresh subagent reviews it before the code (what would make it pass wrongly) only for the run of a milestone, an A entry or Imp. = 3; the new tests are first run on the code as it was, where they must fail, and every point on a guarantee has a test that kills its mutant (the check removed or inverted)"
     - "The acceptance criterion covers only what the change can break (measurable points on the guarantees it touches), it is not a second specification: about 40 lines as a guide, beyond that the design says why"
   tasks:
     - "In the \"Workflow follow-up\" section: update the change plan and the Q entries in state.md, record the new D, correct the specification where the code departed from it"
@@ -41,11 +42,13 @@ operations:
   apply:
     guidance:
       - If a P or a D does not hold, or a product choice comes up, stop and report it (A entry, increment or U question) instead of working around it in the code
-      - "Targeted tests while working, the whole suite once at the end; every test and every command has a time limit, so that one that hangs fails on its own; state, archive, specification and journal are read by ID (check script with --context), not whole"
+      - "Up to three changes on disjoint packages or files run in parallel, each in its own git worktree; the orchestrator integrates them on main one at a time (rebase, tests of the package, fast-forward merge) and alone updates counters, state.md and journal, in series"
+      - "An independent check only where step 6 of the spirale skill makes it mandatory (Imp. = 3, a guarantee touched, a verdict that revises a D or touches a principle, refuted, an A entry or a move in the plan); at most two rounds, the second only on a blocking finding"
+      - "Targeted tests and those of the package touched while working and on closing; the whole suite only when the change touches code used by more than one package or before a push after a group of changes; every test and every command has a time limit, so that one that hangs fails on its own; state, archive, specification and journal are read by ID (check script with --context), not whole"
   archive:
     guidance:
       - "Before archiving: compare every D cited by the change with the code written and update the D row where it differs; change plan and Q entries updated in state.md, new D in the decision log; what enters the specification carries its marker ([to verify] with a Q entry, or the source)"
       - "Before archiving: no task without its completion mark, or the open tasks are handed over as tasks to a named change, with their Q entry (the next one that touches the same code or a consolidation change, not the change of a milestone run); closed Q entries and decided U questions move to state-archive.md; the product coverage in parity.md is updated, if the change touches a function of the reference's inventory"
       - "Before archiving a change with an acceptance criterion: the design records the outcome point by point and the corrections made to the criterion along the way, with the reason; runs that share a resource (a port, a container) are made one after the other, and a failure born of overlapping runs is repeated alone"
       - "After archiving: an \"event\" entry in the spirale journal, with \"Touches: …\" and the provisional choices implemented, pointing to the outcome in the design without copying it, within 1,500 characters; the counter \"Changes archived since the last coherence review\" in state.md adds one"
-      - "At the third change archived since the last coherence review the next action is the coherence review of the spirale skill, before proposing other changes: from the fourth on the check script gives an error"
+      - "At the fifth change archived since the last coherence review the next action is the coherence review of the spirale skill, before proposing other changes: from the sixth on the check script gives an error"

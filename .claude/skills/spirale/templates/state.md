@@ -4,10 +4,10 @@
 - Consecutive iterations without progress: 0
 - Last prototype: —
 - Last coherence review: —
-- Next coherence review: after iteration 5 or, after LCA, at the third
+- Next coherence review: after iteration 5 or, after LCA, at the fifth
   change archived since the last one, if that comes first
 - Changes archived since the last coherence review: 0 (the archiving event
-  adds one to it, the coherence review resets it; at the third the review
+  adds one to it, the coherence review resets it; at the fifth the review
   is due)
 - Last confirmed commitment review: —
 
@@ -67,6 +67,17 @@ change it must close ("Before change N").
 
 | # | Question | Type | Pri. | Status |
 |---|---|---|---|---|
+
+## Polish
+
+After LCA: flaws and leftovers that touch no guarantee, number, data or
+security and block no change or milestone run (text and form of outputs,
+counting leftovers of a bench, cleanups; the experience of use goes in the
+light mode's list). Done in one block at the end of the increment, before
+its run or commitment review (`after-lca.md`, "Polish at the end").
+
+| # | Polish | Found in | Status |
+|---|---|---|---|
 
 ## Increment <name>
 

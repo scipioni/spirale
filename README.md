@@ -26,7 +26,7 @@ flowchart LR
     E -- "next turn" --> A
   end
   P1 -- "LCO" --> A
-  E -- "every 5 turns, after LCA<br/>at the third archived change:<br/>commitment review" --> P2
+  E -- "every 5 turns, after LCA<br/>at the fifth archived change:<br/>commitment review" --> P2
   P2 -- "course confirmed<br/>or corrected" --> A
   E -- "LCA: no open A question,<br/>every decision backed,<br/>end-to-end run" --> Z(["Specification ready<br/>for implementation"])
   Z -- "change plan" --> O(["OpenSpec:<br/>change → code → IOC"])
@@ -108,7 +108,7 @@ The loop generates questions faster than it closes them: without a finish line i
 
 An **accepted risk** can stand in for a criterion only when the person has answered, and is written in `state.md`.
 
-**Commitment review.** Every five iterations, and after LCA at the third archived change, the agent rereads the whole specification, simplifies it and writes one page for the person: what changed, the five main risks, the pending questions, the proposal for the next turn. The loop never drifts more than two reviews away from what the person has seen, and silence confirms nothing.
+**Commitment review.** Every five iterations, and after LCA at the fifth archived change, the agent rereads the whole specification, simplifies it and writes one page for the person: what changed, the five main risks, the pending questions, the proposal for the next turn. The loop never drifts more than two reviews away from what the person has seen, and silence confirms nothing.
 
 A feature that contradicts a principle or a proven decision after LCA becomes an **increment**, with its own LCO, LCA and IOC.
 
@@ -261,7 +261,7 @@ With the first the skill adds the entry to the backlog and settles it in that it
 
 ## What the first projects taught
 
-The method was used on two projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.15).
+The method was used on two projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.16).
 
 | Observed | Corrective | Version |
 | --- | --- | --- |
@@ -274,6 +274,7 @@ The method was used on two projects. The first went from specification to produc
 | The files of the method were the main cost of every start | journal in month files, reading by ID with `--context`, short briefs, time limits | 1.10 |
 | Three late flaws in four came from the bench; one change in three fixed another | bench on the product's path and at its scale, dry run before archiving, `session-cost.py` | 1.11 |
 | Subagents read three quarters of the tokens; a step limit written in the brief was passed by two delegations out of three | step limit per delegation, enforced by the harness; one session per iteration | 1.13, 1.14 |
+| After LCA the pace was set by reviews, checks and consolidation of cosmetic leftovers more than by new functions (the person's decision to cut development time) | coherence review every five archived changes, polish in one block at the end of the increment, up to three changes in parallel in worktrees, criterion review and independent check only where mandatory, tests in proportion | 1.16 |
 
 What the eighteen days measured:
 

@@ -62,11 +62,36 @@ realizzano l'architettura, ognuna con le D e le Q che copre.
   precedenti e senza cicli, nessuna change archiviata che dipende da una da
   fare. Avvisa quando una change non ancora archiviata raccoglie più di
   cinque voci Q aperte: si divide.
+- **Prima le funzioni**: il piano mette prima le change che aggiungono
+  funzioni; le rifiniture aspettano il loro blocco alla fine
+  dell'incremento («Rifiniture alla fine»).
 - **Il ritmo lo tiene il contatore** «Change archiviate dall'ultima
   revisione di coerenza», in testa a `stato.md`: l'evento di archiviazione
-  lo aumenta di uno, la revisione di coerenza lo azzera. Alla terza change
+  lo aumenta di uno, la revisione di coerenza lo azzera. Alla quinta change
   lo script di controllo avvisa: la prossima azione è la revisione, prima
-  di proporre altre change; dalla quarta dà errore.
+  di proporre altre change; dalla sesta dà errore. Prima di LCA la revisione
+  resta ogni cinque iterazioni.
+
+## Rifiniture alla fine
+
+Un difetto o un residuo è **strutturale** quando viola una garanzia, dà un
+numero sbagliato, tocca dati o sicurezza, oppure blocca una change
+successiva o la prova di un traguardo: si corregge subito, nella prossima
+change che tocca quel codice o in una change di consolidamento.
+
+Ogni altro è una **rifinitura**: testo e forma delle uscite, esperienza
+d'uso, residui di conteggio di un banco che non cambiano un verdetto,
+pulizie.
+
+- Non apre subito una change di consolidamento: va in un elenco, quello
+  dei difetti del modo leggero per l'esperienza (`due-modi.md`), la sezione
+  «Rifiniture» di `stato.md` per il resto, una riga ciascuna con dove è
+  stata trovata.
+- L'elenco si fa in un blocco unico alla fine dell'incremento, prima della
+  prova o della revisione d'impegno del suo traguardo: nella change di
+  consolidamento che precede la prova, in modo leggero per l'esperienza.
+- Una rifinitura che si scopre bloccare qualcosa è strutturale: passa nel
+  piano o in «Dopo LCA».
 
 ## IOC
 
@@ -91,8 +116,12 @@ prova, e i difetti trovati seguono il modo leggero (`due-modi.md`).
 **Il criterio viene prima del codice.** Una change che tocca una garanzia,
 un numero o un dato (le aree pesanti di `progetto.md`, se dichiara i modi)
 scrive nel design, prima del codice, il suo criterio di accettazione in
-punti numerati, e un sottoagente nuovo lo rivede come al passo 2 di
-`SKILL.md`: che cosa lo farebbe passare a torto.
+punti numerati. Un sottoagente nuovo lo rivede prima del codice, come al
+passo 2 di `SKILL.md` (che cosa lo farebbe passare a torto), solo per la
+prova di un traguardo, una voce di priorità A o `I` = 3. Negli altri casi
+bastano i test rossi prima e i mutanti sulle garanzie: ogni punto su una
+garanzia ha un test che fallisce quando il suo controllo si toglie o si
+inverte.
 
 - Il criterio copre solo ciò che la change può rompere: punti misurabili
   sulle garanzie che tocca, non una seconda specifica della change (il
@@ -112,11 +141,17 @@ punti numerati, e un sottoagente nuovo lo rivede come al passo 2 di
 - Una change prende una voce, o una sua parte: la parte in modo pesante
   separata da quella leggera, e una misura con un modello come passo a sé,
   dopo il commit del codice che misura.
-- Test mirati durante il lavoro, la suite intera una volta alla fine. Ogni
-  test e ogni comando ha un tempo massimo, così quello che resta appeso
-  fallisce da solo invece di tenere ferma la sessione.
-- Una verifica indipendente per change: si ripete solo su un difetto
-  bloccante, e limitata a quello.
+- Test proporzionati: test mirati e del pacchetto toccato, durante il
+  lavoro e alla chiusura; la suite intera solo se la change tocca codice
+  usato da più pacchetti (un protocollo, una porta, una configurazione
+  comune) o prima di un push dopo un gruppo di change. Ogni test e ogni
+  comando ha un tempo massimo, così quello che resta appeso fallisce da
+  solo invece di tenere ferma la sessione.
+- Una verifica indipendente solo dove è obbligatoria (passo 6 di
+  `SKILL.md`): `I` = 3, una garanzia toccata, un verdetto che rivede una D
+  o tocca un principio, `smentita`, una voce A o uno spostamento nel piano.
+  Regola d'uscita: al più due giri, il secondo solo su un difetto bloccante
+  e limitato a quello.
 - Una change che aspetta ore un'esecuzione è troppo grande o ha un test
   senza limite: si divide, o si corregge prima il test.
 - Se `progetto.md` nomina una prova a secco del prodotto dall'inizio alla
@@ -128,12 +163,26 @@ punti numerati, e un sottoagente nuovo lo rivede come al passo 2 di
   il commit che l'archivia ha un oggetto di una riga, come quello di
   un'iterazione.
 
+**Change in parallelo.** Fino a tre change vanno insieme quando toccano
+pacchetti o file disgiunti, e non la stessa istanza.
+
+- Ognuna lavora in un git worktree proprio, su un ramo da `main`.
+- L'orchestratore, la sessione che le ha lanciate, le integra su `main`
+  una alla volta: rebase su `main`, test del pacchetto, poi merge
+  fast-forward. Un conflitto o un test rosso rimanda la change al suo
+  worktree.
+- Contatori, `stato.md` e diario li aggiorna solo l'orchestratore, in
+  serie, dopo ogni merge; una change in un worktree non li tocca.
+- Una change che si scopre toccare i file di un'altra si ferma finché
+  quella non è integrata.
+
 **La change della prova.** La change che porta la prova di un traguardo
 (IOC, o il LCA di un incremento) contiene solo la prova: banco, criterio,
 misure.
 
-- Le correzioni al prodotto e i residui delle change precedenti stanno in
-  una change di consolidamento che la precede.
+- Le correzioni al prodotto, i residui delle change precedenti e
+  l'elenco delle rifiniture stanno in una change di consolidamento che la
+  precede.
 - Il criterio si scrive a prodotto congelato, e l'`ESITO.md` annota il
   commit.
 - Finché la prova non è eseguita l'`ESITO.md` dichiara in testa «Stato: in

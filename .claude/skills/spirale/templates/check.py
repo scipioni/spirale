@@ -39,7 +39,7 @@ check and seed register are checked on closing) but already has the result of a 
 its seed in the register with a use other than "validation (in progress)"; finished OUTCOME.md with its seed
 still "validation (in progress)"; accepted risk without a date or cited without the
 "Accepted risks" section; Q entry closed as an accepted risk but absent from that section; counter of archived
-changes different from the journal, or coherence review overdue (more than three changes archived since the
+changes different from the journal, or coherence review overdue (more than five changes archived since the
 last one); incoherent change plan (D neither covered nor deferred, D or Q that does not exist, dependency on a
 change that does not come earlier, archived change that depends on one not archived, open Q entry assigned
 only to archived changes, open entry, in any section of state.md, whose gate is an archived or unknown change, folder of a change present
@@ -52,7 +52,7 @@ archive-journal.py), journal entries of journal.md over 1,500 characters (dated 
 it, from --journal-from on),
 journal entries that are neither iteration nor event, versioned files over 500 KB under the prototypes or the
 changes (raw outputs: read from git, skipped outside a repository),
-coherence review due at the third archived change or overdue by iteration count, open A entry without a gate,
+coherence review due at the fifth archived change or overdue by iteration count, open A entry without a gate,
 change "in progress" without its folder or archived with tasks to complete, more than one pending commitment
 review, open entries in state-archive.md.
 Limits of the reading: a gate is the phrase "before change N" (also "N, M and K") in the row of an entry, so
@@ -75,7 +75,7 @@ CHANGE_STATUSES = ("to do", "in progress", "archived", "deferred")
 STATE_MAX = 25_000  # bytes of what can be shortened in state.md (the rows of open entries, open questions and plan do not count)
 CLOSED_MAX = 30  # closed Q rows that may stay in state.md
 DECIDED_MAX = 10  # decided U questions that may stay in state.md
-REVIEW_CHANGES = 3  # changes archived since the last coherence review that make it due
+REVIEW_CHANGES = 5  # changes archived since the last coherence review that make it due
 ENTRIES_MAX = 5  # open Q entries a change not yet archived may gather before it is split
 JOURNAL_MAX = 30_000  # bytes of journal.md before its older entries move to journal/YYYY-MM.md
 ENTRY_MAX = 1_500  # characters of a journal entry: the detail stays in OUTCOME.md or in the archived design
@@ -261,7 +261,7 @@ def check_journal(state: str, journal: str, start: str = "", current: str | None
                       f"the journal has {archived}")
     if archived > REVIEW_CHANGES:
         errors.append(f"coherence review overdue: {archived} changes archived since the last review "
-                      f"(it was due at the third)")
+                      f"(it was due at the fifth)")
     elif archived >= REVIEW_CHANGES:
         warnings.append(f"coherence review overdue: {archived} changes archived since the last review; "
                         f"the next action is the review, before proposing other changes")
@@ -770,12 +770,12 @@ def lca_criteria(state: str) -> list[bool]:
 
 def review_due(state: str) -> bool:
     """The coherence review is due: the iterations run have reached the declared one, or the changes archived
-    since the last review are three."""
+    since the last review are five."""
     run = re.search(r"Iterations run:\s*\**(\d+)", state)
     due_at = re.search(r"Next coherence review:[^\n]*?iteration\s+(\d+)", state)
     archived = re.search(r"Changes archived since the last coherence review:\s*\**(\d+)", state)
     return (bool(run and due_at and int(run.group(1)) >= int(due_at.group(1)))
-            or bool(archived and int(archived.group(1)) >= 3))
+            or bool(archived and int(archived.group(1)) >= REVIEW_CHANGES))
 
 
 def pending_reviews(state: str, reviews_dir: Path) -> list[Path]:

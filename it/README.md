@@ -26,7 +26,7 @@ flowchart LR
     E -- "giro successivo" --> A
   end
   P1 -- "LCO" --> A
-  E -- "ogni 5 giri, dopo LCA<br/>alla terza change archiviata:<br/>revisione d'impegno" --> P2
+  E -- "ogni 5 giri, dopo LCA<br/>alla quinta change archiviata:<br/>revisione d'impegno" --> P2
   P2 -- "rotta confermata<br/>o corretta" --> A
   E -- "LCA: nessuna questione A aperta,<br/>ogni decisione coperta,<br/>prova completa" --> Z(["Specifica pronta<br/>per l'implementazione"])
   Z -- "piano delle change" --> O(["OpenSpec:<br/>change → codice → IOC"])
@@ -108,7 +108,7 @@ Il ciclo genera questioni più in fretta di quanto le chiuda: senza un traguardo
 
 Un **rischio accettato** può sostituire un criterio solo quando la persona ha risposto, ed è scritto in `stato.md`.
 
-**Revisione d'impegno.** Ogni cinque iterazioni, e dopo LCA alla terza change archiviata, l'agente rilegge l'intera specifica, la semplifica e scrive una pagina per la persona: che cosa è cambiato, i cinque rischi principali, le domande in attesa, la proposta per il giro successivo. Il ciclo non si allontana mai più di due revisioni da ciò che la persona ha visto, e il silenzio non conferma nulla.
+**Revisione d'impegno.** Ogni cinque iterazioni, e dopo LCA alla quinta change archiviata, l'agente rilegge l'intera specifica, la semplifica e scrive una pagina per la persona: che cosa è cambiato, i cinque rischi principali, le domande in attesa, la proposta per il giro successivo. Il ciclo non si allontana mai più di due revisioni da ciò che la persona ha visto, e il silenzio non conferma nulla.
 
 Una funzione che dopo LCA contraddice un principio o una decisione provata diventa un **incremento**, con i suoi LCO, LCA e IOC.
 
@@ -259,7 +259,7 @@ Con il primo la skill aggiunge la voce al backlog e la risolve in quell'iterazio
 
 ## Che cosa hanno insegnato i primi progetti
 
-Il metodo è stato usato su due progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.15).
+Il metodo è stato usato su due progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.16).
 
 | Osservato | Correttivo | Versione |
 | --- | --- | --- |
@@ -272,6 +272,7 @@ Il metodo è stato usato su due progetti. Il primo è andato dalla specifica al 
 | I file del metodo erano il costo principale di ogni avvio | diario in file mensili, lettura per ID con `--contesto`, deleghe brevi, limiti di tempo | 1.10 |
 | Tre difetti tardivi su quattro venivano dal banco; una change su tre ne correggeva un'altra | banco sul percorso del prodotto e alla sua scala, prova a secco prima di archiviare, `costo-sessioni.py` | 1.11 |
 | I sottoagenti leggevano tre quarti dei token; un limite di passi scritto nella delega è stato superato da due deleghe su tre | limite di passi per delega, imposto dall'harness; una sessione per iterazione | 1.13, 1.14 |
+| Dopo LCA il ritmo lo davano revisioni, verifiche e consolidamenti di residui estetici più delle funzioni nuove (decisione della persona di ridurre i tempi di sviluppo) | revisione di coerenza ogni cinque change archiviate, rifiniture in un blocco alla fine dell'incremento, fino a tre change in parallelo in worktree, revisione del criterio e verifica indipendente solo dove obbligatorie, test proporzionati | 1.16 |
 
 Che cosa hanno misurato i diciotto giorni:
 

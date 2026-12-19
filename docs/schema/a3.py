@@ -37,7 +37,7 @@ T = {
   rows=[("Plan", "ordered list of changes in `state.md`: each row says which D, Q and success conditions it covers; a D that no change covers is architecture that will not be built. Kept coherent at every review and before each proposal; the person confirms it. The agent's autonomy after LCA is set in `project.md`."),
         ("Proposal", "cites the D, P and Q it implements and its row in the plan; does not reopen proven choices; lists the U questions it leaves open and the provisional choices it adopts"),
         ("Specs", "requirements and scenarios a test can check: they describe a behavior, they do not choose the architecture"),
-        ("Design", "takes the choices from the specification and the `OUTCOME.md` files, cited; a choice that binds other changes becomes a D row; a C entry may close here, a B entry only with evidence; on guarantees, numbers or data: criterion here before the code, reviewed"),
+        ("Design", "takes the choices from the specification and the `OUTCOME.md` files, cited; a choice that binds other changes becomes a D row; a C entry may close here, a B entry only with evidence; on guarantees, numbers or data: criterion here before the code, reviewed for milestones, A entries or impact 3"),
         ("Code", "written from the specs, not copied from prototypes: prototypes are evidence, not foundations"),
         ("Archive", "every cited D is compared with the code and corrected where they differ; unfinished tasks are completed or handed to a named change; closed entries move to `state-archive.md`; the counter of archived changes grows by one; an event in the journal")],
   blocks=[
@@ -48,7 +48,7 @@ T = {
    ("The change of the run", "p",
     "A milestone's run has its own change, holding only the run: bench, criterion, measures. Fixes go in a consolidation change before it; the criterion is written with the product frozen. If the run fails, the fix is another change and the run is repeated on new validation data."),
    ("Pace and events after LCA", "p",
-    "A counter in `state.md` counts changes archived since the last coherence review: warning at the third, error from the fourth. Work outside a turn leaves an **event** in the journal. Interface and agent can follow a **light mode**, with an exit criterion (`two-modes.md`)."),
+    "A counter in `state.md` counts changes archived since the last coherence review: warning at the fifth, error from the sixth. Work outside a turn leaves an **event** in the journal. Interface and agent can follow a **light mode**, with an exit criterion (`two-modes.md`)."),
   ],
   miles=[
    ("LCO", "Life Cycle Objectives", "", "p",
@@ -167,7 +167,7 @@ T = {
   rows=[("Piano", "elenco ordinato delle change in `stato.md`: ogni riga dice quali D, Q e condizioni di successo copre; una D non coperta è architettura che non verrà costruita. Coerente a ogni revisione e prima di ogni proposta; lo conferma la persona. L'autonomia dell'agente dopo LCA sta in `progetto.md`."),
         ("Proposta", "cita le D, i P e le Q che implementa e la sua riga nel piano; non riapre scelte già provate; elenca le domande U che lascia aperte e le scelte provvisorie che adotta"),
         ("Specifiche", "requisiti e scenari che un test può verificare: descrivono un comportamento, non scelgono l'architettura"),
-        ("Design", "riprende le scelte dalla specifica e dagli `ESITO.md`, citandoli; una scelta che vincola altre change diventa una riga D; una voce C può chiudersi qui, una B solo con un'evidenza; su garanzie, numeri o dati: criterio qui prima del codice, rivisto"),
+        ("Design", "riprende le scelte dalla specifica e dagli `ESITO.md`, citandoli; una scelta che vincola altre change diventa una riga D; una voce C può chiudersi qui, una B solo con un'evidenza; su garanzie, numeri o dati: criterio qui prima del codice, rivisto per traguardi, voci A o impatto 3"),
         ("Codice", "scritto dalle specifiche, non copiato dai prototipi: i prototipi sono evidenze, non fondamenta"),
         ("Archivio", "ogni D citata si confronta con il codice e si corregge dove differisce; i task non completati si completano o passano a una change nominata; le voci chiuse vanno in `stato-archivio.md`; il contatore delle change archiviate cresce di uno; un evento nel diario")],
   blocks=[
@@ -178,7 +178,7 @@ T = {
    ("La change della prova", "p",
     "La prova di un traguardo ha una change sua, con solo la prova: banco, criterio, misure. Le correzioni stanno prima, in una change di consolidamento; il criterio si scrive a prodotto congelato. Se fallisce, si corregge in un'altra change e si ripete su dati nuovi."),
    ("Cadenza ed eventi dopo LCA", "p",
-    "Un contatore in `stato.md` conta le change archiviate dall'ultima revisione di coerenza: avviso alla terza, errore dalla quarta. Il lavoro fuori da un giro lascia nel diario un **evento**. Interfaccia e agente possono seguire un **modo leggero**, con un criterio di fine (`due-modi.md`)."),
+    "Un contatore in `stato.md` conta le change archiviate dall'ultima revisione di coerenza: avviso alla quinta, errore dalla sesta. Il lavoro fuori da un giro lascia nel diario un **evento**. Interfaccia e agente possono seguire un **modo leggero**, con un criterio di fine (`due-modi.md`)."),
   ],
   miles=[
    ("LCO", "Life Cycle Objectives", "", "p",

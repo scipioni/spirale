@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.15, 2026-12-17.
+Metodo versione 1.16, 2026-12-19.
 
 Ogni invocazione esegue **una sola iterazione** completa di una spirale
 guidata dal rischio: si affronta la questione più rischiosa, la si risolve
@@ -189,7 +189,7 @@ iterazione e in ogni sottoagente.
 
 | Se | L'iterazione è |
 |---|---|
-| è la quinta iterazione dall'ultima revisione; o, dopo LCA, il contatore «Change archiviate dall'ultima revisione di coerenza» è arrivato a tre; o l'argomento la chiede (`/spirale revisione di coerenza`) | una **revisione di coerenza** (leggi `revisioni.md`) |
+| è la quinta iterazione dall'ultima revisione; o, dopo LCA, il contatore «Change archiviate dall'ultima revisione di coerenza» è arrivato a cinque; o l'argomento la chiede (`/spirale revisione di coerenza`) | una **revisione di coerenza** (leggi `revisioni.md`) |
 | LCA è confermato e in `stato.md` manca il piano delle change | scrivere il piano, senza prototipo: ordina le change per dipendenza, verifica che ogni D sia coperta o rinviata, registra nel diario e chiudi (passo 7) |
 | altrimenti | la voce `aperta` del backlog con priorità più alta |
 

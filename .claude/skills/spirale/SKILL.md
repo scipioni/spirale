@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.15, 2026-12-17.
+Method version 1.16, 2026-12-19.
 
 One invocation runs **one complete iteration** of a risk-driven spiral: take
 the riskiest open question, settle it with evidence, update the
@@ -184,7 +184,7 @@ by every subagent.
 
 | If | The iteration is |
 |---|---|
-| it is the fifth iteration since the last review; or, after LCA, the counter "Changes archived since the last coherence review" has reached three; or the argument asks for it (`/spirale coherence review`) | a **coherence review** (read `reviews.md`) |
+| it is the fifth iteration since the last review; or, after LCA, the counter "Changes archived since the last coherence review" has reached five; or the argument asks for it (`/spirale coherence review`) | a **coherence review** (read `reviews.md`) |
 | LCA is confirmed and `state.md` has no change plan | writing the plan, with no prototype: order the changes by dependency, check that every D is covered or deferred, record it in the journal and close (step 7) |
 | otherwise | the `open` backlog entry with the highest priority |
 

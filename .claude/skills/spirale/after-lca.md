@@ -63,11 +63,35 @@ build the architecture, each with the D and Q it covers.
   with no cycles, no archived change depends on one still to do. It warns
   when a change not yet archived gathers more than five open Q entries:
   split it.
+- **Functions first**: the plan puts first the changes that add functions;
+  polish waits for its block at the end of the increment ("Polish at the
+  end").
 - **The counter keeps the pace**: "Changes archived since the last
   coherence review", at the top of `state.md`. The archiving event adds one
-  to it; the coherence review resets it. At the third change the check
+  to it; the coherence review resets it. At the fifth change the check
   script warns: the next action is the review, before proposing other
-  changes; from the fourth on it gives an error.
+  changes; from the sixth on it gives an error. Before LCA the review stays
+  every five iterations.
+
+## Polish at the end
+
+A flaw or a leftover is **structural** when it violates a guarantee, gives a
+wrong number, touches data or security, or blocks a later change or the run
+of a milestone: it is fixed at once, in the next change that touches that
+code or in a consolidation change.
+
+Every other one is **polish**: text and form of the outputs, experience of
+use, counting leftovers of a bench that change no verdict, cleanups.
+
+- It does not open a consolidation change at once: it goes in a list, the
+  light mode's list of defects for the experience (`two-modes.md`), the
+  "Polish" section of `state.md` for the rest, one row each with where it
+  was found.
+- The list is done in a single block at the end of the increment, before
+  the run or the commitment review of its milestone: in the consolidation
+  change that precedes the run, in light mode for the experience.
+- An item that turns out to block something is structural: it moves to the
+  plan or to "After LCA".
 
 ## IOC
 
@@ -93,8 +117,11 @@ person tries it, and the defects found follow the light mode
 **The criterion comes before the code.** A change that touches a
 guarantee, a number or data (the heavy areas of `project.md`, if it
 declares the modes) writes its acceptance criterion in the design before
-the code, in numbered points, and a fresh subagent reviews it as in step 2
-of `SKILL.md`: what would make it pass wrongly.
+the code, in numbered points. A fresh subagent reviews it before the code,
+as in step 2 of `SKILL.md` (what would make it pass wrongly), only for the
+run of a milestone, an entry of priority A or `Imp.` = 3. Otherwise red
+tests first and mutants on the guarantees are enough: every point on a
+guarantee has a test that fails when its check is removed or inverted.
 
 - The criterion covers only what the change can break: measurable points
   on the guarantees it touches, not a second specification of the change
@@ -114,11 +141,16 @@ of `SKILL.md`: what would make it pass wrongly.
 - A change takes one entry, or one part of it: the part in heavy mode apart
   from the light one, and a measurement with a model as a step of its own,
   after the commit of the code it measures.
-- Targeted tests while working, the whole suite once at the end. Every test
-  and every command has a time limit, so that one that hangs fails on its
-  own instead of holding the session.
-- One independent check per change: it is repeated only on a blocking
-  finding, and limited to it.
+- Tests in proportion: targeted tests and those of the package touched,
+  while working and on closing; the whole suite only when the change
+  touches code used by more than one package (a protocol, a port, a shared
+  configuration) or before a push after a group of changes. Every test and
+  every command has a time limit, so that one that hangs fails on its own
+  instead of holding the session.
+- An independent check only where it is mandatory (step 6 of `SKILL.md`):
+  `Imp.` = 3, a guarantee touched, a verdict that revises a D or touches a
+  principle, `refuted`, an A entry or a move in the plan. Exit rule: at
+  most two rounds, the second only on a blocking finding and limited to it.
 - A change that waits hours on a run is too large or has a test without a
   limit: split it, or fix the test first.
 - If `project.md` names a dry run of the product from start to end (no paid
@@ -129,12 +161,26 @@ of `SKILL.md`: what would make it pass wrongly.
   the commit that archives it has a one-line subject, like the commit of an
   iteration.
 
+**Changes in parallel.** Up to three changes run together when they touch
+disjoint packages or files, and not the same instance.
+
+- Each works in a git worktree of its own, on a branch from `main`.
+- The orchestrator, the session that launched them, integrates them on
+  `main` one at a time: rebase on `main`, the tests of the package, then a
+  fast-forward merge. A conflict or a red test sends the change back to its
+  worktree.
+- Counters, `state.md` and the journal are updated only by the
+  orchestrator, in series, after each merge; a change in a worktree does
+  not touch them.
+- A change that turns out to touch the files of another stops until that
+  one is merged.
+
 **The change of the run.** The change that carries the run of a milestone
 (IOC, or the LCA of an increment) contains only the run: bench, criterion,
 measures.
 
-- Fixes to the product and leftovers of earlier changes go in a
-  consolidation change that comes before it.
+- Fixes to the product, leftovers of earlier changes and the polish list
+  go in a consolidation change that comes before it.
 - The criterion is written with the product frozen, and `OUTCOME.md`
   records the commit.
 - Until the run is made `OUTCOME.md` declares "Status: in progress" in its

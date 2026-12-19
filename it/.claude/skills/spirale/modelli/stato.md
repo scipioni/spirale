@@ -5,10 +5,10 @@
 - Ultimo prototipo: —
 - Ultima revisione di coerenza: —
 - Prossima revisione di coerenza: dopo l'iterazione 5 o, dopo LCA, alla
-  terza change archiviata dall'ultima, se arriva prima
+  quinta change archiviata dall'ultima, se arriva prima
 - Change archiviate dall'ultima revisione di coerenza: 0 (l'evento di
   archiviazione lo aumenta di uno, la revisione di coerenza lo azzera; alla
-  terza la revisione è dovuta)
+  quinta la revisione è dovuta)
 - Ultima revisione d'impegno confermata: —
 
 ## Traguardi
@@ -65,6 +65,18 @@ Ogni voce di priorità A o B dice nel testo prima di quale change va chiusa
 
 | # | Questione | Tipo | Pri. | Stato |
 |---|---|---|---|---|
+
+## Rifiniture
+
+Dopo LCA: difetti e residui che non toccano garanzie, numeri, dati o
+sicurezza e non bloccano una change né la prova di un traguardo (testo e
+forma delle uscite, residui di conteggio di un banco, pulizie; l'esperienza
+d'uso va nell'elenco del modo leggero). Si fanno in un blocco unico alla
+fine dell'incremento, prima della sua prova o revisione d'impegno
+(`dopo-lca.md`, «Rifiniture alla fine»).
+
+| # | Rifinitura | Trovata in | Stato |
+|---|---|---|---|
 
 ## Incremento <nome>
 

@@ -93,6 +93,14 @@ pulizie.
 - Una rifinitura che si scopre bloccare qualcosa è strutturale: passa nel
   piano o in «Dopo LCA».
 
+**Correggere senza simulare.** Un difetto chiaro e circoscritto, strutturale
+o rifinitura, la cui correzione si capisce leggendo il codice, si corregge
+subito con uno o due test mirati: nessuna prova col modello, misura sul
+banco, campagna di mutanti o giro di revisione in più per confermarlo. Prove
+col modello e misure servono ai traguardi e agli effetti che il codice da
+solo non mostra. Un difetto di un numero o di una garanzia tiene il suo test
+rosso prima e la verifica indipendente dove è obbligatoria, in un giro.
+
 ## IOC
 
 L'implementazione è finita quando valgono tutte:

@@ -261,7 +261,7 @@ With the first the skill adds the entry to the backlog and settles it in that it
 
 ## What the first projects taught
 
-The method was used on two projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.16).
+The method was used on two projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.17).
 
 | Observed | Corrective | Version |
 | --- | --- | --- |
@@ -275,6 +275,7 @@ The method was used on two projects. The first went from specification to produc
 | Three late flaws in four came from the bench; one change in three fixed another | bench on the product's path and at its scale, dry run before archiving, `session-cost.py` | 1.11 |
 | Subagents read three quarters of the tokens; a step limit written in the brief was passed by two delegations out of three | step limit per delegation, enforced by the harness; one session per iteration | 1.13, 1.14 |
 | After LCA the pace was set by reviews, checks and consolidation of cosmetic leftovers more than by new functions (the person's decision to cut development time) | coherence review every five archived changes, polish in one block at the end of the increment, up to three changes in parallel in worktrees, criterion review and independent check only where mandatory, tests in proportion | 1.16 |
+| Small, clear flaws were confirmed with model runs, bench measures and mutant campaigns that reading the code made unnecessary (the person's remark) | a clear, contained flaw is fixed at once with one or two targeted tests; runs with the model and measures only for milestones and effects the code does not show | 1.17 |
 
 What the eighteen days measured:
 

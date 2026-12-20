@@ -259,7 +259,7 @@ Con il primo la skill aggiunge la voce al backlog e la risolve in quell'iterazio
 
 ## Che cosa hanno insegnato i primi progetti
 
-Il metodo è stato usato su due progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.16).
+Il metodo è stato usato su due progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.17).
 
 | Osservato | Correttivo | Versione |
 | --- | --- | --- |
@@ -273,6 +273,7 @@ Il metodo è stato usato su due progetti. Il primo è andato dalla specifica al 
 | Tre difetti tardivi su quattro venivano dal banco; una change su tre ne correggeva un'altra | banco sul percorso del prodotto e alla sua scala, prova a secco prima di archiviare, `costo-sessioni.py` | 1.11 |
 | I sottoagenti leggevano tre quarti dei token; un limite di passi scritto nella delega è stato superato da due deleghe su tre | limite di passi per delega, imposto dall'harness; una sessione per iterazione | 1.13, 1.14 |
 | Dopo LCA il ritmo lo davano revisioni, verifiche e consolidamenti di residui estetici più delle funzioni nuove (decisione della persona di ridurre i tempi di sviluppo) | revisione di coerenza ogni cinque change archiviate, rifiniture in un blocco alla fine dell'incremento, fino a tre change in parallelo in worktree, revisione del criterio e verifica indipendente solo dove obbligatorie, test proporzionati | 1.16 |
+| Difetti piccoli e chiari confermati con prove col modello, misure sul banco e campagne di mutanti che la lettura del codice rendeva inutili (osservazione della persona) | un difetto chiaro e circoscritto si corregge subito con uno o due test mirati; prove col modello e misure solo per i traguardi e gli effetti che il codice non mostra | 1.17 |
 
 Che cosa hanno misurato i diciotto giorni:
 

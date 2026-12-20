@@ -93,6 +93,14 @@ use, counting leftovers of a bench that change no verdict, cleanups.
 - An item that turns out to block something is structural: it moves to the
   plan or to "After LCA".
 
+**Fix without simulating.** A clear, contained flaw, structural or polish,
+whose fix can be understood by reading the code, is fixed at once with one or
+two targeted tests: no run with the model, no bench measure, no mutant
+campaign and no extra review round to confirm it. Runs with the model and
+measures serve milestones and effects that the code alone does not show. A
+flaw in a number or a guarantee keeps its red test first and the independent
+check where it is mandatory, in one round.
+
 ## IOC
 
 Implementation is finished when all of these hold:

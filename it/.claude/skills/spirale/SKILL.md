@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.18, 2026-12-22.
+Metodo versione 1.19, 2026-12-22.
 
 Ogni invocazione esegue **una sola iterazione** completa di una spirale
 guidata dal rischio: si affronta la questione più rischiosa, la si risolve

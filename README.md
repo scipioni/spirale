@@ -6,7 +6,7 @@ A method for building a project's specification with an agent, verifying every c
 
 *The method on one page: [A4 PDF](docs/spirale.pdf) · [SVG](docs/spirale.svg) · with more detail: [A3 PDF](docs/spirale-a3.pdf) · [Italiano](it/README.md)*
 
-The operating procedure is a skill for Claude Code and opencode, in `.claude/skills/spirale/`. This page says what the method is and how to start; the rules are in the skill.
+The operating procedure is a skill for Claude Code, opencode and pi, in `.claude/skills/spirale/`. This page says what the method is and how to start; the rules are in the skill.
 
 ## In short
 
@@ -193,6 +193,13 @@ mkdir -p .opencode/agents && cp ../spirale/.claude/skills/spirale/templates/open
 cp -rn ../spirale/.opencode/commands ../spirale/.opencode/plugins .opencode/   # optional: handoff kit
 SPIRALE_AGENT=opencode sh .claude/skills/spirale/templates/loop.sh
 
+# with pi instead: the skill copied above, the agents of Claude Code, and the extension (subagents, web, handoff note)
+mkdir -p .agents/skills && ln -s ../../.claude/skills/spirale .agents/skills/spirale   # pi does not look in .claude/skills
+mkdir -p .claude/agents && cp ../spirale/.claude/skills/spirale/templates/claude/agents/*.md .claude/agents/
+mkdir -p .pi && cp -rn ../spirale/.pi/extensions ../spirale/.pi/prompts .pi/
+pi                # trust the project, then: /skill:spirale
+SPIRALE_AGENT=pi sh .claude/skills/spirale/templates/loop.sh
+
 python3 .claude/skills/spirale/templates/check.py --context       # where the loop stands, on one page
 python3 .claude/skills/spirale/templates/check.py --context Q12   # every line that cites an entry
 python3 .claude/skills/spirale/templates/check.py                 # mechanical check
@@ -260,11 +267,11 @@ Then `project.md` as above, with "Reference to replicate: no" (the existing code
 
 With the first the skill adds the entry to the backlog and settles it in that iteration. With the second it puts the entry in "After LCA", or opens an increment if the requirement contradicts a principle or a proven decision.
 
-**The handoff kit** is independent of the skill. `/handoff` updates `HANDOFF.md`, a short note that says where the work stopped; a SessionStart hook (`.claude/hooks/handoff-start.sh`, needs `jq`) loads it at every session start, with the git state. For opencode the same command and a plugin are in `.opencode/`.
+**The handoff kit** is independent of the skill. `/handoff` updates `HANDOFF.md`, a short note that says where the work stopped; a SessionStart hook (`.claude/hooks/handoff-start.sh`, needs `jq`) loads it at every session start, with the git state. For opencode the same command and a plugin are in `.opencode/`; for pi the same command is in `.pi/prompts/` and the extension in `.pi/extensions/` loads the note with the same script.
 
 ## What the first projects taught
 
-The method was used on three projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.18).
+The method was used on three projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.19).
 
 | Observed | Corrective | Version |
 | --- | --- | --- |
@@ -283,6 +290,7 @@ The method was used on three projects. The first went from specification to prod
 | Three forks of a long session each started from about 180 thousand tokens, against 23 thousand for a fresh subagent; the step limit in the brief was passed at least three times; the main session read 83% of the tokens of the refinement | a section on implementing a change with fresh subagents, ready agents with `maxTurns`, a tier for whoever writes the code, a new session per iteration and per change as the default | 1.18 |
 | A four-hour measure was put inside a change; the independent checks of two changes found four blocking flaws the tests had missed, by running the code | long measures in a queue outside the changes, the check before the measures, a reviewer that tries to break the code | 1.18 |
 | After an upgrade of the skill `state.md` still gave the review threshold of the old version | the check script compares the threshold written in the project with its own; how to upgrade the copy | 1.18 |
+| On pi the skill was not even listed, and the harness had no subagents, web tools or loop | support for pi: link, extension with enforced `maxTurns`, loop, session cost | 1.19 |
 
 What the eighteen days measured:
 

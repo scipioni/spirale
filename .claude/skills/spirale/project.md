@@ -113,7 +113,7 @@ Authorizations are valid as recorded in `state.md`; this is how to use them.
 <Which agent runs the skill, and how it does what the skill asks for without
 naming a tool: stopping the loop, the web tools, subagents and their model,
 the handoff kit, the cost of the sessions. Keep the block of your harness and
-delete the other one.>
+delete the others.>
 
 **Claude Code**
 
@@ -159,6 +159,32 @@ delete the other one.>
 - Handoff kit: `.opencode/commands/handoff.md`, and the plugin
   `.opencode/plugins/handoff-start.ts`, which runs the same hook script.
 - Session cost: `templates/session-cost.py --opencode`.
+
+**pi**
+
+- pi does not look for skills in `.claude/skills/`: it finds this one
+  through the link `.agents/skills/spirale`. By hand: `/skill:spirale
+  [question]`, in a new session (`/new`) for each iteration.
+- Loop: pi has none; `SPIRALE_AGENT=pi templates/loop.sh` runs one
+  iteration per session (`pi -p`) until `check.py --context` exits with 3
+  or an iteration ends with a `STOP: <reason>` line. To stop, end the
+  answer with that line. pi asks for no permission: the limits are those of
+  the account it runs under.
+- The rest comes from the extension `.pi/extensions/spirale.ts`, loaded once
+  the project is trusted.
+- Web: `web_search` (through the `claude` command, on its subscription) and
+  `web_fetch`; always loaded.
+- Subagents: the `subagent` tool (`agent`, `prompt`), with the agents of
+  `.claude/agents/` (templates in `templates/claude/agents/`): you choose
+  the tier by naming the agent. `model` is a name such as `sonnet`, looked
+  up in the session's provider and then in `claude-code`, or a whole
+  `provider/id`; the step limit is in the agent's prompt, and `maxTurns` is
+  the guard the extension enforces. Several calls in one message run in
+  parallel; a subagent always starts empty, is not resumed and launches no
+  others.
+- Handoff kit: `.pi/prompts/handoff.md`; the extension loads the note with
+  the hook script `.claude/hooks/handoff-start.sh`.
+- Session cost: `templates/session-cost.py --pi`.
 
 ## Models per task
 

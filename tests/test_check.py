@@ -960,6 +960,43 @@ class Journal(Recorded):
                 self.assertEqual(r.returncode, 1, r.stdout)
                 self.assertIn(words[3], r.stdout)
 
+    def test_the_session_cost_reads_the_sessions_of_pi(self):
+        def row(ident: str, day: str, read: int, brief: str | None = None, role: str = "assistant") -> str:
+            content = [dict(type="toolCall", name="subagent", arguments=dict(prompt=brief))] if brief is not None else []
+            return json.dumps(dict(type="message", id="e" + ident, timestamp=f"{day}T10:00:00.000Z",
+                                   message=dict(role=role, responseId=ident, content=content,
+                                                usage=dict(input=1, output=500_000, cacheRead=read, cacheWrite=999)))) + "\n"
+
+        for script, flags, words in (
+                (".claude/skills/spirale/templates/session-cost.py", ("--root", "--from"),
+                 ("total", "75% of the tokens read", "delegations: 1, brief of 40 characters", "ERROR",
+                  "subagent steps: 2 at the median, one in ten over 2, the longest 2; 0 over 200 steps")),
+                ("it/.claude/skills/spirale/modelli/costo-sessioni.py", ("--radice", "--dal"),
+                 ("totale", "75% dei token letti", "deleghe: 1, consegna di 40 caratteri", "ERRORE",
+                  "passi dei sottoagenti: 2 alla mediana, uno su dieci oltre 2, il più lungo 2; 0 oltre 200 passi"))):
+            with self.subTest(script=script), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp).resolve() / "project"
+                folder = Path(tmp) / "agent" / "sessions" / f"--{str(root).lstrip('/').replace('/', '-')}--"
+                (folder / "subagents").mkdir(parents=True)
+                first = row("m1", "2026-12-01", 1_000_000, brief="x" * 40)
+                (folder / "s1.jsonl").write_text(first + "not json\n" + row("m0", "2026-11-30", 9_000_000)
+                                                 + row("m4", "2026-12-01", 5_000_000, role="user"), encoding="utf-8")
+                (folder / "fork.jsonl").write_text(first, encoding="utf-8")  # a fork repeats the entries of its parent
+                (folder / "subagents" / "a.jsonl").write_text(row("m2", "2026-12-01", 2_000_000) + row("m3", "2026-12-02", 1_000_000), encoding="utf-8")
+                env = dict(os.environ, PI_CODING_AGENT_DIR=str(Path(tmp) / "agent"))
+                r = subprocess.run([sys.executable, str(ROOT / script), flags[0], str(root), "--pi", flags[1], "2026-12-01"],
+                                   capture_output=True, text=True, env=env)
+                out = r.stdout + r.stderr
+                self.assertEqual(r.returncode, 0, out)
+                self.assertNotIn("2026-11-30", out)
+                self.assertRegex(out, rf"{words[0]}\s+3\s+0[.,]0M\s+4[.,]0M\s+1[.,]5M")
+                for fragment in (*words[1:3], words[4]):
+                    self.assertIn(fragment, out)
+                self.assertNotIn("xxxx", out)
+                r = subprocess.run([sys.executable, str(ROOT / script), "--pi", str(Path(tmp) / "none")], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn(words[3], r.stdout)
+
 
 class Loop(Recorded):
     """The outer loop, with a fake check script and a fake agent on the PATH: no model is called."""
@@ -985,7 +1022,7 @@ class Loop(Recorded):
 
     def test_the_loop_stops_for_the_files_the_agent_a_failure_or_the_maximum(self):
         for script, check in self.SCRIPTS:
-            for agent in ("claude", "opencode"):
+            for agent in ("claude", "opencode", "pi"):
                 with self.subTest(script=script, agent=agent):
                     self.assertEqual(self.loop(script, check, agent, 3, "exit 0")[::2], (0, 0))  # the files stop it: no session
                     self.assertEqual(self.loop(script, check, agent, 1, "exit 0")[::2], (1, 0))  # the check failed: no session

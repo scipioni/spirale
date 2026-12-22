@@ -9,13 +9,14 @@ numbers and sizes only, prints no text of the sessions and writes nothing.
 Standard library only (Python 3.10+). Run it from the project root, at a commitment review:
 
     python3 .claude/skills/spirale/templates/session-cost.py [--root DIR] [--transcripts DIR]
-        [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--opencode [DB]]
+        [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--opencode [DB] | --pi [DIR]]
 
 Without --transcripts it looks in ~/.claude/projects/ for the folder of the project root (the path with every
 character that is not a letter or a digit replaced by "-"). With --opencode it reads instead the database where
 opencode keeps its sessions (default ~/.local/share/opencode/opencode.db, opened read-only): the sessions whose
 folder is the root or below it, a child session counted as a subagent, the "task" and "subagent" tools as
-delegations. Days are those of the timestamps, in UTC. An
+delegations. With --pi it reads the sessions of pi (default the folder of the root in ~/.pi/agent/sessions/, or
+under PI_CODING_AGENT_DIR), those in its subagents/ folder counted as subagents. Days are those of the timestamps, in UTC. An
 answer written more than once in a transcript (streaming, a resumed session) is counted once. "Read" is the
 tokens of the context read back from the cache at every step, "written" those put in the cache, "output"
 those the model wrote; the input outside the cache is added to "written". The subagent share is on the tokens
@@ -24,6 +25,7 @@ of the subagents' tokens the long ones take. Exit 1 if no transcript is found: t
 """
 import argparse
 import json
+import os
 import re
 import sqlite3
 import statistics
@@ -139,6 +141,54 @@ def measure_opencode(db: Path, root: Path, start: str, end: str) -> tuple[dict, 
     return days, sub, briefs, [(steps, read) for steps, read in children.values()]
 
 
+def pi_folder_of(root: Path) -> Path:
+    base = Path(os.environ.get("PI_CODING_AGENT_DIR") or Path.home() / ".pi" / "agent").expanduser()
+    return base / "sessions" / f"--{re.sub(r'[/:]', '-', str(root).lstrip('/'))}--"
+
+
+def measure_pi(folder: Path, start: str, end: str) -> tuple[dict, dict, list[int], list[tuple[int, int]]]:
+    """The same measures from the sessions of pi; those of the subagents are in the subagents/ folder (.pi/extensions/spirale.ts)."""
+    days: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    sub: dict[str, int] = defaultdict(int)
+    briefs: list[int] = []
+    seen: set[str] = set()
+    runs: list[tuple[int, int]] = []
+    for f in sorted(folder.rglob("*.jsonl")):
+        side = "subagents" in f.relative_to(folder).parts
+        steps = read = 0
+        with f.open(encoding="utf-8", errors="replace") as lines:
+            for line in lines:
+                if '"usage"' not in line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                msg = row.get("message") if isinstance(row, dict) and row.get("type") == "message" else None
+                use = msg.get("usage") if isinstance(msg, dict) and msg.get("role") == "assistant" else None
+                day = str(row.get("timestamp", ""))[:10] if isinstance(row, dict) else ""
+                if not isinstance(use, dict) or not day or (start and day < start) or (end and day > end):
+                    continue
+                key = msg.get("responseId") or f"{row.get('id')} {row.get('timestamp')}"  # a forked session repeats the entries of its parent
+                if key in seen:
+                    continue
+                seen.add(key)
+                got = dict(read=use.get("cacheRead") or 0, written=(use.get("cacheWrite") or 0) + (use.get("input") or 0),
+                             output=use.get("output") or 0, requests=1)
+                for k, v in got.items():
+                    days[day][k] += v
+                    if side:
+                        sub[k] += v
+                steps += 1
+                read += got["read"]
+                for block in msg.get("content") or []:
+                    if isinstance(block, dict) and block.get("type") == "toolCall" and block.get("name") == "subagent":
+                        briefs.append(len(str((block.get("arguments") or {}).get("prompt", ""))))
+        if side and steps:
+            runs.append((steps, read))
+    return days, sub, briefs, runs
+
+
 def m(n: float) -> str:
     return f"{n / 1e6:.1f}M"
 
@@ -151,7 +201,11 @@ def main() -> int:
     ap.add_argument("--to", dest="end", default="", metavar="YYYY-MM-DD", help="last day to count")
     ap.add_argument("--opencode", nargs="?", const=str(OPENCODE_DB), default=None, metavar="DB",
                     help=f"read the sessions of opencode from its database (default: {OPENCODE_DB})")
+    ap.add_argument("--pi", nargs="?", const="", default=None, metavar="DIR",
+                    help="read the sessions of pi (default: the folder of the root in ~/.pi/agent/sessions)")
     a = ap.parse_args()
+    if a.pi is not None and a.opencode is not None:
+        ap.error("--pi and --opencode exclude each other")
     root = Path(a.root).resolve()
     if a.opencode is not None:
         folder = Path(a.opencode)
@@ -164,6 +218,10 @@ def main() -> int:
             print(f"ERROR: the opencode database {folder} cannot be read ({e}): the measure is missing")
             return 1
         where = f"opencode sessions: {folder}, folder {root}"
+    elif a.pi is not None:
+        folder = Path(a.pi) if a.pi else pi_folder_of(root)
+        days, sub, briefs, runs = measure_pi(folder, a.start, a.end)
+        where = f"pi sessions: {folder}"
     else:
         folder = Path(a.transcripts) if a.transcripts else folder_of(root)
         files = sorted(folder.rglob("*.jsonl")) if folder.is_dir() else []

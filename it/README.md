@@ -6,7 +6,7 @@ Un metodo per costruire la specifica di un progetto con un agente, verificando o
 
 *Il metodo in una pagina: [PDF A4](docs/spirale.pdf) · [SVG](docs/spirale.svg) · con più dettaglio: [PDF A3](docs/spirale-a3.pdf) · [English](../README.md)*
 
-La procedura operativa è una skill per Claude Code e opencode, in `it/.claude/skills/spirale/` (versione italiana; quella inglese è in `.claude/skills/spirale/`). Questa pagina dice che cos'è il metodo e come si avvia; le regole stanno nella skill.
+La procedura operativa è una skill per Claude Code, opencode e pi, in `it/.claude/skills/spirale/` (versione italiana; quella inglese è in `.claude/skills/spirale/`). Questa pagina dice che cos'è il metodo e come si avvia; le regole stanno nella skill.
 
 ## In sintesi
 
@@ -193,6 +193,13 @@ mkdir -p .opencode/agents && cp ../spirale/it/.claude/skills/spirale/modelli/ope
 cp -rn ../spirale/it/.opencode/commands ../spirale/it/.opencode/plugins .opencode/   # facoltativo: nota di passaggio
 SPIRALE_AGENT=opencode sh .claude/skills/spirale/modelli/ciclo.sh
 
+# con pi invece: la skill copiata sopra, gli agenti di Claude Code e l'estensione (sottoagenti, web, nota di passaggio)
+mkdir -p .agents/skills && ln -s ../../.claude/skills/spirale .agents/skills/spirale   # pi non guarda in .claude/skills
+mkdir -p .claude/agents && cp ../spirale/it/.claude/skills/spirale/modelli/claude/agents/*.md .claude/agents/
+mkdir -p .pi && cp -rn ../spirale/it/.pi/extensions ../spirale/it/.pi/prompts .pi/
+pi                # dichiarare fidato il progetto, poi: /skill:spirale
+SPIRALE_AGENT=pi sh .claude/skills/spirale/modelli/ciclo.sh
+
 python3 .claude/skills/spirale/modelli/controlla.py --contesto       # a che punto è il ciclo, in una pagina
 python3 .claude/skills/spirale/modelli/controlla.py --contesto Q12   # ogni riga che cita una voce
 python3 .claude/skills/spirale/modelli/controlla.py                  # controllo meccanico
@@ -256,11 +263,11 @@ Poi `progetto.md` come sopra, con «Riferimento da replicare: no» (il codice es
 
 Con il primo la skill aggiunge la voce al backlog e la risolve in quell'iterazione. Con il secondo mette la voce in «Dopo LCA», oppure apre un incremento se il requisito contraddice un principio o una decisione provata.
 
-**Il corredo per la nota di passaggio** è indipendente dalla skill. `/handoff` aggiorna `HANDOFF.md`, una nota breve che dice dove si è interrotto il lavoro; un hook SessionStart (`.claude/hooks/handoff-start.sh`, richiede `jq`) la carica a ogni avvio di sessione, con lo stato di git. Per opencode lo stesso comando e un plugin sono in `.opencode/`.
+**Il corredo per la nota di passaggio** è indipendente dalla skill. `/handoff` aggiorna `HANDOFF.md`, una nota breve che dice dove si è interrotto il lavoro; un hook SessionStart (`.claude/hooks/handoff-start.sh`, richiede `jq`) la carica a ogni avvio di sessione, con lo stato di git. Per opencode lo stesso comando e un plugin sono in `.opencode/`; per pi lo stesso comando è in `.pi/prompts/` e l'estensione in `.pi/extensions/` carica la nota con lo stesso script.
 
 ## Che cosa hanno insegnato i primi progetti
 
-Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.18).
+Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.19).
 
 | Osservato | Correttivo | Versione |
 | --- | --- | --- |
@@ -279,6 +286,7 @@ Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al 
 | Tre fork di una sessione lunga sono partiti da circa 180 mila token ciascuno, contro i 23 mila di un sottoagente nuovo; il limite di passi nella consegna è stato superato almeno tre volte; la sessione principale ha letto l'83% dei token dell'affinamento | una sezione su come implementare una change con sottoagenti nuovi, agenti pronti con `maxTurns`, un livello per chi scrive il codice, una sessione nuova per iterazione e per change come modo predefinito | 1.18 |
 | Una misura di quattro ore messa dentro una change; le verifiche indipendenti di due change hanno trovato, eseguendo il codice, quattro difetti bloccanti sfuggiti ai test | misure lunghe in una coda fuori dalle change, la verifica prima delle misure, un revisore che prova a rompere il codice | 1.18 |
 | Dopo un aggiornamento della skill `stato.md` riportava ancora la soglia di revisione della versione vecchia | lo script di controllo confronta la soglia scritta nel progetto con la sua; come aggiornare la copia | 1.18 |
+| Su pi la skill non compariva nemmeno, e l'harness non aveva sottoagenti, strumenti web né ciclo | supporto per pi: link, estensione con `maxTurns` imposto, ciclo, costo delle sessioni | 1.19 |
 
 Che cosa hanno misurato i diciotto giorni:
 

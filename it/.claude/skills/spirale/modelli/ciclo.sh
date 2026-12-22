@@ -1,7 +1,7 @@
 #!/bin/sh
 # Il ciclo esterno della skill spirale: un'iterazione per sessione, finché non c'è un motivo per fermarsi. Ogni
 # iterazione parte da un contesto vuoto e rilegge solo i file: una sessione lunga rilegge a ogni richiesta tutto
-# ciò che ha già fatto. opencode non ha un ciclo suo; con Claude Code è il modo predefinito, /loop /spirale solo per poche iterazioni da guardare. Si lancia
+# ciò che ha già fatto. opencode e pi non hanno un ciclo loro; con Claude Code è il modo predefinito, /loop /spirale solo per poche iterazioni da guardare. Si lancia
 # dalla radice del progetto:
 #
 #     sh .claude/skills/spirale/modelli/ciclo.sh [numero massimo di iterazioni, predefinito 20]
@@ -9,16 +9,17 @@
 # Si ferma quando controlla.py --contesto esce con 3 (i file mostrano un motivo per fermarsi: la sua riga
 # «STOP:») o fallisce, quando un'iterazione chiude la risposta con una riga «STOP: <motivo>» (un motivo che solo l'agente
 # può giudicare), quando un'iterazione fallisce, o dopo il massimo. Ambiente: SPIRALE_AGENT, claude (predefinito,
-# esegue claude -p) oppure opencode (esegue opencode run); CHECK_ARGS, le opzioni di controlla.py per questo
-# progetto (progetto.md, «Script di controllo»); CLAUDE_ARGS oppure OPENCODE_ARGS, le opzioni dell'agente
-# (modello, permessi: senza una persona davanti i permessi vanno dati qui o nelle impostazioni del progetto).
+# esegue claude -p), opencode (esegue opencode run) oppure pi (esegue pi -p); CHECK_ARGS, le opzioni di controlla.py per questo
+# progetto (progetto.md, «Script di controllo»); CLAUDE_ARGS, OPENCODE_ARGS oppure PI_ARGS, le opzioni
+# dell'agente (modello, permessi: senza una persona davanti i permessi vanno dati qui o nelle impostazioni del
+# progetto; pi non ne chiede, e --approve gli fa caricare la .pi/ del progetto).
 set -u
 massimo=${1:-20}
 skill=.claude/skills/spirale
 registro=${TMPDIR:-/tmp}/spirale-ciclo.$$
 case ${SPIRALE_AGENT:-claude} in
-  claude|opencode) ;;
-  *) echo "SPIRALE_AGENT deve essere claude oppure opencode"; exit 2 ;;
+  claude|opencode|pi) ;;
+  *) echo "SPIRALE_AGENT deve essere claude, opencode oppure pi"; exit 2 ;;
 esac
 n=0
 while [ "$n" -lt "$massimo" ]; do
@@ -40,6 +41,8 @@ while [ "$n" -lt "$massimo" ]; do
   {
     if [ "${SPIRALE_AGENT:-claude}" = opencode ]; then
       opencode run ${OPENCODE_ARGS:-} "Carica la skill spirale ed esegui un'iterazione."
+    elif [ "${SPIRALE_AGENT:-claude}" = pi ]; then
+      pi -p --approve ${PI_ARGS:-} "Carica la skill spirale ed esegui un'iterazione." < /dev/null
     else
       claude -p ${CLAUDE_ARGS:-} "Carica la skill spirale ed esegui un'iterazione."
     fi

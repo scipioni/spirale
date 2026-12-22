@@ -114,7 +114,7 @@ Le autorizzazioni valgono come registrate in `stato.md`; qui c'è il modo d'uso.
 <Quale agente esegue la skill, e come fa ciò che la skill chiede senza
 nominare uno strumento: fermare il ciclo, gli strumenti web, i sottoagenti e
 il loro modello, il corredo della nota di passaggio, il costo delle sessioni.
-Tieni il blocco del tuo harness e cancella l'altro.>
+Tieni il blocco del tuo harness e cancella gli altri.>
 
 **Claude Code**
 
@@ -162,6 +162,31 @@ Tieni il blocco del tuo harness e cancella l'altro.>
 - Nota di passaggio: `.opencode/commands/handoff.md` e il plugin
   `.opencode/plugins/handoff-start.ts`, che esegue lo stesso script dell'hook.
 - Costo delle sessioni: `modelli/costo-sessioni.py --opencode`.
+
+**pi**
+
+- pi non cerca le skill in `.claude/skills/`: trova questa dal link
+  `.agents/skills/spirale`. A mano: `/skill:spirale [questione]`, in una
+  sessione nuova (`/new`) per ogni iterazione.
+- Ciclo: pi non ne ha uno; `SPIRALE_AGENT=pi modelli/ciclo.sh` esegue
+  un'iterazione per sessione (`pi -p`) finché `controlla.py --contesto` esce
+  con 3 o un'iterazione chiude con una riga `STOP: <motivo>`. Per fermarti,
+  chiudi la risposta con quella riga. pi non chiede permessi: i limiti sono
+  quelli dell'utente con cui gira.
+- Il resto viene dall'estensione `.pi/extensions/spirale.ts`, caricata
+  quando il progetto è dichiarato fidato.
+- Web: `web_search` (con il comando `claude`, sul suo abbonamento) e
+  `web_fetch`; sempre caricati.
+- Sottoagenti: lo strumento `subagent` (`agent`, `prompt`), con gli agenti
+  di `.claude/agents/` (modelli in `modelli/claude/agents/`): il livello si
+  sceglie nominando l'agente. `model` è un nome come `sonnet`, cercato nel
+  provider della sessione e poi in `claude-code`, o un `provider/id` intero;
+  il limite di passi è nel prompt dell'agente, e `maxTurns` è il riparo
+  imposto dall'estensione. Più chiamate in un messaggio vanno in parallelo;
+  un sottoagente parte sempre vuoto, non si riprende e non ne lancia altri.
+- Nota di passaggio: `.pi/prompts/handoff.md`; l'estensione carica la nota
+  con lo script dell'hook, `.claude/hooks/handoff-start.sh`.
+- Costo delle sessioni: `modelli/costo-sessioni.py --pi`.
 
 ## Modelli per compito
 

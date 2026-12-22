@@ -36,6 +36,7 @@ rules:
     - "Una change che tocca una garanzia, un numero o un dato scrive il suo criterio di accettazione in punti numerati prima del codice; un sottoagente nuovo lo rivede prima del codice (che cosa lo farebbe passare a torto) solo per la prova di un traguardo, una voce A o I = 3; i test nuovi si eseguono prima sul codice com'era, dove devono fallire, e ogni punto su una garanzia ha un test che ne uccide il mutante (il controllo tolto o invertito)"
     - "Il criterio di accettazione copre solo ciò che la change può rompere (punti misurabili sulle garanzie che tocca), non è una seconda specifica: circa 40 righe come misura indicativa, oltre il design dice perché"
   tasks:
+    - Dividere i task in gruppi che un sottoagente finisce entro un centinaio di passi, ognuno con i file che tocca; dire quali gruppi possono andare in parallelo
     - "Nella sezione «Workflow follow-up»: aggiornare piano delle change e voci Q in stato.md, registrare le nuove D, correggere la specifica dove il codice se n'è discostato"
 
 operations:
@@ -43,6 +44,9 @@ operations:
     guidance:
       - Se un P o una D non regge, o emerge una scelta di prodotto, fermarsi e riportarlo (voce A, incremento o domanda U) invece di aggirarlo nel codice
       - "Fino a tre change su pacchetti o file disgiunti vanno in parallelo, ognuna in un git worktree proprio; l'orchestratore le integra su main una alla volta (rebase, test del pacchetto, merge fast-forward) e solo lui aggiorna contatori, stato.md e diario, in serie"
+      - "Il codice di una change lunga lo scrivono sottoagenti nuovi con una consegna breve, non fork della sessione, uno per gruppo di task; i gruppi su file disgiunti vanno in parallelo; la sessione che guida riesegue i test, legge il diff e spunta i task (dopo-lca.md, Implementare con i sottoagenti)"
+      - "Ordine alla fine: test mirati e mutanti, verifica indipendente dove è obbligatoria e sue correzioni, suite intera se dovuta, misure per ultime; il revisore fa esperimenti per rompere il codice, non lo legge soltanto"
+      - "Una misura di un'ora o più resta fuori dalla change: il suo script si prova per pochi minuti e una riga va nella sezione Misure lunghe di stato.md, con la voce Q che chiude"
       - "Una verifica indipendente solo dove il passo 6 della skill spirale la rende obbligatoria (I = 3, una garanzia toccata, un verdetto che rivede una D o tocca un principio, smentita, una voce A o uno spostamento nel piano); al più due giri, il secondo solo su un difetto bloccante"
       - "Test mirati e del pacchetto toccato durante il lavoro e alla chiusura; la suite intera solo se la change tocca codice usato da più pacchetti o prima di un push dopo un gruppo di change; ogni test e ogni comando ha un tempo massimo, così quello che resta appeso fallisce da solo; stato, archivio, specifica e diario si leggono per ID (script di controllo con --contesto), non per intero"
   archive:

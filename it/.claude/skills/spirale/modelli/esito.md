@@ -29,6 +29,10 @@ nella lettura più severa.>
   scattata; altrimenti «una, misura deterministica»>
 - Garanzie sul banco: <quelle del prodotto che la misura tocca e che il
   banco attiva; quelle non attivate vanno nella riga «Portata»>
+- Prova pilota: <se la prova misura su un banco: che cosa è girato su dati a
+  perdere prima di fissare il criterio, quale controllo è fallito come deve,
+  la forbice di due esecuzioni uguali per una misura di tempo o di carico,
+  che cosa è stato corretto; altrimenti «non richiesta»>
 - Revisione del criterio: <per le prove che contano per un traguardo o una
   condizione di successo e per le voci A o con impatto 3, fatta prima di
   eseguire da un sottoagente nuovo: che cosa farebbe passare il criterio a

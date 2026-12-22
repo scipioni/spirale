@@ -160,8 +160,9 @@ inverte.
   o tocca un principio, `smentita`, una voce A o uno spostamento nel piano.
   Regola d'uscita: al più due giri, il secondo solo su un difetto bloccante
   e limitato a quello.
-- Una change che aspetta ore un'esecuzione è troppo grande o ha un test
-  senza limite: si divide, o si corregge prima il test.
+- Una change non aspetta ore un'esecuzione: è troppo grande, ha un test
+  senza limite, o contiene una misura lunga che va nella coda (sotto). Si
+  divide, o si corregge prima il test.
 - Se `progetto.md` nomina una prova a secco del prodotto dall'inizio alla
   fine (senza modelli a pagamento), una change che ne tocca il percorso la
   supera prima di essere archiviata: le parti funzionano insieme solo dove
@@ -170,6 +171,39 @@ inverte.
   prototipi (`.gitignore`, e nel design l'estratto che decide ogni punto);
   il commit che l'archivia ha un oggetto di una riga, come quello di
   un'iterazione.
+
+**Implementare con i sottoagenti.** La sessione che guida la change tiene
+le specifiche, il design e il giudizio; il codice di una change lunga lo
+scrivono sottoagenti nuovi (`deleghe.md`), una change piccola la fai tu.
+
+- Dividi i task della change in gruppi che finiscano entro il limite di
+  passi, ognuno con i file che tocca. I gruppi su file disgiunti vanno in parallelo;
+  quelli che condividono un file vanno uno dopo l'altro, o allo stesso
+  sottoagente.
+- La consegna dà i task del gruppo, i percorsi di design e specifiche con i
+  punti che valgono per lui, i file che può toccare, il comando dei test con
+  il suo tempo massimo. Il sottoagente scrive prima i test e ne restituisce
+  l'output, rosso e poi verde; non fa commit, non spunta i task e non tocca
+  `stato.md` né il diario.
+- Tu riesegui i test, leggi il diff, spunti i task. Il livello sta in
+  `progetto.md`, «Modelli per compito».
+- L'ordine alla fine: test mirati e mutanti, poi la verifica indipendente
+  dove è obbligatoria, poi le sue correzioni, poi la suite intera se è
+  dovuta, e per ultime le misure. Una verifica che trova un difetto dopo una
+  misura lunga fa buttare la misura.
+
+**Misure lunghe.** Una misura di un'ora o più (la memoria nel tempo, la
+durata, una notte di carico) resta fuori dalla change.
+
+- La change porta lo script della misura, provato per pochi minuti, e una
+  riga nella sezione «Misure lunghe» di `stato.md`: comando, durata, la voce
+  Q che chiude, entro quando. Il punto che decide è un limite di portata nel
+  design («misurato dopo: Q<n>»), e la change si archivia.
+- La coda si esegue quando la macchina è libera (di notte, tra due change),
+  una misura alla volta, su un commit annotato. L'esito è un evento nel
+  diario; se fallisce, apre una voce Q.
+- La prova di un traguardo non parte con una misura da cui dipende ancora in
+  coda, a meno che l'utente accetti il rischio.
 
 **Change in parallelo.** Fino a tre change vanno insieme quando toccano
 pacchetti o file disgiunti, e non la stessa istanza.

@@ -184,8 +184,9 @@ $EDITOR .claude/skills/spirale/progetto.md
 
 git switch -c affinamento
 claude            # poi: /spirale           (una iterazione)
-                  #  oppure: /loop /spirale   (ciclo autonomo, una sessione sola)
 sh .claude/skills/spirale/modelli/ciclo.sh   # ciclo autonomo, una sessione per iterazione, fino a STOP
+                  #  oppure, in una sessione: /loop /spirale   (poche iterazioni da guardare: il contesto cresce)
+mkdir -p .claude/agents && cp ../spirale/it/.claude/skills/spirale/modelli/claude/agents/*.md .claude/agents/   # un sottoagente per livello, con il suo limite di passi
 
 # con opencode invece
 mkdir -p .opencode/agents && cp ../spirale/it/.claude/skills/spirale/modelli/opencode/agents/*.md .opencode/agents/
@@ -259,7 +260,7 @@ Con il primo la skill aggiunge la voce al backlog e la risolve in quell'iterazio
 
 ## Che cosa hanno insegnato i primi progetti
 
-Il metodo è stato usato su due progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.17).
+Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.18).
 
 | Osservato | Correttivo | Versione |
 | --- | --- | --- |
@@ -274,6 +275,10 @@ Il metodo è stato usato su due progetti. Il primo è andato dalla specifica al 
 | I sottoagenti leggevano tre quarti dei token; un limite di passi scritto nella delega è stato superato da due deleghe su tre | limite di passi per delega, imposto dall'harness; una sessione per iterazione | 1.13, 1.14 |
 | Dopo LCA il ritmo lo davano revisioni, verifiche e consolidamenti di residui estetici più delle funzioni nuove (decisione della persona di ridurre i tempi di sviluppo) | revisione di coerenza ogni cinque change archiviate, rifiniture in un blocco alla fine dell'incremento, fino a tre change in parallelo in worktree, revisione del criterio e verifica indipendente solo dove obbligatorie, test proporzionati | 1.16 |
 | Difetti piccoli e chiari confermati con prove col modello, misure sul banco e campagne di mutanti che la lettura del codice rendeva inutili (osservazione della persona) | un difetto chiaro e circoscritto si corregge subito con uno o due test mirati; prove col modello e misure solo per i traguardi e gli effetti che il codice non mostra | 1.17 |
+| 12 prove su 28 finite `non concluso`, circa otto per il banco, i controlli o la macchina occupata: la revisione leggeva il criterio, nessuno provava il banco | prova pilota del banco su dati a perdere, prima di fissare il criterio | 1.18 |
+| Tre fork di una sessione lunga sono partiti da circa 180 mila token ciascuno, contro i 23 mila di un sottoagente nuovo; il limite di passi nella consegna è stato superato almeno tre volte; la sessione principale ha letto l'83% dei token dell'affinamento | una sezione su come implementare una change con sottoagenti nuovi, agenti pronti con `maxTurns`, un livello per chi scrive il codice, una sessione nuova per iterazione e per change come modo predefinito | 1.18 |
+| Una misura di quattro ore messa dentro una change; le verifiche indipendenti di due change hanno trovato, eseguendo il codice, quattro difetti bloccanti sfuggiti ai test | misure lunghe in una coda fuori dalle change, la verifica prima delle misure, un revisore che prova a rompere il codice | 1.18 |
+| Dopo un aggiornamento della skill `stato.md` riportava ancora la soglia di revisione della versione vecchia | lo script di controllo confronta la soglia scritta nel progetto con la sua; come aggiornare la copia | 1.18 |
 
 Che cosa hanno misurato i diciotto giorni:
 

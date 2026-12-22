@@ -12,7 +12,9 @@ model.
 
 - **May go to a lower tier**: reading the reference (step 3), web research
   (step 4), writing and running the prototype (step 5), only after the
-  criterion is written in `OUTCOME.md`.
+  criterion is written in `OUTCOME.md`; the code and tests of a change, only
+  after its specs, design and tasks are written (`after-lca.md`,
+  "Implementing with subagents").
 - **Stay with you**: the choice of the question, `Prob.` and `Imp.`, the
   criterion, the verdict, the update of the specification, the commitment
   review and what the coherence review changes. Its reading may go to a
@@ -31,6 +33,17 @@ model.
   date of every source, for the prototype the single command and the real
   output, not summarized. For the prototype it gets `OUTCOME.md` up to the
   criterion, which it does not change, and it does not assign the verdict.
+- **A fresh subagent, not a copy of the session.** Where the harness offers
+  both, launch an agent that starts empty with its brief, not a fork that
+  inherits the conversation. On one change three forks started from about
+  180 thousand tokens each, against 23 thousand for a fresh subagent, and
+  read more tokens than the four fresh ones of an earlier change. A fork is worth
+  it only when the brief would have to retell the conversation.
+- **A reviewer tries to break it.** Whoever reviews or checks code gets the
+  commands to run it and is asked for experiments, not only for a reading:
+  inputs at the edge, two events together, a process killed halfway, the
+  machine under load. It works in a scratch folder, changes nothing in the
+  repository and returns, for each flaw, the command that shows it.
 - **A short brief.** Every line of the brief is read again at each step of
   the subagent. As a guide it stays within 1,500 characters: the task, the
   IDs and the paths with `file:line`, what to return. Do not paste into it
@@ -58,7 +71,10 @@ model.
   task is split before launching. Every delegation has its limit, in the
   brief or among the standing limits of the agent's definition. The limit
   the harness enforces (opencode's `steps`, Claude Code's `maxTurns`) is a
-  guard set above it, because it cuts the subagent without a note. Once
+  guard set above it, because it cuts the subagent without a note; ready
+  agents with both are in `templates/claude/agents/` and
+  `templates/opencode/agents/`. A limit written only in the brief does not
+  hold: on two projects subagents passed it, once by more than three times. Once
   its limit is reached, the subagent writes in a file what it did, what is left and the commands it uses, and returns the path: the
   work goes on with a fresh subagent that starts from that note, not by
   continuing the old one. `templates/session-cost.py` measures the steps

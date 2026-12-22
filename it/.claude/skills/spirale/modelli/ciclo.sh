@@ -1,7 +1,7 @@
 #!/bin/sh
 # Il ciclo esterno della skill spirale: un'iterazione per sessione, finché non c'è un motivo per fermarsi. Ogni
 # iterazione parte da un contesto vuoto e rilegge solo i file: una sessione lunga rilegge a ogni richiesta tutto
-# ciò che ha già fatto. opencode non ha un ciclo suo; con Claude Code è l'alternativa a /loop /spirale. Si lancia
+# ciò che ha già fatto. opencode non ha un ciclo suo; con Claude Code è il modo predefinito, /loop /spirale solo per poche iterazioni da guardare. Si lancia
 # dalla radice del progetto:
 #
 #     sh .claude/skills/spirale/modelli/ciclo.sh [numero massimo di iterazioni, predefinito 20]

@@ -19,5 +19,6 @@ materiale, non la decisione.
 - Restituisci ciò che chiede la consegna, in una quarantina di righe: la
   conclusione con file:riga, le fonti con URL e data, il comando unico e il
   suo output reale (in un file, di cui dai il percorso, se è lungo).
-- Hai al massimo 40 passi. Quando sei vicino al limite, fermati e
-  riferisci ciò che hai e ciò che manca.
+- Hai al massimo 40 passi. Quando sei vicino al limite, fermati: scrivi
+  in un file che cosa hai fatto, che cosa resta e i comandi che usi, e
+  restituiscine il percorso.

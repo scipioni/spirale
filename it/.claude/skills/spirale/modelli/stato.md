@@ -55,6 +55,15 @@ traguardo contiene solo la prova. Stati: `da fare`, `in corso`, `archiviata`, `r
 | # | Change | Copre (D, Q, CS) | Dipende da | Stato |
 |---|---|---|---|---|
 
+## Misure lunghe
+
+Misure di un'ora o più, tenute fuori dalle change (`dopo-lca.md`, «Misure
+lunghe»): si eseguono una alla volta quando la macchina è libera, prima del
+traguardo che ne dipende. La riga si toglie quando la sua voce Q è chiusa.
+
+| Misura | Comando | Durata | Chiude | Entro quando | Stato |
+|---|---|---|---|---|---|
+
 ## Dopo LCA
 
 Questioni emerse dopo il traguardo LCA: non bloccano l'implementazione.

@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.17, 2026-12-20.
+Method version 1.18, 2026-12-22.
 
 One invocation runs **one complete iteration** of a risk-driven spiral: take
 the riskiest open question, settle it with evidence, update the
@@ -238,10 +238,10 @@ question, the hypothesis and the success criterion.
 - If the run measures on a bench or on the product's code, has calibration
   and validation cases or an examiner, or is not deterministic, or if it
   uses a seed or calls an LLM (unless the profile says no), read
-  `bench.md` first: calibration
-  and validation kept apart for cases and examiner too, a bench faithful to
-  the product, seeds and cases that get spent, LLMs in the test, repeated
-  measures.
+  `bench.md` first: a pilot of the bench before the criterion is final,
+  calibration and validation kept apart for cases and examiner too, a bench
+  faithful to the product, seeds and cases that get spent, LLMs in the test,
+  repeated measures.
 
 **Criterion review.** A flaw in the criterion found after the run costs a
 repetition. When the run counts for a milestone (LCA 4, IOC, the measure of
@@ -255,7 +255,8 @@ a success condition) or the entry has priority A or `Imp.` = 3:
 - fix the criterion before running, or write the limit in the "Scope" line
   of the verdict; record in `OUTCOME.md` what it found.
 
-After the first run the criterion is not touched again.
+After the first run that counts (the pilot does not) the criterion is not
+touched again.
 
 ### 3. Studying the reference (if relevant)
 
@@ -347,8 +348,9 @@ How:
 3. Give it `OUTCOME.md` up to and including "Results" with the result
    column empty, the code and the output, **not your verdict**.
 4. Ask it which verdict follows from the output, the flaw that would
-   overturn it (a case not tested, a check that cannot fail), and what the
-   verdict, even if right to the letter, does not prove.
+   overturn it (a case not tested, a check that cannot fail), looked for by
+   running the code and not only reading it, and what the verdict, even if
+   right to the letter, does not prove.
 5. Record in `OUTCOME.md`, section "Independent check", the reviewer's
    verdict, the flaws found, what changed and how you resolved a
    disagreement. An unresolved disagreement turns the verdict into

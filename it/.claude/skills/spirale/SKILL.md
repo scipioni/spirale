@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.17, 2026-12-20.
+Metodo versione 1.18, 2026-12-22.
 
 Ogni invocazione esegue **una sola iterazione** completa di una spirale
 guidata dal rischio: si affronta la questione più rischiosa, la si risolve
@@ -244,9 +244,9 @@ l'ipotesi e il criterio di successo.
 - Se la prova misura su un banco o sul codice del prodotto, ha casi di
   taratura e di verifica o un esaminatore, o non è deterministica, oppure
   se usa un seme o chiama un LLM (a meno che il profilo dica no), leggi
-  prima `banco.md`: taratura e
-  verifica separate anche per casi ed esaminatore, un banco fedele al
-  prodotto, semi e casi che si consumano, LLM nella prova, misure ripetute.
+  prima `banco.md`: prova pilota, taratura e verifica separate anche per
+  casi ed esaminatore, banco fedele al prodotto, semi e casi che si
+  consumano, LLM nella prova, misure ripetute.
 
 **Revisione del criterio.** Un difetto del criterio trovato a prova fatta
 costa una ripetizione. Quando la prova conta per un traguardo (LCA 4, IOC,
@@ -261,7 +261,7 @@ la misura di una condizione di successo) o la voce è di priorità A o ha
 - correggi il criterio prima di eseguire, oppure scrivi il limite nella
   riga «Portata» del verdetto; annota in `ESITO.md` che cosa ha trovato.
 
-Dopo la prima esecuzione il criterio non si tocca più.
+Dopo la prima esecuzione che conta il criterio non si tocca più.
 
 ### 3. Studio del riferimento (se pertinente)
 
@@ -353,8 +353,9 @@ Come:
 3. Dagli `ESITO.md` fino a «Risultati» compreso con la colonna esito vuota,
    il codice e l'output, **non il tuo verdetto**.
 4. Chiedigli quale verdetto segue dall'output, il difetto che lo
-   rovescerebbe (caso non provato, controllo che non può fallire), e che
-   cosa il verdetto, anche se giusto alla lettera, non dimostra.
+   rovescerebbe (caso non provato, controllo che non può fallire), cercato
+   eseguendo il codice e non solo leggendolo, e che cosa il verdetto, anche
+   se giusto alla lettera, non dimostra.
 5. Annota in `ESITO.md`, sezione «Verifica indipendente», il verdetto del
    revisore, i difetti trovati, cosa è cambiato e come hai risolto un
    disaccordo. Un disaccordo non risolto porta il verdetto a `parziale`.

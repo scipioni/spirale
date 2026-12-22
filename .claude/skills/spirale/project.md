@@ -117,19 +117,27 @@ delete the other one.>
 
 **Claude Code**
 
-- Loop, one session per iteration: `templates/loop.sh` (`claude -p`), each
+- Loop, one session per iteration, the default: `templates/loop.sh` (`claude -p`), each
   from an empty context, until `check.py --context` exits with 3 or an
   iteration ends with a line `STOP: <reason>`. To stop, end your answer
   with that line.
-- Loop in a single session: `/loop /spirale`, stopped with
-  `ScheduleWakeup` and `stop: true`. The context grows with every
-  iteration and is reread at every request.
+- Loop in a single session, only for two or three iterations you want to
+  watch: `/loop /spirale`, stopped with `ScheduleWakeup` and `stop: true`.
+  The context grows with every iteration and is reread at every request: on
+  one project the main session read 83% of the tokens of the refinement. By
+  hand too, start a new session (or `/clear`) for each iteration and each
+  change: the files hold the state.
 - Web: `WebSearch` and `WebFetch`, loaded with ToolSearch if they are deferred.
 - Subagents: the Agent tool, `Explore` to read code, `general-purpose` for
   research; the model in its `model` parameter (tiers in "Models per task");
-  project subagents in `.claude/agents/`, each with its step limit among
-  its standing limits and `maxTurns` set above it; for the others the
-  step limit is written in the brief.
+  one agent per tier in `.claude/agents/` (templates in
+  `templates/claude/agents/`), with the step limit in its prompt and
+  `maxTurns` set above it as the guard the harness enforces; project
+  subagents go there too, with the same two limits. For the built-in
+  agents the step limit is only in the brief, and nothing enforces it.
+  At the limit the tool suggests resuming the agent with `SendMessage`,
+  which gives it the whole limit again: launch a fresh one from its note
+  or from the diff instead. Not a fork of the session (`delegation.md`).
 - Handoff kit: `.claude/commands/handoff.md`, and the SessionStart hook
   `.claude/hooks/handoff-start.sh` wired in `.claude/settings.json`.
 - Session cost: `templates/session-cost.py` (transcripts in
@@ -170,6 +178,7 @@ delegations hold.>
 | Inventory: reading the reference | <cheap> |
 | Web research | <middle> |
 | Prototype: writing and running, once the criterion is written | <middle> |
+| Change: code and tests of a group of tasks, once specs and design are written | <main; middle for groups that touch no guarantee, when the reviews show that the delegations hold> |
 | Criterion review, independent check, reading of the coherence review | main; never lower |
 
 <Project subagents, if any (in the harness's agents folder): name, role,

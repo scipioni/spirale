@@ -57,6 +57,15 @@ milestone contains only the run. Statuses: `to do`, `in progress`, `archived`, `
 | # | Change | Covers (D, Q, CS) | Depends on | Status |
 |---|---|---|---|---|
 
+## Long measures
+
+Measures of an hour or more, kept out of the changes (`after-lca.md`, "Long
+measures"): run one at a time when the machine is free, before the milestone
+that depends on them. The row is removed when its Q entry is closed.
+
+| Measure | Command | Duration | Closes | By when | Status |
+|---|---|---|---|---|---|
+
 ## After LCA
 
 Questions that came up after the LCA milestone: they do not block

@@ -184,8 +184,9 @@ $EDITOR .claude/skills/spirale/project.md
 
 git switch -c spirale
 claude            # then: /spirale           (one iteration)
-                  #   or: /loop /spirale     (autonomous loop, one session)
 sh .claude/skills/spirale/templates/loop.sh   # autonomous loop, one session per iteration, until STOP
+                  #   or, in a session: /loop /spirale   (a few iterations to watch: the context grows)
+mkdir -p .claude/agents && cp ../spirale/.claude/skills/spirale/templates/claude/agents/*.md .claude/agents/   # one subagent per tier, with its step limit
 
 # with opencode instead
 mkdir -p .opencode/agents && cp ../spirale/.claude/skills/spirale/templates/opencode/agents/*.md .opencode/agents/
@@ -196,6 +197,8 @@ python3 .claude/skills/spirale/templates/check.py --context       # where the lo
 python3 .claude/skills/spirale/templates/check.py --context Q12   # every line that cites an entry
 python3 .claude/skills/spirale/templates/check.py                 # mechanical check
 ```
+
+**Upgrading a project's copy.** Copy the new files over the old ones except `project.md`, which is yours: compare it with the new template and take the new rows. Do the same with `openspec/config.yaml` and the header of `state.md`, which were copied from the templates; then run the check script, which warns if the review threshold written there is that of an earlier version.
 
 The Italian version of the skill, with Italian file names and templates, is in `it/.claude/skills/spirale/`.
 
@@ -261,7 +264,7 @@ With the first the skill adds the entry to the backlog and settles it in that it
 
 ## What the first projects taught
 
-The method was used on two projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.17).
+The method was used on three projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.18).
 
 | Observed | Corrective | Version |
 | --- | --- | --- |
@@ -276,6 +279,10 @@ The method was used on two projects. The first went from specification to produc
 | Subagents read three quarters of the tokens; a step limit written in the brief was passed by two delegations out of three | step limit per delegation, enforced by the harness; one session per iteration | 1.13, 1.14 |
 | After LCA the pace was set by reviews, checks and consolidation of cosmetic leftovers more than by new functions (the person's decision to cut development time) | coherence review every five archived changes, polish in one block at the end of the increment, up to three changes in parallel in worktrees, criterion review and independent check only where mandatory, tests in proportion | 1.16 |
 | Small, clear flaws were confirmed with model runs, bench measures and mutant campaigns that reading the code made unnecessary (the person's remark) | a clear, contained flaw is fixed at once with one or two targeted tests; runs with the model and measures only for milestones and effects the code does not show | 1.17 |
+| 12 runs out of 28 ended `inconclusive`, about eight for the bench, the controls or a busy machine: the review read the criterion, nobody tried the bench | pilot of the bench on throwaway data, before the criterion is final | 1.18 |
+| Three forks of a long session each started from about 180 thousand tokens, against 23 thousand for a fresh subagent; the step limit in the brief was passed at least three times; the main session read 83% of the tokens of the refinement | a section on implementing a change with fresh subagents, ready agents with `maxTurns`, a tier for whoever writes the code, a new session per iteration and per change as the default | 1.18 |
+| A four-hour measure was put inside a change; the independent checks of two changes found four blocking flaws the tests had missed, by running the code | long measures in a queue outside the changes, the check before the measures, a reviewer that tries to break the code | 1.18 |
+| After an upgrade of the skill `state.md` still gave the review threshold of the old version | the check script compares the threshold written in the project with its own; how to upgrade the copy | 1.18 |
 
 What the eighteen days measured:
 

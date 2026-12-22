@@ -6,6 +6,30 @@ taratura e di verifica o un esaminatore, o non è deterministica; e, se il
 profilo di `progetto.md` non dice no, di una prova che usa un seme o chiama
 un LLM.
 
+**Prova pilota del banco.** Prima di fissare il criterio, e prima della sua
+revisione, un'esecuzione di pochi minuti su dati a perdere mostra che il
+banco sa decidere. In un progetto 12 prove su 28 sono finite `non
+concluso`, circa otto per colpa del banco, dei controlli o del carico della
+macchina, non dell'ipotesi: nessuno aveva provato il banco, si era solo
+letto il criterio.
+
+- **Da un capo all'altro**: il comando unico va dai dati alla tabella dei
+  punti, script di analisi compreso, sul caso più piccolo.
+- **I controlli possono fallire**: la variante palesemente sbagliata (il
+  controllo tolto, il modello vuoto, il valore atteso sbagliato) fallisce i
+  punti che deve fallire, e quella giusta può superarli.
+- **La macchina è abbastanza libera**: per una misura di tempo o di carico,
+  due esecuzioni uguali danno la forbice; se è più larga del margine della
+  soglia, il banco non decide. Prima di eseguire libera la macchina, allunga
+  la misura o cambia ciò che misuri.
+- **Vale come taratura**: i casi e i semi che legge sono consumati, e i suoi
+  numeri non stanno nei risultati. Può correggere banco, punti e soglie,
+  perché non c'è ancora una prova che conta; dopo quella il criterio non si
+  tocca più.
+- Una riga in `ESITO.md` («Prova pilota»): che cosa è girato, che cosa ha
+  corretto. Se la prova pilota fallisce due volte per il banco, il banco è
+  una questione a sé: una prova più piccola, o una voce Q.
+
 **Casi ed esaminatore.** La separazione tra taratura e verifica vale per i
 dati, per i **casi** e per l'**esaminatore**.
 

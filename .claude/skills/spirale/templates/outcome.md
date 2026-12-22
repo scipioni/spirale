@@ -29,6 +29,10 @@ in its strictest reading.>
   otherwise "one, deterministic measure">
 - Guarantees on the bench: <those of the product the measurement touches
   and the bench triggers; those not triggered go in the "Scope" line>
+- Bench pilot: <if the run measures on a bench: what ran on throwaway data
+  before the criterion was final, which control failed as it must, the spread
+  of two equal runs for a measure of time or load, what was corrected;
+  otherwise "not required">
 - Criterion review: <for runs that count for a milestone or a success
   condition and for entries of priority A or with impact 3, done before running
   by a fresh subagent: what would make the criterion pass wrongly, what was

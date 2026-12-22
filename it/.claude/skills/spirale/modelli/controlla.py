@@ -269,6 +269,19 @@ def controlla_diario(stato: str, diario: str, da: str = "", corrente: str | None
     info.append(f"diario: {len(iterazioni)} iterazioni, {eventi} eventi")
 
 
+ORDINALI = ("prima", "seconda", "terza", "quarta", "quinta", "sesta", "settima", "ottava", "nona", "decima")
+
+
+def controlla_soglia(nome: str, testo: str) -> None:
+    """Un testo copiato dai modelli di una versione precedente conserva la soglia di allora dopo l'aggiornamento della
+    skill, e l'agente segue ciò che legge lì, non ciò che applica questo script."""
+    dovuta = ORDINALI[REVISIONE_CHANGE - 1]
+    dette = {m.group(1).lower() for m in re.finditer(r"\balla\s+(\w+)\s+(?:change\s+archiviata|la\s+revisione)", testo, re.I)}
+    if vecchie := [o for o in ORDINALI if o in dette and o != dovuta]:
+        avvisi.append(f"{nome}: la revisione di coerenza risulta dovuta alla {', '.join(vecchie)} change archiviata, per la "
+                      f"skill è la {dovuta}: testo di una versione precedente, allinealo al modello")
+
+
 def controlla_revisioni(stato: str, dir_rev: Path) -> None:
     m = re.search(r"Iterazioni eseguite:\s*\**(\d+)", stato)
     p = re.search(r"Prossima revisione di coerenza:[^\n]*?iterazione\s+(\d+)", stato)
@@ -995,6 +1008,7 @@ def main() -> int:
         q = prova("backlog", controlla_backlog, stato, archivio) or {}
         rischi = prova("rischi accettati", controlla_rischi, stato) or set()
         prova("revisioni", controlla_revisioni, stato, aff / "revisioni")
+        prova("soglia delle revisioni", controlla_soglia, "stato.md", stato.partition("\n## ")[0])
         if diario is not None:
             prova("diario", controlla_diario, stato, diario, a.diario_da, corrente, a.tetto_da)
     if spec is not None:
@@ -1013,6 +1027,8 @@ def main() -> int:
     registro = prova("registro dei semi", registro_semi, corpo)
     prova("registro dei semi", controlla_registro_semi, corpo)
     prova("ESITO.md", controlla_esiti, radice / a.prototipi, a.prototipi_da, registro, dove)
+    if (config := radice / Path(a.openspec).parent / "config.yaml").is_file():
+        prova("soglia delle revisioni", controlla_soglia, "config.yaml", config.read_text(encoding="utf-8"))
     prova("file pesanti", controlla_pesanti, radice, [a.prototipi, a.openspec])
 
     for x in info:

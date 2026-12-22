@@ -268,6 +268,19 @@ def check_journal(state: str, journal: str, start: str = "", current: str | None
     info.append(f"journal: {len(iterations)} iterations, {events} events")
 
 
+ORDINALS = ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth")
+
+
+def check_threshold(name: str, text: str) -> None:
+    """A text copied from the templates of an earlier version keeps the threshold of that version after the skill is
+    upgraded, and the agent follows what it reads there, not what this script applies."""
+    due = ORDINALS[REVIEW_CHANGES - 1]
+    said = {m.group(1).lower() for m in re.finditer(r"\bat\s+the\s+(\w+)\s+(?:change\s+archived|the\s+review)", text, re.I)}
+    if old := [o for o in ORDINALS if o in said and o != due]:
+        warnings.append(f"{name}: the coherence review is said to be due at the {', '.join(old)} archived change, for the "
+                        f"skill it is the {due}: text of an earlier version, align it with the template")
+
+
 def check_reviews(state: str, reviews_dir: Path) -> None:
     m = re.search(r"Iterations run:\s*\**(\d+)", state)
     p = re.search(r"Next coherence review:[^\n]*?iteration\s+(\d+)", state)
@@ -990,6 +1003,7 @@ def main() -> int:
         q = attempt("backlog", check_backlog, state, archive) or {}
         risks = attempt("accepted risks", check_risks, state) or set()
         attempt("reviews", check_reviews, state, spir / "reviews")
+        attempt("review threshold", check_threshold, "state.md", state.partition("\n## ")[0])
         if journal is not None:
             attempt("journal", check_journal, state, journal, a.journal_from, current, a.cap_from)
     if spec is not None:
@@ -1008,6 +1022,8 @@ def main() -> int:
     register = attempt("seed register", seed_register, body)
     attempt("seed register", check_seed_register, body)
     attempt("OUTCOME.md", check_outcomes, root / a.prototypes, a.prototypes_from, register, where)
+    if (config := root / Path(a.openspec).parent / "config.yaml").is_file():
+        attempt("review threshold", check_threshold, "config.yaml", config.read_text(encoding="utf-8"))
     attempt("heavy files", check_heavy, root, [a.prototypes, a.openspec])
 
     for x in info:

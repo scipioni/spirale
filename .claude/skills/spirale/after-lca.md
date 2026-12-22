@@ -159,8 +159,9 @@ guarantee has a test that fails when its check is removed or inverted.
   `Imp.` = 3, a guarantee touched, a verdict that revises a D or touches a
   principle, `refuted`, an A entry or a move in the plan. Exit rule: at
   most two rounds, the second only on a blocking finding and limited to it.
-- A change that waits hours on a run is too large or has a test without a
-  limit: split it, or fix the test first.
+- A change does not wait hours on a run: it is too large, has a test without
+  a limit, or holds a long measure that goes in the queue (below). Split it,
+  or fix the test first.
 - If `project.md` names a dry run of the product from start to end (no paid
   model), a change that touches its path passes it before it is archived:
   the parts work together only where they are run together.
@@ -168,6 +169,39 @@ guarantee has a test that fails when its check is removed or inverted.
   (`.gitignore`, and in the design the excerpt that decides each point);
   the commit that archives it has a one-line subject, like the commit of an
   iteration.
+
+**Implementing with subagents.** The session that leads the change keeps
+the specs, the design and the judgment; the code of a long change is
+written by fresh subagents (`delegation.md`), while a small change you do
+yourself.
+
+- Divide the tasks of the change into groups that end within the step limit, each with
+  the files it touches. Groups on disjoint files run in parallel; those that
+  share a file go one after the other, or to the same subagent.
+- The brief gives the tasks of the group, the paths of design and specs with
+  the points that hold for it, the files it may touch, the test command with
+  its time limit. The subagent writes the tests first and returns their
+  output, red and then green; it does not commit, does not tick tasks and
+  does not touch `state.md` or the journal.
+- You rerun the tests, read the diff, tick the tasks. The tier is in
+  `project.md`, "Models per task".
+- The order at the end: targeted tests and mutants, then the independent
+  check where it is mandatory, then its fixes, then the whole suite if it is due, and
+  the measures last. A check that finds a flaw after a long measure throws
+  the measure away.
+
+**Long measures.** A measure of an hour or more (memory over time,
+endurance, a night of load) stays out of the change.
+
+- The change carries the script of the measure, tried for a few minutes, and
+  a row in the "Long measures" section of `state.md`: command, duration,
+  the Q entry it closes, by when. The point it decides is a scope limit in
+  the design ("measured later: Q<n>"), and the change is archived.
+- The queue runs when the machine is free (at night, between two changes),
+  one measure at a time, on a commit written down. Its outcome is an event
+  in the journal; if it fails, it opens a Q entry.
+- The run of a milestone does not start with a measure it depends on still
+  in the queue, unless the user accepts the risk.
 
 **Changes in parallel.** Up to three changes run together when they touch
 disjoint packages or files, and not the same instance.

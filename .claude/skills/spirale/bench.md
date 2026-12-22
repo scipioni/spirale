@@ -5,6 +5,29 @@ a run that measures on a bench or on the product's code, has calibration and
 validation cases or an examiner, or is not deterministic; and, unless the
 profile of `project.md` says no, of a run that uses a seed or calls an LLM.
 
+**Pilot of the bench.** Before the criterion is final, and before its
+review, a run of a few minutes on throwaway data shows that the bench can
+decide. On one project 12 runs out of 28 ended `inconclusive`, about eight
+of them because of the bench, the controls or the load of the machine, not
+of the hypothesis: nobody had tried the bench, only read the criterion.
+
+- **End to end**: the single command goes from the data to the table of the
+  points, analysis script included, on the smallest case.
+- **The controls can fail**: the plainly wrong variant (the check removed,
+  the empty model, the wrong expected value) fails the points it must fail,
+  and the right one can pass them.
+- **The machine is free enough**: for a measure of time or load, two equal
+  runs give the spread; if it is wider than the margin of the threshold,
+  the bench does not decide. Free the machine, lengthen the measure or
+  change what is measured, before running.
+- **It counts as calibration**: the cases and seeds it reads are spent, and
+  its numbers are not in the results. It may correct bench, points and
+  thresholds, because no run that counts exists yet; after that run the
+  criterion is no longer touched.
+- One line in `OUTCOME.md` ("Bench pilot"): what ran, what it corrected.
+  If the pilot fails twice for the bench, the bench is a question of its
+  own: a smaller run, or a Q entry.
+
 **Cases and examiner.** Calibration and validation are kept apart for the
 data, for the **cases** and for the **examiner**.
 

@@ -14,7 +14,9 @@ della sessione.
 
 - **Si possono delegare a un livello inferiore**: la lettura del riferimento
   (passo 3), la ricerca su internet (passo 4), la scrittura e l'esecuzione
-  del prototipo (passo 5), solo dopo che il criterio è scritto in `ESITO.md`.
+  del prototipo (passo 5), solo dopo che il criterio è scritto in `ESITO.md`;
+  il codice e i test di una change, solo dopo che specifiche, design e task
+  sono scritti (`dopo-lca.md`, «Implementare con i sottoagenti»).
 - **Restano a te**: la scelta della questione, `Prob.` e `Imp.`, il criterio,
   il verdetto, l'aggiornamento della specifica, la revisione d'impegno e ciò
   che la revisione di coerenza cambia. La sua lettura può andare a un
@@ -34,6 +36,19 @@ della sessione.
   per la ricerca URL e data di ogni fonte, per il prototipo il comando unico
   e l'output reale, non riassunto. Per il prototipo riceve `ESITO.md` fino al
   criterio, che non modifica, e non assegna il verdetto.
+- **Un sottoagente nuovo, non una copia della sessione.** Dove l'harness
+  offre entrambi, lancia un agente che parte vuoto con la sua consegna, non
+  un fork che eredita la conversazione. In una change tre fork sono partiti
+  da circa 180 mila token ciascuno, contro i 23 mila di un sottoagente
+  nuovo, e hanno letto più token dei quattro sottoagenti nuovi di una change
+  precedente. Un fork conviene solo quando la consegna dovrebbe raccontare
+  di nuovo la conversazione.
+- **Un revisore prova a romperlo.** Chi rivede o verifica del codice riceve
+  i comandi per eseguirlo e gli si chiedono esperimenti, non solo una
+  lettura: ingressi al limite, due eventi insieme, un processo ucciso a
+  metà, la macchina sotto carico. Lavora in una cartella a perdere, non
+  cambia nulla nel repository e restituisce, per ogni difetto, il comando
+  che lo mostra.
 - **Una consegna breve.** Ogni riga della consegna si rilegge a ogni passo
   del sottoagente. Come guida sta entro 1500 caratteri: il compito, gli ID
   e i percorsi con `file:riga`, che cosa restituire. Non incollarvi il
@@ -64,7 +79,10 @@ della sessione.
   il suo limite, nella consegna o tra i limiti di sempre della definizione
   dell'agente. Il limite imposto dall'harness (gli `steps` di opencode,
   `maxTurns` di Claude Code) è un riparo messo sopra quello, perché ferma
-  il sottoagente senza la nota. Raggiunto il suo limite, il sottoagente
+  il sottoagente senza la nota; agenti pronti con entrambi sono in
+  `modelli/claude/agents/` e `modelli/opencode/agents/`. Un limite scritto
+  solo nella consegna non tiene: in due progetti dei sottoagenti l'hanno
+  superato, una volta di oltre tre volte. Raggiunto il suo limite, il sottoagente
   scrive in un file che cosa ha fatto, che cosa resta e i comandi che usa, e restituisce il percorso: il lavoro prosegue con un
   sottoagente nuovo che parte da quella nota, non continuando il vecchio.
   `modelli/costo-sessioni.py` misura i passi dalle trascrizioni (mediana,

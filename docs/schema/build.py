@@ -9,8 +9,8 @@ sys.dont_write_bytecode = True
 import a3
 
 # Bump these when the content of the schemas changes: A4 and A3 share them.
-VERSION = "1.17"
-DATE = (2026, 12, 19)
+VERSION = "1.18"
+DATE = (2026, 12, 22)
 MONTHS = {"en": "January February March April May June July August September October November December".split(),
           "it": "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()}
 
@@ -34,7 +34,7 @@ T = {
          ("4 · Judge and update", "each point yes or no, confirmed only if all are; independent check and its scope; decision (D) in the spec; one commit")],
   start="draft 1", lca="LCA", lca_sub=["spec", "ready"], back="back",
   legend=[("start", "draft 1: hypotheses marked [to verify]"), ("lco", "LCO milestone"),
-          ("rev", "commitment review: every 5 turns, or 3 changes after LCA, the person confirms")],
+          ("rev", "commitment review: every 5 turns, or 5 changes after LCA, the person confirms")],
   p2=dict(label="PHASE 2 · IMPLEMENTATION", title="OpenSpec: building the product, one change at a time",
           facts=["**Question** what must this change do?   **Proof** scenarios checked by the tests",
                  "**Writes** openspec/, product code   **Does not touch** scope, principles, decisions D"]),
@@ -75,7 +75,7 @@ T = {
          ("prototypes/NNN/", "code, OUTCOME.md", 1), ("bench.csv", "data shared by prototypes", 1),
          ("reviews/R<NN>.md", "for the person", 1), ("check.py", "the mechanical check", 0),
          ("openspec/", "changes and specs", 2), ("HANDOFF.md", "where work stopped", 0)],
-  foot="Boehm's spiral, run by an agent  ·  /loop /spirale  ·  github.com/scipioni/spirale"),
+  foot="Boehm's spiral, run by an agent  ·  /spirale  ·  github.com/scipioni/spirale"),
  "it": dict(
   out="it/docs/spirale", title="Spirale", tag="progettare per evidenze",
   sub="Prima di scrivere il codice, un agente verifica le scelte tecniche una alla volta, con le prove. Quando la specifica è pronta, il codice si scrive una change alla volta con OpenSpec.",
@@ -88,7 +88,7 @@ T = {
          ("4 · Giudica e aggiorna", "punti sì o no, confermata solo se tutti sì; verifica indipendente e sua portata; decisione (D) nella specifica; un commit")],
   start="bozza 1", lca="LCA", lca_sub=["specifica", "pronta"], back="ritorno",
   legend=[("start", "bozza 1: ipotesi marcate [da verificare]"), ("lco", "traguardo LCO"),
-          ("rev", "revisione d'impegno: ogni 5 giri, o ogni 3 change dopo LCA, la persona conferma")],
+          ("rev", "revisione d'impegno: ogni 5 giri, o ogni 5 change dopo LCA, la persona conferma")],
   p2=dict(label="FASE 2 · IMPLEMENTAZIONE", title="OpenSpec: costruire il prodotto, una change alla volta",
           facts=["**Domanda** cosa deve fare questa change?   **Prova** scenari verificati dai test",
                  "**Scrive** openspec/, codice del prodotto   **Non tocca** scopo, principi, decisioni D"]),
@@ -129,7 +129,7 @@ T = {
          ("prototipi/NNN/", "codice ed ESITO.md", 1), ("banco.csv", "dati per più prototipi", 1),
          ("revisioni/R<NN>.md", "per la persona", 1), ("controlla.py", "controllo meccanico", 0),
          ("openspec/", "change e specifiche", 2), ("HANDOFF.md", "dove ci si è fermati", 0)],
-  foot="La spirale di Boehm, eseguita da un agente  ·  /loop /spirale  ·  github.com/scipioni/spirale"),
+  foot="La spirale di Boehm, eseguita da un agente  ·  /spirale  ·  github.com/scipioni/spirale"),
 }
 
 e = html.escape

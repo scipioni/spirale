@@ -1,7 +1,7 @@
 #!/bin/sh
 # The outer loop of the spirale skill: one iteration per session, until a reason to stop. Every iteration starts
 # from an empty context and rereads only the files: a long session rereads at every request all it has already
-# done. opencode has no loop of its own; with Claude Code this is the alternative to /loop /spirale. Run it from
+# done. opencode has no loop of its own; with Claude Code this is the default, /loop /spirale only for a few iterations to watch. Run it from
 # the project root:
 #
 #     sh .claude/skills/spirale/templates/loop.sh [max iterations, default 20]

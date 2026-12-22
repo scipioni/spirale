@@ -118,20 +118,28 @@ Tieni il blocco del tuo harness e cancella l'altro.>
 
 **Claude Code**
 
-- Ciclo, una sessione per iterazione: `modelli/ciclo.sh` (`claude -p`),
+- Ciclo, una sessione per iterazione, il modo predefinito: `modelli/ciclo.sh` (`claude -p`),
   ognuna da un contesto vuoto, finché `controlla.py --contesto` esce con 3
   o un'iterazione chiude con una riga `STOP: <motivo>`. Per fermarti,
   chiudi la risposta con quella riga.
-- Ciclo in una sessione sola: `/loop /spirale`, fermato con
-  `ScheduleWakeup` e `stop: true`. Il contesto cresce a ogni iterazione e
-  si rilegge a ogni richiesta.
+- Ciclo in una sessione sola, solo per due o tre iterazioni da guardare:
+  `/loop /spirale`, fermato con `ScheduleWakeup` e `stop: true`. Il contesto
+  cresce a ogni iterazione e si rilegge a ogni richiesta: in un progetto la
+  sessione principale ha letto l'83% dei token dell'affinamento. Anche a
+  mano, una sessione nuova (o `/clear`) per ogni iterazione e per ogni
+  change: lo stato sta nei file.
 - Web: `WebSearch` e `WebFetch`, caricati con ToolSearch se sono differiti.
 - Sottoagenti: lo strumento Agent, `Explore` per leggere codice,
   `general-purpose` per le ricerche; il modello nel suo parametro `model`
-  (livelli in «Modelli per compito»); i sottoagenti del progetto in
-  `.claude/agents/`, ognuno con il limite di passi tra i suoi limiti di
-  sempre e `maxTurns` sopra quello; per gli altri il limite di passi si
-  scrive nella consegna.
+  (livelli in «Modelli per compito»); un agente per livello in
+  `.claude/agents/` (modelli in `modelli/claude/agents/`), con il limite di
+  passi nel prompt e `maxTurns` sopra quello come riparo imposto
+  dall'harness; anche i sottoagenti del progetto vanno lì, con gli stessi
+  due limiti. Per gli agenti predefiniti il limite di passi sta solo nella
+  consegna, e nulla lo impone. Al limite lo strumento propone di riprendere
+  l'agente con `SendMessage`, che gli ridà il limite intero: lanciane invece
+  uno nuovo dalla sua nota o dal diff. Non un fork della sessione
+  (`deleghe.md`).
 - Nota di passaggio: `.claude/commands/handoff.md` e l'hook SessionStart
   `.claude/hooks/handoff-start.sh` collegato in `.claude/settings.json`.
 - Costo delle sessioni: `modelli/costo-sessioni.py` (trascrizioni in
@@ -173,6 +181,7 @@ d'impegno mostrano che le deleghe reggono.>
 | Inventario: lettura del riferimento | <economico> |
 | Ricerca su internet | <intermedio> |
 | Prototipo: scrittura ed esecuzione, a criterio scritto | <intermedio> |
+| Change: codice e test di un gruppo di task, a specifiche e design scritti | <principale; intermedio per i gruppi che non toccano garanzie, quando le revisioni mostrano che le deleghe reggono> |
 | Revisione del criterio, verifica indipendente, lettura della revisione di coerenza | principale; mai inferiore |
 
 <Sottoagenti del progetto, se ci sono (nella cartella degli agenti

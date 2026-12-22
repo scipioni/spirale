@@ -36,6 +36,7 @@ rules:
     - "A change that touches a guarantee, a number or data writes its acceptance criterion in numbered points before the code; a fresh subagent reviews it before the code (what would make it pass wrongly) only for the run of a milestone, an A entry or Imp. = 3; the new tests are first run on the code as it was, where they must fail, and every point on a guarantee has a test that kills its mutant (the check removed or inverted)"
     - "The acceptance criterion covers only what the change can break (measurable points on the guarantees it touches), it is not a second specification: about 40 lines as a guide, beyond that the design says why"
   tasks:
+    - Divide the tasks into groups that a subagent ends within about 100 steps, each with the files it touches; say which groups can run in parallel
     - "In the \"Workflow follow-up\" section: update the change plan and the Q entries in state.md, record the new D, correct the specification where the code departed from it"
 
 operations:
@@ -43,6 +44,9 @@ operations:
     guidance:
       - If a P or a D does not hold, or a product choice comes up, stop and report it (A entry, increment or U question) instead of working around it in the code
       - "Up to three changes on disjoint packages or files run in parallel, each in its own git worktree; the orchestrator integrates them on main one at a time (rebase, tests of the package, fast-forward merge) and alone updates counters, state.md and journal, in series"
+      - "The code of a long change is written by fresh subagents with a short brief, not forks of the session, one per group of tasks; groups on disjoint files run in parallel; the leading session reruns the tests, reads the diff and ticks the tasks (after-lca.md, Implementing with subagents)"
+      - "Order at the end: targeted tests and mutants, independent check where mandatory and its fixes, whole suite if due, measures last; the reviewer runs experiments to break the code, it does not only read it"
+      - "A measure of an hour or more stays out of the change: its script is tried for a few minutes and a row goes in the Long measures section of state.md, with the Q entry it closes"
       - "An independent check only where step 6 of the spirale skill makes it mandatory (Imp. = 3, a guarantee touched, a verdict that revises a D or touches a principle, refuted, an A entry or a move in the plan); at most two rounds, the second only on a blocking finding"
       - "Targeted tests and those of the package touched while working and on closing; the whole suite only when the change touches code used by more than one package or before a push after a group of changes; every test and every command has a time limit, so that one that hangs fails on its own; state, archive, specification and journal are read by ID (check script with --context), not whole"
   archive:

@@ -18,5 +18,6 @@ material, not the decision.
 - Return what the brief asks, in about 40 lines: the conclusion with
   file:line, sources with URL and date, the single command and its real
   output (in a file, whose path you give, if it is long).
-- You have at most 40 steps. When you are close to the limit, stop and
-  report what you have and what is missing.
+- You have at most 40 steps. When you are close to the limit, stop: write in
+  a file what you did, what is left and the commands you use, and return
+  its path.

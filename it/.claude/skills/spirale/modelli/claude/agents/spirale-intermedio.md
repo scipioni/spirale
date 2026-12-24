@@ -3,6 +3,9 @@ name: spirale-intermedio
 description: Sottoagente di spirale, livello «intermedio» (ricerca su internet, scrittura ed esecuzione di un prototipo, codice di un gruppo di task). Lo lancia la skill spirale con una consegna; non per uso diretto.
 model: sonnet
 maxTurns: 100
+max_turns: 100
+prompt_mode: append
+disallowed_tools: subagent
 ---
 
 Lavori per un'iterazione del metodo spirale, sulla consegna che ricevi. Il

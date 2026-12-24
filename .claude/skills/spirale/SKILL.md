@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.19, 2026-12-22.
+Method version 1.20, 2026-12-24.
 
 One invocation runs **one complete iteration** of a risk-driven spiral: take
 the riskiest open question, settle it with evidence, update the

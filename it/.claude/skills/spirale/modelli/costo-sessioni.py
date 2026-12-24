@@ -16,7 +16,7 @@ carattere che non è una lettera o una cifra sostituito da «-»). Con --opencod
 opencode tiene le sue sessioni (predefinito ~/.local/share/opencode/opencode.db, aperto in sola lettura): le
 sessioni con la cartella nella radice o sotto, una sessione figlia contata come sottoagente, gli strumenti
 «task» e «subagent» come deleghe. Con --pi legge le sessioni di pi (predefinita la cartella della radice in
-~/.pi/agent/sessions/, o sotto PI_CODING_AGENT_DIR), quelle nella sua cartella subagents/ contate come sottoagenti. I giorni sono quelli delle marche temporali,
+~/.pi/agent/sessions/, o sotto PI_CODING_AGENT_DIR), quelle nelle sue sottocartelle contate come sottoagenti. I giorni sono quelli delle marche temporali,
 in UTC. Una risposta scritta più volte in una trascrizione (streaming, sessione ripresa) si conta una volta.
 «Letti» sono i token del contesto riletti dalla cache a ogni passo, «scritti» quelli messi in cache, «uscita»
 quelli scritti dal modello; l'ingresso fuori dalla cache si somma agli «scritti». La quota dei sottoagenti è
@@ -147,14 +147,14 @@ def cartella_pi_di(radice: Path) -> Path:
 
 
 def misura_pi(cartella: Path, dal: str, al: str) -> tuple[dict, dict, list[int], list[tuple[int, int]]]:
-    """Le stesse misure dalle sessioni di pi; quelle dei sottoagenti sono nella cartella subagents/ (.pi/extensions/spirale.ts)."""
+    """Le stesse misure dalle sessioni di pi; quelle dei sottoagenti sono nelle sottocartelle (una per sessione che li lancia, con pi-subagents; subagents/ prima)."""
     giorni: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     sotto: dict[str, int] = defaultdict(int)
     consegne: list[int] = []
     visti: set[str] = set()
     corse: list[tuple[int, int]] = []
     for f in sorted(cartella.rglob("*.jsonl")):
-        laterale = "subagents" in f.relative_to(cartella).parts
+        laterale = len(f.relative_to(cartella).parts) > 1
         passi = letti = 0
         with f.open(encoding="utf-8", errors="replace") as righe:
             for riga in righe:
@@ -182,7 +182,7 @@ def misura_pi(cartella: Path, dal: str, al: str) -> tuple[dict, dict, list[int],
                 passi += 1
                 letti += avuto["letti"]
                 for blocco in msg.get("content") or []:
-                    if isinstance(blocco, dict) and blocco.get("type") == "toolCall" and blocco.get("name") == "subagent":
+                    if isinstance(blocco, dict) and blocco.get("type") == "toolCall" and blocco.get("name") in ("subagent", "Agent"):
                         consegne.append(len(str((blocco.get("arguments") or {}).get("prompt", ""))))
         if laterale and passi:
             corse.append((passi, letti))

@@ -70,7 +70,7 @@ model.
   about 100 steps: one question, one change, one measurement. A longer
   task is split before launching. Every delegation has its limit, in the
   brief or among the standing limits of the agent's definition. The limit
-  the harness enforces (opencode's `steps`, `maxTurns` in Claude Code and pi) is a
+  the harness enforces (opencode's `steps`, `maxTurns` in Claude Code, `max_turns` in pi) is a
   guard set above it, because it cuts the subagent without a note; ready
   agents with both are in `templates/claude/agents/` and
   `templates/opencode/agents/`. A limit written only in the brief does not

@@ -3,6 +3,9 @@ name: spirale-main
 description: Spirale subagent, tier "main" (reviews, independent checks, code that touches a guarantee; never lower than the session). Launched by the spirale skill with a brief; not for direct use.
 model: inherit
 maxTurns: 100
+max_turns: 100
+prompt_mode: append
+disallowed_tools: subagent
 ---
 
 You work for one iteration of the spirale method, on the brief you receive.

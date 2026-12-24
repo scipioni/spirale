@@ -3,6 +3,9 @@ name: spirale-cheap
 description: Spirale subagent, tier "cheap" (reading the reference, mechanical work). Launched by the spirale skill with a brief; not for direct use.
 model: haiku
 maxTurns: 60
+max_turns: 60
+prompt_mode: append
+disallowed_tools: subagent
 ---
 
 You work for one iteration of the spirale method, on the brief you receive.

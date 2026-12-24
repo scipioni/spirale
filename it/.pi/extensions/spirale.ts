@@ -1,38 +1,41 @@
 // Ciò che la skill spirale chiede all'harness e che pi non ha di suo (progetto.md, «Harness», pi):
-//   subagent    un agente di .claude/agents/ in un processo pi nuovo, con il suo modello e maxTurns imposto
+//   subagent    un agente di .pi/agents/ eseguito da @tintinweb/pi-subagents, con il suo modello e il suo limite di passi
 //   web_search  ricerca con WebSearch di Claude Code (serve il comando claude, con un abbonamento)
 //   web_fetch   testo di una pagina
 //   nota di passaggio: HANDOFF.md nel contesto all'inizio di una sessione, dallo stesso script di Claude Code
-// I sottoagenti caricano questa estensione, ma senza subagent e senza la nota.
+// Serve il pacchetto: pi install npm:@tintinweb/pi-subagents. .pi/agents è un collegamento a .claude/agents:
+// Claude Code legge maxTurns e ignora max_turns, prompt_mode e disallowed_tools, che legge il pacchetto.
+// I sottoagenti caricano questa estensione, ma senza subagent (disallowed_tools) e senza la nota.
 import { type ChildProcess, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { type ExtensionAPI, type ExtensionContext, parseFrontmatter, truncateHead } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 
-const SUBAGENT = "SPIRALE_SUBAGENT";
 const DEFAULT_TURNS = 100;
+// Il pacchetto mette questa marca nel prompt di sistema di ogni sottoagente, perché le altre estensioni lo riconoscano.
+const inSubagent = (systemPrompt: string) => systemPrompt.includes("<active_agent name=");
 
-type Agent = { name: string; description: string; model: string; maxTurns: number; prompt: string };
+type Agent = { name: string; description: string; model: string; maxTurns: number };
 
 function agents(cwd: string): Agent[] {
-	const dir = path.join(cwd, ".claude", "agents");
+	const dir = path.join(cwd, ".pi", "agents");
 	if (!fs.existsSync(dir)) return [];
 	return fs
 		.readdirSync(dir)
 		.filter((f) => f.endsWith(".md"))
 		.flatMap((f) => {
-			const { frontmatter: t, body } = parseFrontmatter<Record<string, unknown>>(fs.readFileSync(path.join(dir, f), "utf8"));
+			const { frontmatter: t } = parseFrontmatter<Record<string, unknown>>(fs.readFileSync(path.join(dir, f), "utf8"));
 			if (typeof t.name !== "string") return [];
-			const turns = Number(t.maxTurns);
+			const turns = Number(t.max_turns ?? t.maxTurns);
 			return [
 				{
 					name: t.name,
 					description: String(t.description ?? ""),
 					model: String(t.model ?? "inherit"),
 					maxTurns: Number.isInteger(turns) && turns > 0 ? turns : DEFAULT_TURNS,
-					prompt: body,
 				},
 			];
 		});
@@ -57,12 +60,6 @@ function resolveModel(alias: string, ctx: ExtensionContext): string {
 	throw new Error(`Nessun modello «${alias}» nel provider della sessione o in claude-code: scrivi «provider/id» nel campo model dell'agente`);
 }
 
-function piCommand(): string {
-	return /^(node|bun)(\.exe)?$/.test(path.basename(process.execPath)) ? "pi" : process.execPath;
-}
-
-const children = new Set<ChildProcess>();
-
 function terminate(p: ChildProcess) {
 	if (p.exitCode !== null || p.signalCode !== null) return;
 	p.kill("SIGTERM");
@@ -75,17 +72,17 @@ function terminate(p: ChildProcess) {
 function run(
 	command: string,
 	args: string[],
-	options: { cwd: string; env: NodeJS.ProcessEnv; signal?: AbortSignal },
+	options: { cwd: string; env: NodeJS.ProcessEnv; signal?: AbortSignal; children: Set<ChildProcess> },
 	line: (r: string, p: ChildProcess) => void,
 ): Promise<{ code: number | null; stderr: string }> {
 	return new Promise((resolve, reject) => {
 		if (options.signal?.aborted) return reject(new Error("Interrotto"));
 		const p = spawn(command, args, { cwd: options.cwd, env: options.env, stdio: ["ignore", "pipe", "pipe"] });
-		children.add(p);
+		options.children.add(p);
 		const stop = () => terminate(p);
 		options.signal?.addEventListener("abort", stop, { once: true });
 		const done = () => {
-			children.delete(p);
+			options.children.delete(p);
 			options.signal?.removeEventListener("abort", stop);
 		};
 		let rest = "";
@@ -114,6 +111,30 @@ function run(
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }], details: undefined });
 
+type Info = { id: string; status: string; result?: string; error?: string; sessionFile?: string };
+
+/** Una richiesta a pi-subagents sul bus delle estensioni (docs/rpc.md del pacchetto). */
+function rpc<T>(pi: ExtensionAPI, channel: string, params: object, timeoutMs?: number): Promise<T> {
+	return new Promise((resolve, reject) => {
+		const requestId = randomUUID();
+		const name = `subagents:rpc:${channel}`;
+		let timer: NodeJS.Timeout | undefined;
+		const off = pi.events.on(`${name}:reply:${requestId}`, (raw) => {
+			off();
+			clearTimeout(timer);
+			const r = raw as { success: boolean; data?: T; error?: string };
+			if (r.success) resolve(r.data as T);
+			else reject(new Error(r.error));
+		});
+		if (timeoutMs)
+			timer = setTimeout(() => {
+				off();
+				reject(new Error("@tintinweb/pi-subagents non risponde: pi install npm:@tintinweb/pi-subagents, poi /reload"));
+			}, timeoutMs);
+		pi.events.emit(name, { requestId, ...params });
+	});
+}
+
 function registerSubagents(pi: ExtensionAPI) {
 	const list = agents(process.cwd());
 	if (list.length === 0) return;
@@ -121,74 +142,72 @@ function registerSubagents(pi: ExtensionAPI) {
 		name: "subagent",
 		label: "Sottoagente",
 		description:
-			"Lancia un sottoagente nuovo, con un contesto vuoto e la sola consegna, e ne restituisce la risposta finale. " +
-			"Più chiamate nello stesso messaggio girano in parallelo. Al limite di passi viene fermato: si riparte con uno " +
-			`nuovo, non si riprende. Agenti:\n${list.map((a) => `- ${a.name} (${a.model}, ${a.maxTurns} passi): ${a.description}`).join("\n")}`,
+			"Lancia un sottoagente nuovo, con un contesto vuoto e la sola consegna, ne aspetta la fine e ne restituisce la " +
+			"risposta finale. Più chiamate nello stesso messaggio girano in parallelo. Al limite di passi viene fermato: si " +
+			`riparte con uno nuovo, non si riprende. Agenti:\n${list.map((a) => `- ${a.name} (${a.model}, ${a.maxTurns} passi): ${a.description}`).join("\n")}`,
 		promptSnippet: "Delega un compito lungo e delimitato a un sottoagente con contesto vuoto",
 		parameters: Type.Object({
 			agent: Type.String({ description: "Nome dell'agente" }),
 			prompt: Type.String({ description: "La consegna: compito, percorsi, limiti, che cosa restituire" }),
 		}),
 		async execute(_id, params, signal, onUpdate, ctx) {
+			if (inSubagent(ctx.getSystemPrompt())) throw new Error("Un sottoagente non ne lancia altri");
+			// Controllato qui: per un nome sconosciuto il pacchetto userebbe general-purpose.
 			const agent = agents(ctx.cwd).find((a) => a.name === params.agent);
 			if (!agent) throw new Error(`Agente sconosciuto: ${params.agent}. Disponibili: ${list.map((a) => a.name).join(", ")}`);
 			const model = resolveModel(agent.model, ctx);
-			// Accanto alle sessioni del progetto, in una cartella a parte: costo-sessioni.py le conta come sottoagenti.
-			const sessions = path.join(ctx.sessionManager.getSessionDir(), "subagents");
-			fs.mkdirSync(sessions, { recursive: true });
-			const args = ["--mode", "json", "-p", "--session-dir", sessions, "--model", model];
-			if (agent.model === "inherit" && ctx.thinkingLevel) args.push("--thinking", ctx.thinkingLevel);
-			args.push(ctx.isProjectTrusted() ? "--approve" : "--no-approve");
-			args.push("--append-system-prompt", agent.prompt, "--", params.prompt);
+			await rpc(pi, "ping", {}, 3000);
 
-			let steps = 0;
-			let last = "";
-			let error = "";
-			let atLimit = false;
+			// In ascolto prima del lancio: gli eventi possono arrivare prima della risposta con l'id.
+			const steps = new Map<string, number>();
+			const ended = new Map<string, Info>();
 			let id = "";
-			const result = await run(
-				piCommand(),
-				args,
-				{ cwd: ctx.cwd, env: { ...process.env, [SUBAGENT]: "1" }, signal },
-				(line, p) => {
-					let e: any;
-					try {
-						e = JSON.parse(line);
-					} catch {
-						return;
-					}
-					if (e.type === "session") id = e.id;
-					if (e.type !== "message_end" || e.message?.role !== "assistant" || atLimit) return;
-					steps++;
-					const t = e.message.content
-						.filter((b: any) => b.type === "text")
-						.map((b: any) => b.text)
-						.join("\n")
-						.trim();
-					if (t) last = t;
-					error = e.message.stopReason === "error" ? (e.message.errorMessage ?? "errore del modello") : "";
-					onUpdate?.(text(`${agent.name}, ${model}: passo ${steps} di ${agent.maxTurns}\n${last.slice(-500)}`));
-					if (steps >= agent.maxTurns && e.message.stopReason === "toolUse") {
-						atLimit = true;
-						terminate(p);
-					}
-				},
-			);
-			const tail = `\n\n[${agent.name}, ${model}, ${steps} passi, sessione ${id} in ${sessions}]`;
-			if (signal?.aborted) throw new Error(`Sottoagente interrotto.${tail}`);
-			const answer = truncateHead(last).content;
-			if (atLimit)
+			let finish: (() => void) | undefined;
+			const onEnd = (raw: unknown) => {
+				const info = raw as Info;
+				ended.set(info.id, info);
+				if (info.id === id) finish?.();
+			};
+			const off = [
+				pi.events.on("subagents:completed", onEnd),
+				pi.events.on("subagents:failed", onEnd),
+				pi.events.on("subagents:usage", (raw) => {
+					const u = raw as { id: string };
+					const n = (steps.get(u.id) ?? 0) + 1;
+					steps.set(u.id, n);
+					if (u.id === id) onUpdate?.(text(`${agent.name}, ${model}: passo ${n} di ${agent.maxTurns}`));
+				}),
+			];
+			let end: Info;
+			try {
+				if (signal?.aborted) throw new Error("Interrotto");
+				const description = params.prompt.trim().split("\n")[0].slice(0, 60);
+				// Senza isBackground il pacchetto non manda la notifica di fine: la risposta torna da qui.
+				const options = { description, model, maxTurns: agent.maxTurns, signal };
+				id = (await rpc<{ id: string }>(pi, "spawn", { type: agent.name, prompt: params.prompt, options })).id;
+				onUpdate?.(text(`${agent.name}, ${model}: avviato`));
+				if (!ended.has(id)) await new Promise<void>((resolve) => (finish = resolve));
+				end = ended.get(id) as Info;
+			} finally {
+				for (const f of off) f();
+			}
+
+			const tail = `\n\n[${agent.name}, ${model}, ${steps.get(id) ?? 0} passi, sessione ${end.sessionFile ?? "non salvata"}]`;
+			const answer = truncateHead(end.result?.trim() ?? "").content;
+			// steered: al limite ha ricevuto l'ordine di chiudere e ha risposto; aborted: fermato anche dopo i passi di grazia.
+			if (end.status === "steered" || end.status === "aborted")
 				throw new Error(
 					`Fermato al limite di ${agent.maxTurns} passi: il lavoro NON è finito. Lancia un sottoagente nuovo dalla sua nota o dal diff.\nUltimo testo:\n${answer}${tail}`,
 				);
-			if (result.code !== 0 || error || !last)
-				throw new Error(`Sottoagente fallito (uscita ${result.code}): ${error || result.stderr || "nessuna risposta"}\n${answer}${tail}`);
+			if (end.status === "stopped") throw new Error(`Sottoagente interrotto.\n${answer}${tail}`);
+			if (end.status !== "completed" || !answer)
+				throw new Error(`Sottoagente fallito (${end.status}): ${end.error || "nessuna risposta"}\n${answer}${tail}`);
 			return text(answer + tail);
 		},
 	});
 }
 
-function registerWeb(pi: ExtensionAPI) {
+function registerWeb(pi: ExtensionAPI, children: Set<ChildProcess>) {
 	pi.registerTool({
 		name: "web_search",
 		label: "Ricerca web",
@@ -217,7 +236,7 @@ function registerWeb(pi: ExtensionAPI) {
 			const result = await run(
 				process.env.PI_CLAUDE_CODE_COMMAND || "claude",
 				args,
-				{ cwd: os.tmpdir(), env, signal: signal ? AbortSignal.any([signal, timeout]) : timeout },
+				{ cwd: os.tmpdir(), env, signal: signal ? AbortSignal.any([signal, timeout]) : timeout, children },
 				(r) => lines.push(r),
 			);
 			const output = lines.join("\n").trim();
@@ -278,8 +297,9 @@ function fromHtml(html: string): string {
 		.trim();
 }
 
-function registerNote(pi: ExtensionAPI) {
-	pi.on("before_agent_start", async (_event, ctx) => {
+function registerNote(pi: ExtensionAPI, children: Set<ChildProcess>) {
+	pi.on("before_agent_start", async (event, ctx) => {
+		if (inSubagent(event.systemPrompt)) return;
 		const present = ctx.sessionManager
 			.getBranch()
 			.some((e: any) => e.type === "custom_message" && e.customType === "handoff");
@@ -288,7 +308,7 @@ function registerNote(pi: ExtensionAPI) {
 		if (!script) return;
 		const lines: string[] = [];
 		try {
-			await run("sh", [script], { cwd: ctx.cwd, env: { ...process.env, CLAUDE_PROJECT_DIR: ctx.cwd } }, (r) => lines.push(r));
+			await run("sh", [script], { cwd: ctx.cwd, env: { ...process.env, CLAUDE_PROJECT_DIR: ctx.cwd }, children }, (r) => lines.push(r));
 			const note = JSON.parse(lines.join("\n") || "{}").hookSpecificOutput?.additionalContext;
 			if (note) return { message: { customType: "handoff", content: note, display: false } };
 		} catch (e) {
@@ -298,11 +318,11 @@ function registerNote(pi: ExtensionAPI) {
 }
 
 export default function (pi: ExtensionAPI) {
-	registerWeb(pi);
-	if (!process.env[SUBAGENT]) {
-		registerSubagents(pi);
-		registerNote(pi);
-	}
+	// Per sessione: la chiusura di un sottoagente, nello stesso processo, non tocca i processi della principale.
+	const children = new Set<ChildProcess>();
+	registerWeb(pi, children);
+	registerSubagents(pi);
+	registerNote(pi, children);
 	pi.on("session_shutdown", () => {
 		for (const p of children) terminate(p);
 	});

@@ -3,6 +3,9 @@ name: spirale-middle
 description: Spirale subagent, tier "middle" (web research, writing and running a prototype, code of a group of tasks). Launched by the spirale skill with a brief; not for direct use.
 model: sonnet
 maxTurns: 100
+max_turns: 100
+prompt_mode: append
+disallowed_tools: subagent
 ---
 
 You work for one iteration of the spirale method, on the brief you receive.

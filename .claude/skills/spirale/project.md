@@ -174,14 +174,19 @@ delete the others.>
   the project is trusted.
 - Web: `web_search` (through the `claude` command, on its subscription) and
   `web_fetch`; always loaded.
-- Subagents: the `subagent` tool (`agent`, `prompt`), with the agents of
-  `.claude/agents/` (templates in `templates/claude/agents/`): you choose
-  the tier by naming the agent. `model` is a name such as `sonnet`, looked
-  up in the session's provider and then in `claude-code`, or a whole
-  `provider/id`; the step limit is in the agent's prompt, and `maxTurns` is
-  the guard the extension enforces. Several calls in one message run in
-  parallel; a subagent always starts empty, is not resumed and launches no
-  others.
+- Subagents: the `subagent` tool (`agent`, `prompt`) of the extension, which
+  runs them in `@tintinweb/pi-subagents` (`pi install
+  npm:@tintinweb/pi-subagents`) and waits for their end. The delegations of
+  the spirale use this one, not the package's `Agent` tool. The agents are in
+  `.pi/agents`, a link to `.claude/agents` (templates in
+  `templates/claude/agents/`): you choose the tier by naming the agent.
+  `model` is a name such as `sonnet`, looked up in the session's provider and
+  then in `claude-code`, or a whole `provider/id`; the step limit is in the
+  agent's prompt, and `max_turns` is the guard the package enforces (plus up
+  to 5 steps to wrap up); Claude Code reads `maxTurns` in the same file: keep
+  the two equal. Several calls in one message run in parallel; a subagent
+  always starts empty, is not resumed and launches no others. `/agents` shows
+  them live.
 - Handoff kit: `.pi/prompts/handoff.md`; the extension loads the note with
   the hook script `.claude/hooks/handoff-start.sh`.
 - Session cost: `templates/session-cost.py --pi`.

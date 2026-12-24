@@ -177,13 +177,19 @@ Tieni il blocco del tuo harness e cancella gli altri.>
   quando il progetto è dichiarato fidato.
 - Web: `web_search` (con il comando `claude`, sul suo abbonamento) e
   `web_fetch`; sempre caricati.
-- Sottoagenti: lo strumento `subagent` (`agent`, `prompt`), con gli agenti
-  di `.claude/agents/` (modelli in `modelli/claude/agents/`): il livello si
-  sceglie nominando l'agente. `model` è un nome come `sonnet`, cercato nel
-  provider della sessione e poi in `claude-code`, o un `provider/id` intero;
-  il limite di passi è nel prompt dell'agente, e `maxTurns` è il riparo
-  imposto dall'estensione. Più chiamate in un messaggio vanno in parallelo;
-  un sottoagente parte sempre vuoto, non si riprende e non ne lancia altri.
+- Sottoagenti: lo strumento `subagent` (`agent`, `prompt`) dell'estensione,
+  che li fa girare in `@tintinweb/pi-subagents` (`pi install
+  npm:@tintinweb/pi-subagents`) e ne aspetta la fine. Per le deleghe della
+  spirale si usa questo, non lo strumento `Agent` del pacchetto. Gli agenti
+  sono in `.pi/agents`, collegamento a `.claude/agents` (modelli in
+  `modelli/claude/agents/`): il livello si sceglie nominando l'agente.
+  `model` è un nome come `sonnet`, cercato nel provider della sessione e poi
+  in `claude-code`, o un `provider/id` intero; il limite di passi è nel
+  prompt dell'agente, e `max_turns` è il riparo imposto dal pacchetto (più
+  5 passi al massimo per chiudere); Claude Code legge `maxTurns` nello stesso
+  file: i due restano uguali. Più chiamate in un messaggio vanno in
+  parallelo; un sottoagente parte sempre vuoto, non si riprende e non ne
+  lancia altri. `/agents` li mostra dal vivo.
 - Nota di passaggio: `.pi/prompts/handoff.md`; l'estensione carica la nota
   con lo script dell'hook, `.claude/hooks/handoff-start.sh`.
 - Costo delle sessioni: `modelli/costo-sessioni.py --pi`.

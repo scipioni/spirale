@@ -78,7 +78,7 @@ della sessione.
   misura. Un compito più lungo si divide prima del lancio. Ogni delega ha
   il suo limite, nella consegna o tra i limiti di sempre della definizione
   dell'agente. Il limite imposto dall'harness (gli `steps` di opencode,
-  `maxTurns` in Claude Code e pi) è un riparo messo sopra quello, perché ferma
+  `maxTurns` in Claude Code, `max_turns` in pi) è un riparo messo sopra quello, perché ferma
   il sottoagente senza la nota; agenti pronti con entrambi sono in
   `modelli/claude/agents/` e `modelli/opencode/agents/`. Un limite scritto
   solo nella consegna non tiene: in due progetti dei sottoagenti l'hanno

@@ -197,6 +197,8 @@ SPIRALE_AGENT=opencode sh .claude/skills/spirale/templates/loop.sh
 mkdir -p .agents/skills && ln -s ../../.claude/skills/spirale .agents/skills/spirale   # pi does not look in .claude/skills
 mkdir -p .claude/agents && cp ../spirale/.claude/skills/spirale/templates/claude/agents/*.md .claude/agents/
 mkdir -p .pi && cp -rn ../spirale/.pi/extensions ../spirale/.pi/prompts .pi/
+ln -s ../.claude/agents .pi/agents          # the same agent files as Claude Code
+pi install npm:@tintinweb/pi-subagents      # runs the subagents
 pi                # trust the project, then: /skill:spirale
 SPIRALE_AGENT=pi sh .claude/skills/spirale/templates/loop.sh
 
@@ -205,7 +207,7 @@ python3 .claude/skills/spirale/templates/check.py --context Q12   # every line t
 python3 .claude/skills/spirale/templates/check.py                 # mechanical check
 ```
 
-**Upgrading a project's copy.** Copy the new files over the old ones except `project.md`, which is yours: compare it with the new template and take the new rows. Do the same with `openspec/config.yaml` and the header of `state.md`, which were copied from the templates; then run the check script, which warns if the review threshold written there is that of an earlier version.
+**Upgrading a project's copy.** Copy the new files over the old ones except `project.md`, which is yours: compare it with the new template and take the new rows. Do the same with `openspec/config.yaml` and the header of `state.md`, which were copied from the templates; then run the check script, which warns if the review threshold written there is that of an earlier version. For pi, from 1.19 or earlier, also replace `.pi/extensions/spirale.ts` and the agent files in `.claude/agents/`, add the link `.pi/agents` and install the package, as above; Claude Code ignores the new fields of the agent files.
 
 The Italian version of the skill, with Italian file names and templates, is in `it/.claude/skills/spirale/`.
 
@@ -271,7 +273,7 @@ With the first the skill adds the entry to the backlog and settles it in that it
 
 ## What the first projects taught
 
-The method was used on three projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.19).
+The method was used on three projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.20).
 
 | Observed | Corrective | Version |
 | --- | --- | --- |
@@ -291,6 +293,7 @@ The method was used on three projects. The first went from specification to prod
 | A four-hour measure was put inside a change; the independent checks of two changes found four blocking flaws the tests had missed, by running the code | long measures in a queue outside the changes, the check before the measures, a reviewer that tries to break the code | 1.18 |
 | After an upgrade of the skill `state.md` still gave the review threshold of the old version | the check script compares the threshold written in the project with its own; how to upgrade the copy | 1.18 |
 | On pi the skill was not even listed, and the harness had no subagents, web tools or loop | support for pi: link, extension with enforced `maxTurns`, loop, session cost | 1.19 |
+| On pi a running subagent showed only its step count and last text, with no way to open or steer it | the extension runs the subagents in `@tintinweb/pi-subagents`; the same agent files serve Claude Code and pi | 1.20 |
 
 What the eighteen days measured:
 

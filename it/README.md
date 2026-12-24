@@ -197,6 +197,8 @@ SPIRALE_AGENT=opencode sh .claude/skills/spirale/modelli/ciclo.sh
 mkdir -p .agents/skills && ln -s ../../.claude/skills/spirale .agents/skills/spirale   # pi non guarda in .claude/skills
 mkdir -p .claude/agents && cp ../spirale/it/.claude/skills/spirale/modelli/claude/agents/*.md .claude/agents/
 mkdir -p .pi && cp -rn ../spirale/it/.pi/extensions ../spirale/it/.pi/prompts .pi/
+ln -s ../.claude/agents .pi/agents          # gli stessi file di agente di Claude Code
+pi install npm:@tintinweb/pi-subagents      # esegue i sottoagenti
 pi                # dichiarare fidato il progetto, poi: /skill:spirale
 SPIRALE_AGENT=pi sh .claude/skills/spirale/modelli/ciclo.sh
 
@@ -204,6 +206,8 @@ python3 .claude/skills/spirale/modelli/controlla.py --contesto       # a che pun
 python3 .claude/skills/spirale/modelli/controlla.py --contesto Q12   # ogni riga che cita una voce
 python3 .claude/skills/spirale/modelli/controlla.py                  # controllo meccanico
 ```
+
+**Aggiornare la copia di un progetto.** Copiare i file nuovi sopra i vecchi tranne `progetto.md`, che è del progetto: confrontarlo con il modello nuovo e prenderne le righe nuove. Lo stesso per `openspec/config.yaml` e per l'intestazione di `stato.md`, copiati dai modelli; poi lanciare lo script di controllo, che avverte se la soglia di revisione scritta lì è quella di una versione precedente. Per pi, dalla 1.19 o da prima, sostituire anche `.pi/extensions/spirale.ts` e i file degli agenti in `.claude/agents/`, aggiungere il collegamento `.pi/agents` e installare il pacchetto, come sopra; Claude Code ignora i campi nuovi dei file degli agenti.
 
 ### Esempio: un progetto nuovo
 
@@ -267,7 +271,7 @@ Con il primo la skill aggiunge la voce al backlog e la risolve in quell'iterazio
 
 ## Che cosa hanno insegnato i primi progetti
 
-Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.19).
+Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.20).
 
 | Osservato | Correttivo | Versione |
 | --- | --- | --- |
@@ -287,6 +291,7 @@ Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al 
 | Una misura di quattro ore messa dentro una change; le verifiche indipendenti di due change hanno trovato, eseguendo il codice, quattro difetti bloccanti sfuggiti ai test | misure lunghe in una coda fuori dalle change, la verifica prima delle misure, un revisore che prova a rompere il codice | 1.18 |
 | Dopo un aggiornamento della skill `stato.md` riportava ancora la soglia di revisione della versione vecchia | lo script di controllo confronta la soglia scritta nel progetto con la sua; come aggiornare la copia | 1.18 |
 | Su pi la skill non compariva nemmeno, e l'harness non aveva sottoagenti, strumenti web né ciclo | supporto per pi: link, estensione con `maxTurns` imposto, ciclo, costo delle sessioni | 1.19 |
+| Su pi un sottoagente in corso mostrava solo il numero di passi e l'ultimo testo, senza modo di aprirlo o guidarlo | l'estensione fa girare i sottoagenti in `@tintinweb/pi-subagents`; gli stessi file di agente servono Claude Code e pi | 1.20 |
 
 Che cosa hanno misurato i diciotto giorni:
 

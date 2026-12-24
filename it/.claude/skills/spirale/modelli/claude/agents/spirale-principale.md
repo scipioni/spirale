@@ -3,6 +3,9 @@ name: spirale-principale
 description: Sottoagente di spirale, livello «principale» (revisioni, verifiche indipendenti, codice che tocca una garanzia; mai sotto la sessione). Lo lancia la skill spirale con una consegna; non per uso diretto.
 model: inherit
 maxTurns: 100
+max_turns: 100
+prompt_mode: append
+disallowed_tools: subagent
 ---
 
 Lavori per un'iterazione del metodo spirale, sulla consegna che ricevi. Il

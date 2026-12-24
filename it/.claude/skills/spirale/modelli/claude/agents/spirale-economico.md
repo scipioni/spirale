@@ -3,6 +3,9 @@ name: spirale-economico
 description: Sottoagente di spirale, livello «economico» (lettura del riferimento, lavoro meccanico). Lo lancia la skill spirale con una consegna; non per uso diretto.
 model: haiku
 maxTurns: 60
+max_turns: 60
+prompt_mode: append
+disallowed_tools: subagent
 ---
 
 Lavori per un'iterazione del metodo spirale, sulla consegna che ricevi. Il

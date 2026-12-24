@@ -982,14 +982,17 @@ class Journal(Recorded):
                 (folder / "s1.jsonl").write_text(first + "not json\n" + row("m0", "2026-11-30", 9_000_000)
                                                  + row("m4", "2026-12-01", 5_000_000, role="user"), encoding="utf-8")
                 (folder / "fork.jsonl").write_text(first, encoding="utf-8")  # a fork repeats the entries of its parent
-                (folder / "subagents" / "a.jsonl").write_text(row("m2", "2026-12-01", 2_000_000) + row("m3", "2026-12-02", 1_000_000), encoding="utf-8")
+                # one folder per session that launches them (pi-subagents); subagents/ is where they were up to 1.19
+                (folder / "s1").mkdir()
+                (folder / "s1" / "a.jsonl").write_text(row("m2", "2026-12-01", 1_500_000) + row("m3", "2026-12-02", 1_000_000), encoding="utf-8")
+                (folder / "subagents" / "old.jsonl").write_text(row("m5", "2026-12-01", 500_000), encoding="utf-8")
                 env = dict(os.environ, PI_CODING_AGENT_DIR=str(Path(tmp) / "agent"))
                 r = subprocess.run([sys.executable, str(ROOT / script), flags[0], str(root), "--pi", flags[1], "2026-12-01"],
                                    capture_output=True, text=True, env=env)
                 out = r.stdout + r.stderr
                 self.assertEqual(r.returncode, 0, out)
                 self.assertNotIn("2026-11-30", out)
-                self.assertRegex(out, rf"{words[0]}\s+3\s+0[.,]0M\s+4[.,]0M\s+1[.,]5M")
+                self.assertRegex(out, rf"{words[0]}\s+4\s+0[.,]0M\s+4[.,]0M\s+2[.,]0M")
                 for fragment in (*words[1:3], words[4]):
                     self.assertIn(fragment, out)
                 self.assertNotIn("xxxx", out)

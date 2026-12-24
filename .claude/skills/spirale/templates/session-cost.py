@@ -16,7 +16,7 @@ character that is not a letter or a digit replaced by "-"). With --opencode it r
 opencode keeps its sessions (default ~/.local/share/opencode/opencode.db, opened read-only): the sessions whose
 folder is the root or below it, a child session counted as a subagent, the "task" and "subagent" tools as
 delegations. With --pi it reads the sessions of pi (default the folder of the root in ~/.pi/agent/sessions/, or
-under PI_CODING_AGENT_DIR), those in its subagents/ folder counted as subagents. Days are those of the timestamps, in UTC. An
+under PI_CODING_AGENT_DIR), those in its subfolders counted as subagents. Days are those of the timestamps, in UTC. An
 answer written more than once in a transcript (streaming, a resumed session) is counted once. "Read" is the
 tokens of the context read back from the cache at every step, "written" those put in the cache, "output"
 those the model wrote; the input outside the cache is added to "written". The subagent share is on the tokens
@@ -147,14 +147,14 @@ def pi_folder_of(root: Path) -> Path:
 
 
 def measure_pi(folder: Path, start: str, end: str) -> tuple[dict, dict, list[int], list[tuple[int, int]]]:
-    """The same measures from the sessions of pi; those of the subagents are in the subagents/ folder (.pi/extensions/spirale.ts)."""
+    """The same measures from the sessions of pi; those of the subagents are in the subfolders (one per session that launches them, with pi-subagents; subagents/ before)."""
     days: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     sub: dict[str, int] = defaultdict(int)
     briefs: list[int] = []
     seen: set[str] = set()
     runs: list[tuple[int, int]] = []
     for f in sorted(folder.rglob("*.jsonl")):
-        side = "subagents" in f.relative_to(folder).parts
+        side = len(f.relative_to(folder).parts) > 1
         steps = read = 0
         with f.open(encoding="utf-8", errors="replace") as lines:
             for line in lines:
@@ -182,7 +182,7 @@ def measure_pi(folder: Path, start: str, end: str) -> tuple[dict, dict, list[int
                 steps += 1
                 read += got["read"]
                 for block in msg.get("content") or []:
-                    if isinstance(block, dict) and block.get("type") == "toolCall" and block.get("name") == "subagent":
+                    if isinstance(block, dict) and block.get("type") == "toolCall" and block.get("name") in ("subagent", "Agent"):
                         briefs.append(len(str((block.get("arguments") or {}).get("prompt", ""))))
         if side and steps:
             runs.append((steps, read))

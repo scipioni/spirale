@@ -14,7 +14,9 @@ At the cadence of step 1 of `SKILL.md`, instead of a question:
     the pointer to the spec stays. The files a new session reads first (the
     project's instructions, the handoff note) must tell the same state:
     realign them, or list in the commitment review what is not yours to
-    edit. The reading can be delegated to a reviewer (`delegation.md`).
+    edit. The reading can be delegated to a reviewer (`delegation.md`); a
+    read-only one hands its fixes over as a patch, which you apply and
+    verify with the check script.
 2. **Change plan** (after LCA): check again that the plan is coherent
    (`after-lca.md`);
    fix dependencies and entry assignments and note in the journal what

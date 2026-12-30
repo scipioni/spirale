@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.20, 2026-12-24.
+Metodo versione 1.21, 2026-12-30.
 
 Ogni invocazione esegue **una sola iterazione** completa di una spirale
 guidata dal rischio: si affronta la questione più rischiosa, la si risolve
@@ -412,7 +412,8 @@ Poi chiudi:
 4. `git status --short`: devono esserci tutti i file attesi, specifica
    compresa se il diario dice di averla cambiata. Lancia lo script di
    controllo di `progetto.md`: se dà errori o uno script di modifica è
-   fallito, correggi prima di committare.
+   fallito, correggi prima di committare. Leggi l'esito: `controllo |
+   tail && git commit` committa anche se il controllo fallisce.
 5. Un **unico commit** sul ramo di lavoro con tutta l'iterazione:
    `affinamento P-NNN: <questione> → <verdetto>` e un corpo breve con le
    modifiche alla specifica. L'oggetto sta in una riga di un centinaio di

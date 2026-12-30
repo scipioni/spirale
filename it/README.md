@@ -271,7 +271,7 @@ Con il primo la skill aggiunge la voce al backlog e la risolve in quell'iterazio
 
 ## Che cosa hanno insegnato i primi progetti
 
-Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.20).
+Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.21).
 
 | Osservato | Correttivo | Versione |
 | --- | --- | --- |
@@ -292,6 +292,7 @@ Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al 
 | Dopo un aggiornamento della skill `stato.md` riportava ancora la soglia di revisione della versione vecchia | lo script di controllo confronta la soglia scritta nel progetto con la sua; come aggiornare la copia | 1.18 |
 | Su pi la skill non compariva nemmeno, e l'harness non aveva sottoagenti, strumenti web né ciclo | supporto per pi: link, estensione con `maxTurns` imposto, ciclo, costo delle sessioni | 1.19 |
 | Su pi un sottoagente in corso mostrava solo il numero di passi e l'ultimo testo, senza modo di aprirlo o guidarlo | l'estensione fa girare i sottoagenti in `@tintinweb/pi-subagents`; gli stessi file di agente servono Claude Code e pi | 1.20 |
+| Una change lunga: sottoagenti di 25 minuti con container e immagini, prove a secco di 45 minuti a ogni parte, la suite intera prima del push (osservazione della persona); due change parallele, ognuna verde, hanno rotto insieme un elenco chiuso; un controllo in una pipe non ha fermato un commit; un riavvio ha lasciato oggetti git vuoti; lo squash ha cancellato l'ordine che provava il congelamento di un seme | nei sottoagenti solo test mirati, una prova d'insieme alla fine fatta dall'orchestratore, una change piccola senza sottoagenti; rebase come primo passo nel worktree, test d'inventario dopo la seconda integrazione, pulizia di worktree e rami; esito del controllo letto, non il codice della pipe; `sync` e riparazione del repository; squash per filone con l'elenco dei commit originali; revisore in sola lettura con patch; formattatore nel suo perimetro; la prova aggiornata con la change che cambia identità o permessi di un percorso | 1.21 |
 
 Che cosa hanno misurato i diciotto giorni:
 

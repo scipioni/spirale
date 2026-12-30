@@ -150,11 +150,12 @@ inverte.
   separata da quella leggera, e una misura con un modello come passo a sé,
   dopo il commit del codice che misura.
 - Test proporzionati: test mirati e del pacchetto toccato, durante il
-  lavoro e alla chiusura; la suite intera solo se la change tocca codice
-  usato da più pacchetti (un protocollo, una porta, una configurazione
-  comune) o prima di un push dopo un gruppo di change. Ogni test e ogni
-  comando ha un tempo massimo, così quello che resta appeso fallisce da
-  solo invece di tenere ferma la sessione.
+  lavoro e alla chiusura; anche quelli dei pacchetti che lo usano se la
+  change tocca codice comune (un protocollo, una porta, una configurazione);
+  la suite intera solo prima di un push. Dentro un sottoagente solo test
+  mirati e veloci: niente container, immagini da ricostruire o istanze. Ogni
+  test e ogni comando ha un tempo massimo, così quello che resta appeso
+  fallisce da solo invece di tenere ferma la sessione.
 - Una verifica indipendente solo dove è obbligatoria (passo 6 di
   `SKILL.md`): `I` = 3, una garanzia toccata, un verdetto che rivede una D
   o tocca un principio, `smentita`, una voce A o uno spostamento nel piano.
@@ -166,7 +167,14 @@ inverte.
 - Se `progetto.md` nomina una prova a secco del prodotto dall'inizio alla
   fine (senza modelli a pagamento), una change che ne tocca il percorso la
   supera prima di essere archiviata: le parti funzionano insieme solo dove
-  si eseguono insieme.
+  si eseguono insieme. Questa prova d'insieme, o quella sull'istanza usa e
+  getta, la lancia l'orchestratore una volta, alla fine della change o del
+  gruppo di change in parallelo: non a ogni parte, né per confermare una
+  correzione che si legge nel codice.
+- Una change che cambia chi esegue un percorso o con quali permessi (una
+  sessione che passa da una persona a un agente) aggiorna nello stesso
+  commit il codice della prova che lo esercita: altrimenti la prova
+  successiva fallisce per il banco, non per il prodotto.
 - Le uscite grezze delle verifiche di una change seguono la regola dei
   prototipi (`.gitignore`, e nel design l'estratto che decide ogni punto);
   il commit che l'archivia ha un oggetto di una riga, come quello di
@@ -174,7 +182,8 @@ inverte.
 
 **Implementare con i sottoagenti.** La sessione che guida la change tiene
 le specifiche, il design e il giudizio; il codice di una change lunga lo
-scrivono sottoagenti nuovi (`deleghe.md`), una change piccola la fai tu.
+scrivono sottoagenti nuovi (`deleghe.md`); una change piccola (pochi file,
+modifica evidente) la fai tu, senza sottoagenti.
 
 - Dividi i task della change in gruppi che finiscano entro il limite di
   passi, ognuno con i file che tocca. I gruppi su file disgiunti vanno in parallelo;
@@ -208,15 +217,23 @@ durata, una notte di carico) resta fuori dalla change.
 **Change in parallelo.** Fino a tre change vanno insieme quando toccano
 pacchetti o file disgiunti, e non la stessa istanza.
 
-- Ognuna lavora in un git worktree proprio, su un ramo da `main`.
+- Ognuna lavora in un git worktree proprio, su un ramo da `main`. Il
+  worktree può partire da una base vecchia: il sottoagente fa `git rebase
+  main` come primo passo, prima di leggere `stato.md` o il codice.
 - L'orchestratore, la sessione che le ha lanciate, le integra su `main`
-  una alla volta: rebase su `main`, test del pacchetto, poi merge
-  fast-forward. Un conflitto o un test rosso rimanda la change al suo
-  worktree.
+  una alla volta: rebase su `main`, test mirati e del pacchetto, merge
+  fast-forward, poi rimozione del worktree e del ramo. Un conflitto o un
+  test rosso rimanda la change al suo worktree.
+- Due change integrate senza errori possono rompere insieme un inventario
+  condiviso (un elenco chiuso controllato da un test: comandi, strumenti,
+  file) che nessuna delle due vede da sola: dopo l'integrazione della
+  seconda si rilanciano i test d'inventario.
 - Contatori, `stato.md` e diario li aggiorna solo l'orchestratore, in
   serie, dopo ogni merge; una change in un worktree non li tocca.
 - Una change che si scopre toccare i file di un'altra si ferma finché
   quella non è integrata.
+- A fine lavoro non restano worktree né rami di change integrate o
+  abbandonate (`git worktree list`, `git branch`).
 
 **La change della prova.** La change che porta la prova di un traguardo
 (IOC, o il LCA di un incremento) contiene solo la prova: banco, criterio,
@@ -233,3 +250,18 @@ misure.
   chiusura, quando la riga si toglie e il seme diventa «verifica».
 - Se la prova fallisce, la correzione è un'altra change e la prova si
   ripete con dati di verifica nuovi.
+
+## Git e strumenti
+
+- Il formattatore solo sui file del suo perimetro: lanciato su un file
+  escluso dalla sua configurazione o su una cartella con stile proprio, lo
+  riformatta tutto e il diff nasconde la modifica.
+- Dopo un commit importante, `sync`: un riavvio improvviso può lasciare
+  oggetti vuoti nel repository. Per ripararlo: copia di `.git`, oggetti
+  vuoti spostati fuori, ref all'ultimo commit sano, indice rifatto, `git
+  fsck` pulito.
+- Prima di un push, solo se l'utente lo chiede, i commit si uniscono per
+  filone (una change, una prova, una revisione). Lo squash perde l'ordine
+  che dimostrava che seme e criterio erano fissati prima della misura: il
+  messaggio del commit unito elenca i commit originali con le date, o un
+  tag locale, mai pushato, li conserva.

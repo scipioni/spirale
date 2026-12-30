@@ -15,7 +15,8 @@ Alla cadenza del passo 1 di `SKILL.md`, al posto di una questione:
    per primi (le istruzioni del progetto, la nota di passaggio) devono dire
    lo stesso stato: riallineali, o elenca nella revisione d'impegno ciò che
    non spetta a te modificare. La lettura si può delegare a un revisore
-   (`deleghe.md`).
+   (`deleghe.md`); uno in sola lettura consegna le correzioni come patch,
+   che applichi tu e verifichi con lo script di controllo.
 2. **Piano delle change** (dopo LCA): ricontrolla che il piano sia coerente
    (`dopo-lca.md`);
    correggi dipendenze e assegnazioni delle voci Q e annota nel diario cosa è

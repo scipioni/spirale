@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.20, 2026-12-24.
+Method version 1.21, 2026-12-30.
 
 One invocation runs **one complete iteration** of a risk-driven spiral: take
 the riskiest open question, settle it with evidence, update the
@@ -408,7 +408,9 @@ Then close:
 4. `git status --short`: all expected files must be there, including the
    specification if the journal says it changed. Run the check script of
    `project.md`: if it reports errors or an editing script failed, fix them
-   before committing.
+   before committing. Read its outcome, not the exit code of a chain: in
+   `check | tail && git commit` the exit code is that of `tail`, and the
+   commit goes through even if the check fails.
 5. A **single commit** on the working branch with the whole iteration:
    `spirale P-NNN: <question> → <verdict>` and a short body with the
    changes to the specification. The subject stays on one line of about a

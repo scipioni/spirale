@@ -150,9 +150,10 @@ guarantee has a test that fails when its check is removed or inverted.
   from the light one, and a measurement with a model as a step of its own,
   after the commit of the code it measures.
 - Tests in proportion: targeted tests and those of the package touched,
-  while working and on closing; the whole suite only when the change
-  touches code used by more than one package (a protocol, a port, a shared
-  configuration) or before a push after a group of changes. Every test and
+  while working and on closing; also those of the packages that use it when
+  the change touches shared code (a protocol, a port, a configuration); the
+  whole suite only before a push. Inside a subagent only quick targeted
+  tests: no containers, images to rebuild or instances. Every test and
   every command has a time limit, so that one that hangs fails on its own
   instead of holding the session.
 - An independent check only where it is mandatory (step 6 of `SKILL.md`):
@@ -164,7 +165,15 @@ guarantee has a test that fails when its check is removed or inverted.
   or fix the test first.
 - If `project.md` names a dry run of the product from start to end (no paid
   model), a change that touches its path passes it before it is archived:
-  the parts work together only where they are run together.
+  the parts work together only where they are run together. This run of the
+  whole, or the one on the throwaway instance, is launched by the
+  orchestrator once, at the end of the change or of the group of changes in
+  parallel: not at every part, nor to confirm a fix that reading the code
+  shows.
+- A change that alters who runs a path or with which permissions (a session
+  that moves from a person to an agent) updates in the same commit the code
+  of the run that exercises it: otherwise the next run fails because of the
+  bench, not the product.
 - The raw outputs of a change's checks follow the rule of the prototypes
   (`.gitignore`, and in the design the excerpt that decides each point);
   the commit that archives it has a one-line subject, like the commit of an
@@ -172,8 +181,8 @@ guarantee has a test that fails when its check is removed or inverted.
 
 **Implementing with subagents.** The session that leads the change keeps
 the specs, the design and the judgment; the code of a long change is
-written by fresh subagents (`delegation.md`), while a small change you do
-yourself.
+written by fresh subagents (`delegation.md`); a small change (few files,
+an obvious edit) you do yourself, with no subagents.
 
 - Divide the tasks of the change into groups that end within the step limit, each with
   the files it touches. Groups on disjoint files run in parallel; those that
@@ -206,16 +215,23 @@ endurance, a night of load) stays out of the change.
 **Changes in parallel.** Up to three changes run together when they touch
 disjoint packages or files, and not the same instance.
 
-- Each works in a git worktree of its own, on a branch from `main`.
+- Each works in a git worktree of its own, on a branch from `main`. The
+  worktree may start from an old base: the subagent runs `git rebase main`
+  as its first step, before reading `state.md` or the code.
 - The orchestrator, the session that launched them, integrates them on
-  `main` one at a time: rebase on `main`, the tests of the package, then a
-  fast-forward merge. A conflict or a red test sends the change back to its
-  worktree.
+  `main` one at a time: rebase on `main`, targeted tests and those of the
+  package, a fast-forward merge, then removal of the worktree and the
+  branch. A conflict or a red test sends the change back to its worktree.
+- Two changes merged without errors can together break a shared inventory
+  (a closed list checked by a test: commands, tools, files) that neither
+  sees on its own: after the second is merged, rerun the inventory tests.
 - Counters, `state.md` and the journal are updated only by the
   orchestrator, in series, after each merge; a change in a worktree does
   not touch them.
 - A change that turns out to touch the files of another stops until that
   one is merged.
+- At the end of the work no worktree or branch of a merged or abandoned
+  change is left (`git worktree list`, `git branch`).
 
 **The change of the run.** The change that carries the run of a milestone
 (IOC, or the LCA of an increment) contains only the run: bench, criterion,
@@ -231,3 +247,18 @@ measures.
   closing, when the line is removed and the seed becomes "validation".
 - If the run fails, the fix is another change and the run is repeated with
   new validation data.
+
+## Git and tools
+
+- The formatter only on the files within its scope: run on a file its
+  configuration excludes or on a folder with a style of its own, it
+  reformats the whole file and the diff hides the change.
+- After an important commit, `sync`: a sudden reboot can leave empty
+  objects in the repository. To repair it: a copy of `.git`, the empty
+  objects moved out, the ref set to the last sound commit, the index
+  rebuilt, a clean `git fsck`.
+- Before a push, only when the user asks, the commits are squashed by
+  thread (a change, a run, a review). The squash loses the order that
+  showed seed and criterion were fixed before the measure: the message of
+  the squashed commit lists the original commits with their dates, or a
+  local tag, never pushed, keeps them.

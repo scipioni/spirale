@@ -273,7 +273,7 @@ With the first the skill adds the entry to the backlog and settles it in that it
 
 ## What the first projects taught
 
-The method was used on three projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.20).
+The method was used on three projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.21).
 
 | Observed | Corrective | Version |
 | --- | --- | --- |
@@ -294,6 +294,7 @@ The method was used on three projects. The first went from specification to prod
 | After an upgrade of the skill `state.md` still gave the review threshold of the old version | the check script compares the threshold written in the project with its own; how to upgrade the copy | 1.18 |
 | On pi the skill was not even listed, and the harness had no subagents, web tools or loop | support for pi: link, extension with enforced `maxTurns`, loop, session cost | 1.19 |
 | On pi a running subagent showed only its step count and last text, with no way to open or steer it | the extension runs the subagents in `@tintinweb/pi-subagents`; the same agent files serve Claude Code and pi | 1.20 |
+| A long change: 25-minute subagents with containers and images, 45-minute dry runs at every part, the whole suite before the push (the person's remark); two parallel changes, each green, together broke a closed list; a check in a pipe did not stop a commit; a reboot left empty git objects; the squash erased the order that proved a seed was frozen | only targeted tests in subagents, one run of the whole at the end by the orchestrator, a small change without subagents; rebase as the first step in the worktree, inventory tests after the second merge, cleanup of worktrees and branches; the check's outcome read, not the pipe's exit code; `sync` and repair of the repository; squash by thread with the list of the original commits; read-only reviewer with a patch; formatter within its scope; the run updated with the change that alters identity or permissions of a path | 1.21 |
 
 What the eighteen days measured:
 

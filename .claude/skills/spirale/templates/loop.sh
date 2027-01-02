@@ -4,7 +4,7 @@
 # done. opencode and pi have no loop of their own; with Claude Code this is the default, /loop /spirale only for a few iterations to watch. Run it from
 # the project root:
 #
-#     sh .claude/skills/spirale/templates/loop.sh [max iterations, default 20]
+#     sh ~/.claude/skills/spirale/templates/loop.sh [max iterations, default 20]
 #
 # It stops when check.py --context exits with 3 (the files show a reason to stop: its "STOP:" line) or fails, when an
 # iteration ends its answer with a line "STOP: <reason>" (a reason only the agent can judge), when an iteration
@@ -14,7 +14,7 @@
 # given here or in the project's settings; pi asks for none, and --approve makes it load the project's .pi/).
 set -u
 max=${1:-20}
-skill=.claude/skills/spirale
+skill=$(dirname "$0")/..   # in the project or among the user's skills
 log=${TMPDIR:-/tmp}/spirale-loop.$$
 case ${SPIRALE_AGENT:-claude} in
   claude|opencode|pi) ;;

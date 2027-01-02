@@ -207,6 +207,17 @@ python3 .claude/skills/spirale/templates/check.py --context Q12   # every line t
 python3 .claude/skills/spirale/templates/check.py                 # mechanical check
 ```
 
+**One installation for every project.** The skill can live among the user's skills, as a link to this repository: it works in every project on the machine and is updated by `git pull`, new files included. Only the project's own files stay in the project: `project.md`, and `criteria.md` if it differs, next to `state.md`. The skill and the check script look for them there, then in the project's `.claude/skills/spirale/`, then in the skill. In the commands above `.claude/skills/spirale` becomes `~/.claude/skills/spirale`.
+
+```sh
+# once per machine
+ln -s /absolute/path/spirale/.claude/skills/spirale ~/.claude/skills/spirale
+# in every project
+mkdir -p docs/spirale && cp ~/.claude/skills/spirale/project.md docs/spirale/   # then fill it in
+```
+
+In Claude Code the user's skill wins over the one with the same name in the project: a copy left there is no longer used, except for its `project.md` and `criteria.md`. An update takes effect everywhere at once: do it between iterations.
+
 **Upgrading a project's copy.** Copy the new files over the old ones except `project.md`, which is yours: compare it with the new template and take the new rows. Do the same with `openspec/config.yaml` and the header of `state.md`, which were copied from the templates; then run the check script, which warns if the review threshold written there is that of an earlier version. For pi, from 1.19 or earlier, also replace `.pi/extensions/spirale.ts` and the agent files in `.claude/agents/`, add the link `.pi/agents` and install the package, as above; Claude Code ignores the new fields of the agent files.
 
 The Italian version of the skill, with Italian file names and templates, is in `it/.claude/skills/spirale/`.
@@ -273,7 +284,7 @@ With the first the skill adds the entry to the backlog and settles it in that it
 
 ## What the first projects taught
 
-The method was used on three projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.21).
+The method was used on three projects. The first went from specification to product in eighteen days: 108 iterations, 86 prototypes, 54 archived changes. When a project closes a milestone, its proposals for the method come back here with their evidence and, if they hold, enter the skill in both languages. The skill carries its version at the top (now 1.22).
 
 | Observed | Corrective | Version |
 | --- | --- | --- |
@@ -295,6 +306,7 @@ The method was used on three projects. The first went from specification to prod
 | On pi the skill was not even listed, and the harness had no subagents, web tools or loop | support for pi: link, extension with enforced `maxTurns`, loop, session cost | 1.19 |
 | On pi a running subagent showed only its step count and last text, with no way to open or steer it | the extension runs the subagents in `@tintinweb/pi-subagents`; the same agent files serve Claude Code and pi | 1.20 |
 | A long change: 25-minute subagents with containers and images, 45-minute dry runs at every part, the whole suite before the push (the person's remark); two parallel changes, each green, together broke a closed list; a check in a pipe did not stop a commit; a reboot left empty git objects; the squash erased the order that proved a seed was frozen | only targeted tests in subagents, one run of the whole at the end by the orchestrator, a small change without subagents; rebase as the first step in the worktree, inventory tests after the second merge, cleanup of worktrees and branches; the check's outcome read, not the pipe's exit code; `sync` and repair of the repository; squash by thread with the list of the original commits; read-only reviewer with a patch; formatter within its scope; the run updated with the change that alters identity or permissions of a path | 1.21 |
+| A bench of real cases with agent sessions of about fifty minutes: a run after each fix, one lost because a remote source fell halfway (the person: reach the goals in less time) | one run per group of fixes, found by reading the last trace; the fix checked first on the real data without a model; a connectivity probe of the sources before the run; nothing left running | 1.22 |
 
 What the eighteen days measured:
 

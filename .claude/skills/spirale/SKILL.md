@@ -6,7 +6,7 @@ argument-hint: "[question or topic to focus on, optional]"
 
 # Spirale: evidence-driven design
 
-Method version 1.21, 2026-12-30.
+Method version 1.22, 2027-01-01.
 
 One invocation runs **one complete iteration** of a risk-driven spiral: take
 the riskiest open question, settle it with evidence, update the
@@ -27,11 +27,13 @@ ends at the LCA milestone.
 
 ## Files
 
-**Everything specific to the project lives in `project.md`**, next to this
-file: paths, sections of the specification, branch, confidentiality,
-environment, spending authorizations, harness, models per task, extra
-closing steps. Read it at every start; where it differs from this file,
-`project.md` wins.
+**Everything specific to the project lives in `project.md`**: paths,
+sections of the specification, branch, confidentiality, environment,
+spending authorizations, harness, models per task, extra closing steps.
+Read it at every start; where it differs from this file, `project.md` wins.
+The first one found counts: next to `state.md` (`docs/spirale*/`), in the
+project's `.claude/skills/spirale/`, next to this file. The same goes for
+`criteria.md`.
 
 Its **profile** says which features the project has. A "no" row turns off
 the rules of that feature; without the section all of them hold.

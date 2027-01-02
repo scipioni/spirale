@@ -9,7 +9,7 @@ di controllo conta iterazioni, eventi e change archiviate su tutti i file, in or
 Solo libreria standard (Python 3.10+). Si lancia dalla radice del progetto, a una revisione di coerenza o
 quando lo script di controllo avvisa che diario.md è cresciuto:
 
-    python3 .claude/skills/spirale/modelli/archivia-diario.py [--radice DIR] [--affinamento DIR] [--tieni N] [--prova]
+    python3 ~/.claude/skills/spirale/modelli/archivia-diario.py [--radice DIR] [--affinamento DIR] [--tieni N] [--prova]
 
 Una voce comincia a ogni riga che inizia con «## » fuori da un commento HTML, come la legge lo script di
 controllo (anche dentro un blocco di codice: una riga così non si scrive in una voce). Non sostituisce nessun

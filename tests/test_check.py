@@ -818,6 +818,34 @@ class Journal(Recorded):
                     code, out = self.check(lang, tmp, flag, "Q2")  # with IDs: no stop line
                     self.assertEqual(code, 0, out)
 
+    def test_the_project_file_next_to_the_state_comes_first(self):
+        """With the skill among the user's, the file next to the script is the template shared by every project."""
+        off = {"EN": "## Profile\n\n| Feature | yes/no |\n|---|---|\n| Multiple sessions on the same repository | no |\n| Two ways of working | no |\n",
+               "IT": "## Profilo\n\n| Caratteristica | sì/no |\n|---|---|\n| Più sessioni sullo stesso repository | no |\n| Due modi di lavoro | no |\n"}
+        for lang, key, head in ((EN, "EN", "read: "), (IT, "IT", "da leggere: ")):
+            with self.subTest(script=lang["script"]), tempfile.TemporaryDirectory() as tmp:
+                build(lang, tmp)
+                skill = Path(tmp) / "skill"
+                skill.symlink_to((ROOT / lang["script"]).parent.parent, target_is_directory=True)
+                name = lang["paths"]["project"]
+
+                def first(*extra):
+                    r = subprocess.run([sys.executable, str(skill / Path(lang["script"]).parent.name / Path(lang["script"]).name),
+                                        lang["root"], tmp, *extra, lang["tool"][5]], capture_output=True, text=True)
+                    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                    return r.stdout.splitlines()[0]
+
+                self.assertTrue(first().startswith(head))  # none in the project: the template, every feature on
+                copy = Path(tmp) / ".claude/skills/spirale" / name  # left by an installation in the project
+                copy.parent.mkdir(parents=True)
+                copy.write_text(off[key], encoding="utf-8")
+                self.assertFalse(first().startswith(head))
+                copy.write_text("", encoding="utf-8")
+                self.assertTrue(first().startswith(head))
+                (Path(tmp) / lang["paths"]["state"]).with_name(name).write_text(off[key], encoding="utf-8")
+                self.assertFalse(first().startswith(head))  # next to the state it wins over the copy
+                self.assertTrue(first(lang["project"], str(Path(tmp) / name)).startswith(head))  # the option wins
+
     def test_context_names_the_parts_to_read(self):
         table = {"EN": "## Profile\n\n| Feature | yes/no |\n|---|---|\n| Reference to replicate | no |\n| Multiple sessions on the same repository | %s |\n| Two ways of working | %s |\n\n",
                  "IT": "## Profilo\n\n| Caratteristica | sì/no |\n|---|---|\n| Riferimento da replicare | no |\n| Più sessioni sullo stesso repository | %s |\n| Due modi di lavoro | %s |\n\n"}
@@ -1010,16 +1038,20 @@ class Loop(Recorded):
     def loop(self, script: str, check: str, agent: str, check_code: int, agent_body: str, maximum: str = "2"):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            fake = root / ".claude/skills/spirale" / check
+            work = root / "project"
+            work.mkdir()
+            fake = root / "home/.claude/skills/spirale" / check
             fake.parent.mkdir(parents=True)
             fake.write_text(f"import sys\nprint('STOP: files say so')\nsys.exit({check_code})\n", encoding="utf-8")
+            started = fake.parent / Path(script).name  # the loop runs the check script next to it, wherever it is
+            started.write_bytes((ROOT / script).read_bytes())
             bin_dir = root / "bin"
             bin_dir.mkdir()
             exe = bin_dir / agent
             exe.write_text(f"#!/bin/sh\necho call >> {root}/calls\n{agent_body}\n", encoding="utf-8")
             exe.chmod(0o755)
             env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", SPIRALE_AGENT=agent, TMPDIR=tmp)
-            done = subprocess.run(["sh", str(ROOT / script), maximum], cwd=tmp, env=env, capture_output=True, text=True)
+            done = subprocess.run(["sh", str(started), maximum], cwd=work, env=env, capture_output=True, text=True)
             calls = (root / "calls").read_text().count("call") if (root / "calls").exists() else 0
             return done.returncode, done.stdout + done.stderr, calls
 

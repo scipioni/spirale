@@ -3,7 +3,7 @@
 
 Read-only and standard library only (Python 3.10+). Run it from the project root:
 
-    python3 .claude/skills/spirale/templates/check.py [--root DIR] [--spec FILE]
+    python3 ~/.claude/skills/spirale/templates/check.py [--root DIR] [--spec FILE]
         [--spirale DIR] [--prototypes DIR] [--prototypes-from N] [--journal-from YYYY-MM-DD] [--project FILE]
         [--cap-from YYYY-MM-DD] [--context [ID ...]]
 
@@ -956,9 +956,10 @@ def main() -> int:
                     help="do not report the format of journal entries dated before this day")
     ap.add_argument("--cap-from", default=None, metavar="YYYY-MM-DD",
                     help="do not report the length of journal entries dated before this day (default: --journal-from)")
-    ap.add_argument("--project", default=str(Path(__file__).resolve().parent.parent / "project.md"),
-                    help="project.md of the skill, with the profile and with the seed register of a project that has no "
-                         "seeds.md next to state.md (default: next to templates/)")
+    ap.add_argument("--project", default=None,
+                    help="project.md, with the profile and with the seed register of a project that has no seeds.md "
+                         "next to state.md (default: the first of next to state.md, the project's "
+                         ".claude/skills/spirale/, next to templates/)")
     ap.add_argument("--openspec", default="openspec/changes", help="OpenSpec changes folder, relative to the root")
     ap.add_argument("--context", nargs="*", default=None, metavar="ID",
                     help="print what an iteration needs to start (counters, open entries, last journal entries) or, "
@@ -966,6 +967,9 @@ def main() -> int:
     a = ap.parse_args()
     root = Path(a.root).resolve()
     spir = root / a.spirale
+    # the project's own files first: the skill folder may be the user's, shared by several projects
+    places = [d / "project.md" for d in (spir, root / ".claude/skills/spirale", Path(__file__).resolve().parent.parent)]
+    project_p = Path(a.project) if a.project else next((p for p in places if p.is_file()), places[-1])
 
     found = (spir / "state.md").exists() or (root / a.spec).exists()
     state = read(spir / "state.md", "state", found)
@@ -982,7 +986,7 @@ def main() -> int:
         return context(a.context,
                        [(name(p), raw(p)) for p in (spir / "state.md", spir / "state-archive.md", root / a.spec)],
                        [(name(p), raw(p)) for p in (*months, spir / "journal.md")], spir / "reviews",
-                       raw(Path(a.project)))
+                       raw(project_p))
     current = read(spir / "journal.md", "journal", state is not None)
     older = [t for p in months if (t := read(p, "journal")) is not None]
     journal = "\n".join([*older, current]) if current is not None else None
@@ -1018,7 +1022,7 @@ def main() -> int:
         attempt("accepted risks of the entries", check_risk_entries, state, risks)
     if spec is not None and state is not None:
         attempt("success conditions", check_conditions, spec, state, q)
-    body, where = attempt("seed register", register_body, spir, Path(a.project)) or (None, "project.md")
+    body, where = attempt("seed register", register_body, spir, project_p) or (None, "project.md")
     register = attempt("seed register", seed_register, body)
     attempt("seed register", check_seed_register, body)
     attempt("OUTCOME.md", check_outcomes, root / a.prototypes, a.prototypes_from, register, where)

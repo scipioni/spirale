@@ -2,8 +2,9 @@
 
 Ciò che la skill `spirale` deve sapere di questo progetto. È l'unico file da
 compilare quando si porta la skill in un progetto nuovo (insieme a
-`criteri.md`, se i criteri di scelta tecnologica sono diversi). Sostituisci
-ogni `<…>` e togli le sezioni che non servono.
+`criteri.md`, se i criteri di scelta tecnologica sono diversi). Se la skill è
+fra quelle dell'utente, copialo accanto a `stato.md` e compila la copia.
+Sostituisci ogni `<…>` e togli le sezioni che non servono.
 
 ## Profilo
 
@@ -244,7 +245,9 @@ Controlla la parte meccanica di stato, diario, specifica, `ESITO.md` e, dopo
 LCA, del piano delle change; uscita 1 sugli errori. Si lancia dalla radice
 del progetto, con i percorsi di questa pagina:
 
-`python3 .claude/skills/spirale/modelli/controlla.py`
+`python3 ~/.claude/skills/spirale/modelli/controlla.py`
+
+(`.claude/skills/spirale/…` se la skill è copiata nel progetto).
 
 Con `--contesto [ID …]` non esegue controlli e stampa ciò che serve per
 cominciare un'iterazione, o dove sono citati gli ID dati, con `file:riga`.

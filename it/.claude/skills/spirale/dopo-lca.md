@@ -101,6 +101,22 @@ col modello e misure servono ai traguardi e agli effetti che il codice da
 solo non mostra. Un difetto di un numero o di una garanzia tiene il suo test
 rosso prima e la verifica indipendente dove è obbligatoria, in un giro.
 
+**Giri lunghi su casi reali.** Un banco di casi reali in cui una sessione
+dell'agente dura quasi un'ora è il ciclo più lento del progetto: si punta
+all'obiettivo con meno giri possibile.
+
+- Si legge la traccia dell'ultimo giro per trovare ogni punto in cui il filo
+  si perde, si correggono tutti con test mirati, poi un giro: non un giro per
+  correzione.
+- Prima di spendere un giro si prova la correzione in modo deterministico sui
+  dati veri quando si può (un lettore nuovo sui file veri contro i totali che
+  la persona conosce): secondi, nessun modello.
+- Prima di un giro che dipende da sorgenti remote, una sonda di connessione a
+  ciascuna (un handshake, secondi). Un giro in cui una sorgente è caduta a
+  metà si scarta, non si legge come difetto dell'agente.
+- Un giro è un passo a sé, dopo il commit, e l'utente può fermarlo: alla fine
+  o all'interruzione non resta acceso nulla (istanza, tunnel).
+
 ## IOC
 
 L'implementazione è finita quando valgono tutte:

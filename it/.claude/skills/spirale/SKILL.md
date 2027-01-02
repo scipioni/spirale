@@ -6,7 +6,7 @@ argument-hint: "[questione o tema su cui concentrarsi, facoltativo]"
 
 # Spirale: progettare per evidenze
 
-Metodo versione 1.21, 2026-12-30.
+Metodo versione 1.22, 2027-01-01.
 
 Ogni invocazione esegue **una sola iterazione** completa di una spirale
 guidata dal rischio: si affronta la questione più rischiosa, la si risolve
@@ -28,14 +28,14 @@ spirale non affina all'infinito: finisce al traguardo LCA.
 
 ## File
 
-**Tutto ciò che è specifico del progetto sta in `progetto.md`**, accanto a
-questo file: percorsi, sezioni della specifica, ramo, riservatezza,
-ambiente, autorizzazioni di spesa, harness, modelli per compito, passi
-aggiuntivi di chiusura. Leggilo a ogni avvio; dove dice qualcosa di diverso
-da qui, vale `progetto.md`.
+**Tutto ciò che è specifico del progetto sta in `progetto.md`**: percorsi,
+ramo, riservatezza, ambiente, spese, harness, modelli, passi di chiusura.
+Leggilo a ogni avvio; se dice altro, vale lui. Vale il primo che trovi:
+accanto a `stato.md` (`docs/affinamento*/`), in `.claude/skills/spirale/`
+del progetto, accanto a questo file. Lo stesso per `criteri.md`.
 
-Il suo **profilo** dice quali caratteristiche ha il progetto. Una riga «no»
-spegne le regole di quella caratteristica; senza la sezione valgono tutte.
+Nel suo **profilo** una riga «no» spegne le regole di quella
+caratteristica; senza la sezione valgono tutte.
 
 | File | Ruolo |
 |---|---|

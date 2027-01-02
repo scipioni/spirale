@@ -8,7 +8,7 @@ numeri e lunghezze, non stampa alcun testo delle sessioni e non scrive nulla.
 
 Solo libreria standard (Python 3.10+). Si lancia dalla radice del progetto, a una revisione d'impegno:
 
-    python3 .claude/skills/spirale/modelli/costo-sessioni.py [--radice DIR] [--trascrizioni DIR]
+    python3 ~/.claude/skills/spirale/modelli/costo-sessioni.py [--radice DIR] [--trascrizioni DIR]
         [--dal AAAA-MM-GG] [--al AAAA-MM-GG] [--opencode [DB] | --pi [DIR]]
 
 Senza --trascrizioni cerca in ~/.claude/projects/ la cartella della radice del progetto (il percorso con ogni

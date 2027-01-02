@@ -9,7 +9,7 @@ script counts iterations, events and archived changes on all the files, in order
 Standard library only (Python 3.10+). Run it from the project root, at a coherence review or when the check
 script warns that journal.md has grown:
 
-    python3 .claude/skills/spirale/templates/archive-journal.py [--root DIR] [--spirale DIR] [--keep N] [--dry-run]
+    python3 ~/.claude/skills/spirale/templates/archive-journal.py [--root DIR] [--spirale DIR] [--keep N] [--dry-run]
 
 An entry starts at every line that begins with "## " outside an HTML comment, as the check script reads it
 (inside a code fence too: do not write such a line in an entry). It replaces no file if the entries would not

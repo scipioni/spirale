@@ -8,7 +8,7 @@ numbers and sizes only, prints no text of the sessions and writes nothing.
 
 Standard library only (Python 3.10+). Run it from the project root, at a commitment review:
 
-    python3 .claude/skills/spirale/templates/session-cost.py [--root DIR] [--transcripts DIR]
+    python3 ~/.claude/skills/spirale/templates/session-cost.py [--root DIR] [--transcripts DIR]
         [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--opencode [DB] | --pi [DIR]]
 
 Without --transcripts it looks in ~/.claude/projects/ for the folder of the project root (the path with every

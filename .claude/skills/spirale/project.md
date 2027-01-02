@@ -2,8 +2,9 @@
 
 What the `spirale` skill needs to know about this project. It is the only file
 to fill in when bringing the skill to a new project (together with
-`criteria.md`, if the criteria for technology choices differ). Replace every
-`<…>` and remove the sections you do not need.
+`criteria.md`, if the criteria for technology choices differ). If the skill is
+among the user's, copy this file next to `state.md` and fill in the copy.
+Replace every `<…>` and remove the sections you do not need.
 
 ## Profile
 
@@ -241,7 +242,9 @@ Checks the mechanical part of state, journal, specification, `OUTCOME.md`
 and, after LCA, the change plan; exit 1 on errors. Run it from the project
 root, with the paths of this page:
 
-`python3 .claude/skills/spirale/templates/check.py`
+`python3 ~/.claude/skills/spirale/templates/check.py`
+
+(`.claude/skills/spirale/…` if the skill is copied into the project).
 
 With `--context [ID …]` it runs no check and prints what an iteration needs
 to start, or where the given IDs are cited, with `file:line`. Next to it,

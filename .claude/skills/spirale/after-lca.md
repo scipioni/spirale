@@ -101,6 +101,21 @@ measures serve milestones and effects that the code alone does not show. A
 flaw in a number or a guarantee keeps its red test first and the independent
 check where it is mandatory, in one round.
 
+**Long runs on real cases.** A bench of real cases where an agent session
+lasts close to an hour is the slowest loop of the project: aim at the goal
+with as few runs as possible.
+
+- Read the trace of the last run to find every point where the thread is
+  lost, fix them all with targeted tests, then one run: not one run per fix.
+- Before spending on a run, check the fix deterministically on the real data
+  when you can (a new reader on the real files against the totals the person
+  knows): seconds, no model.
+- Before a run that depends on remote sources, a connectivity probe of each
+  source (a handshake, seconds). A run in which a source fell halfway is
+  thrown away, not read as a flaw of the agent.
+- A run is a step of its own, after the commit, and the user may stop it:
+  leave nothing running (instance, tunnel) when it ends or is interrupted.
+
 ## IOC
 
 Implementation is finished when all of these hold:

@@ -4,7 +4,7 @@
 # ciò che ha già fatto. opencode e pi non hanno un ciclo loro; con Claude Code è il modo predefinito, /loop /spirale solo per poche iterazioni da guardare. Si lancia
 # dalla radice del progetto:
 #
-#     sh .claude/skills/spirale/modelli/ciclo.sh [numero massimo di iterazioni, predefinito 20]
+#     sh ~/.claude/skills/spirale/modelli/ciclo.sh [numero massimo di iterazioni, predefinito 20]
 #
 # Si ferma quando controlla.py --contesto esce con 3 (i file mostrano un motivo per fermarsi: la sua riga
 # «STOP:») o fallisce, quando un'iterazione chiude la risposta con una riga «STOP: <motivo>» (un motivo che solo l'agente
@@ -15,7 +15,7 @@
 # progetto; pi non ne chiede, e --approve gli fa caricare la .pi/ del progetto).
 set -u
 massimo=${1:-20}
-skill=.claude/skills/spirale
+skill=$(dirname "$0")/..   # nel progetto o fra le skill dell'utente
 registro=${TMPDIR:-/tmp}/spirale-ciclo.$$
 case ${SPIRALE_AGENT:-claude} in
   claude|opencode|pi) ;;

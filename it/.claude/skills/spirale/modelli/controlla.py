@@ -3,7 +3,7 @@
 
 Solo lettura e solo libreria standard (Python 3.10+). Si lancia dalla radice del progetto:
 
-    python3 .claude/skills/spirale/modelli/controlla.py [--radice DIR] [--specifica FILE]
+    python3 ~/.claude/skills/spirale/modelli/controlla.py [--radice DIR] [--specifica FILE]
         [--affinamento DIR] [--prototipi DIR] [--prototipi-da N] [--diario-da AAAA-MM-GG] [--progetto FILE]
         [--tetto-da AAAA-MM-GG] [--contesto [ID ...]]
 
@@ -961,9 +961,10 @@ def main() -> int:
                     help="non segnalare il formato delle voci del diario precedenti a questa data")
     ap.add_argument("--tetto-da", default=None, metavar="AAAA-MM-GG",
                     help="non segnalare la lunghezza delle voci del diario precedenti a questa data (predefinita: --diario-da)")
-    ap.add_argument("--progetto", default=str(Path(__file__).resolve().parent.parent / "progetto.md"),
-                    help="progetto.md della skill, con il profilo e con il registro dei semi di un progetto che non ha "
-                         "semi.md accanto a stato.md (predefinito: accanto a modelli/)")
+    ap.add_argument("--progetto", default=None,
+                    help="progetto.md, con il profilo e con il registro dei semi di un progetto che non ha semi.md "
+                         "accanto a stato.md (predefinito: il primo fra accanto a stato.md, .claude/skills/spirale/ "
+                         "del progetto, accanto a modelli/)")
     ap.add_argument("--openspec", default="openspec/changes", help="cartella delle change di OpenSpec, relativa alla radice")
     ap.add_argument("--contesto", nargs="*", default=None, metavar="ID",
                     help="stampa ciò che serve per cominciare un'iterazione (contatori, voci aperte, ultime voci del "
@@ -971,6 +972,9 @@ def main() -> int:
     a = ap.parse_args()
     radice = Path(a.radice).resolve()
     aff = radice / a.affinamento
+    # prima i file del progetto: la cartella della skill può essere quella dell'utente, condivisa da più progetti
+    posti = [d / "progetto.md" for d in (aff, radice / ".claude/skills/spirale", Path(__file__).resolve().parent.parent)]
+    progetto_p = Path(a.progetto) if a.progetto else next((p for p in posti if p.is_file()), posti[-1])
 
     trovati = (aff / "stato.md").exists() or (radice / a.specifica).exists()
     stato = leggi(aff / "stato.md", "stato", trovati)
@@ -987,7 +991,7 @@ def main() -> int:
         return contesto(a.contesto,
                         [(nome(p), grezzo(p)) for p in (aff / "stato.md", aff / "stato-archivio.md", radice / a.specifica)],
                         [(nome(p), grezzo(p)) for p in (*mesi, aff / "diario.md")], aff / "revisioni",
-                        grezzo(Path(a.progetto)))
+                        grezzo(progetto_p))
     corrente = leggi(aff / "diario.md", "diario", stato is not None)
     vecchi = [t for p in mesi if (t := leggi(p, "diario")) is not None]
     diario = "\n".join([*vecchi, corrente]) if corrente is not None else None
@@ -1023,7 +1027,7 @@ def main() -> int:
         prova("rischi accettati delle voci", controlla_rischi_voci, stato, rischi)
     if spec is not None and stato is not None:
         prova("condizioni di successo", controlla_condizioni, spec, stato, q)
-    corpo, dove = prova("registro dei semi", corpo_registro, aff, Path(a.progetto)) or (None, "progetto.md")
+    corpo, dove = prova("registro dei semi", corpo_registro, aff, progetto_p) or (None, "progetto.md")
     registro = prova("registro dei semi", registro_semi, corpo)
     prova("registro dei semi", controlla_registro_semi, corpo)
     prova("ESITO.md", controlla_esiti, radice / a.prototipi, a.prototipi_da, registro, dove)

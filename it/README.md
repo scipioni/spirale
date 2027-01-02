@@ -207,6 +207,17 @@ python3 .claude/skills/spirale/modelli/controlla.py --contesto Q12   # ogni riga
 python3 .claude/skills/spirale/modelli/controlla.py                  # controllo meccanico
 ```
 
+**Una sola installazione per tutti i progetti.** La skill può stare fra quelle dell'utente, come link a questo repository: vale in ogni progetto della macchina e si aggiorna con `git pull`, file nuovi compresi. Nel progetto restano solo i suoi file: `progetto.md`, e `criteri.md` se è diverso, accanto a `stato.md`. La skill e lo script di controllo li cercano lì, poi in `.claude/skills/spirale/` del progetto, poi nella skill. Nei comandi qui sopra `.claude/skills/spirale` diventa `~/.claude/skills/spirale`.
+
+```sh
+# una volta per macchina
+ln -s /percorso/assoluto/spirale/it/.claude/skills/spirale ~/.claude/skills/spirale
+# in ogni progetto
+mkdir -p docs/affinamento && cp ~/.claude/skills/spirale/progetto.md docs/affinamento/   # poi si compila
+```
+
+In Claude Code la skill dell'utente vince su quella con lo stesso nome nel progetto: una copia rimasta lì non viene più usata, tranne i suoi `progetto.md` e `criteri.md`. Un aggiornamento vale subito ovunque: farlo tra un'iterazione e l'altra.
+
 **Aggiornare la copia di un progetto.** Copiare i file nuovi sopra i vecchi tranne `progetto.md`, che è del progetto: confrontarlo con il modello nuovo e prenderne le righe nuove. Lo stesso per `openspec/config.yaml` e per l'intestazione di `stato.md`, copiati dai modelli; poi lanciare lo script di controllo, che avverte se la soglia di revisione scritta lì è quella di una versione precedente. Per pi, dalla 1.19 o da prima, sostituire anche `.pi/extensions/spirale.ts` e i file degli agenti in `.claude/agents/`, aggiungere il collegamento `.pi/agents` e installare il pacchetto, come sopra; Claude Code ignora i campi nuovi dei file degli agenti.
 
 ### Esempio: un progetto nuovo
@@ -271,7 +282,7 @@ Con il primo la skill aggiunge la voce al backlog e la risolve in quell'iterazio
 
 ## Che cosa hanno insegnato i primi progetti
 
-Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.21).
+Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al prodotto in diciotto giorni: 108 iterazioni, 86 prototipi, 54 change archiviate. Quando un progetto chiude un traguardo, le sue proposte per il metodo tornano qui con le loro evidenze e, se reggono, entrano nella skill in entrambe le lingue. La skill porta in testa la sua versione (ora 1.22).
 
 | Osservato | Correttivo | Versione |
 | --- | --- | --- |
@@ -293,6 +304,7 @@ Il metodo è stato usato su tre progetti. Il primo è andato dalla specifica al 
 | Su pi la skill non compariva nemmeno, e l'harness non aveva sottoagenti, strumenti web né ciclo | supporto per pi: link, estensione con `maxTurns` imposto, ciclo, costo delle sessioni | 1.19 |
 | Su pi un sottoagente in corso mostrava solo il numero di passi e l'ultimo testo, senza modo di aprirlo o guidarlo | l'estensione fa girare i sottoagenti in `@tintinweb/pi-subagents`; gli stessi file di agente servono Claude Code e pi | 1.20 |
 | Una change lunga: sottoagenti di 25 minuti con container e immagini, prove a secco di 45 minuti a ogni parte, la suite intera prima del push (osservazione della persona); due change parallele, ognuna verde, hanno rotto insieme un elenco chiuso; un controllo in una pipe non ha fermato un commit; un riavvio ha lasciato oggetti git vuoti; lo squash ha cancellato l'ordine che provava il congelamento di un seme | nei sottoagenti solo test mirati, una prova d'insieme alla fine fatta dall'orchestratore, una change piccola senza sottoagenti; rebase come primo passo nel worktree, test d'inventario dopo la seconda integrazione, pulizia di worktree e rami; esito del controllo letto, non il codice della pipe; `sync` e riparazione del repository; squash per filone con l'elenco dei commit originali; revisore in sola lettura con patch; formattatore nel suo perimetro; la prova aggiornata con la change che cambia identità o permessi di un percorso | 1.21 |
+| Un banco di casi reali con sessioni dell'agente di circa cinquanta minuti: un giro dopo ogni correzione, uno perso per una sorgente remota caduta a metà (la persona: arrivare agli obiettivi in meno tempo) | un giro per gruppo di correzioni, trovate leggendo l'ultima traccia; la correzione provata prima sui dati veri senza modello; una sonda di connessione alle sorgenti prima del giro; nulla lasciato acceso | 1.22 |
 
 Che cosa hanno misurato i diciotto giorni:
 
